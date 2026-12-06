@@ -2,13 +2,40 @@ const OWNER_PIN_PLAIN = "2107";
 const OWNER_ACCESS_KEY = "satvik-owner";
 const SHEET_WEB_APP_URL = "";
 const SHOP_UPI_ID = "7503601243@okbizaxis";
+const SHOP_QR_IMAGE_PATH = "upi-qr.png";
 const SHOP_PHONE = "+91 75036 01243";
 const SHOP_WA_NUMBER = "917503601243";
 const SHOP_ADDRESS = "WZ-A1, Ground Floor, Om Vihar, Uttam Nagar West, New Delhi - 110059";
-const MAPS_LINK = "[https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059](https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059)";
-const GOOGLE_REVIEW_URL = "[https://www.google.com/maps/search/?api=1&query=Satvik+Dairy+Om+Vihar+Uttam+Nagar+New+Delhi](https://www.google.com/maps/search/?api=1&query=Satvik+Dairy+Om+Vihar+Uttam+Nagar+New+Delhi)";
-const DEFAULT_NOTICE = "Regular orders accepted 7:30 AM – 10:00 PM. Morning supply slot updates apply as scheduled.";
-const DEFAULT_VISIT_SHOP_MSG = "Online regular booking is currently disabled as the owner is unavailable due to urgent work. Please visit our shop directly.";
+const MAPS_LINK = "https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059";
+const GOOGLE_REVIEW_URL = "https://www.google.com/maps/search/?api=1&query=Satvik+Dairy+Om+Vihar+Uttam+Nagar+New+Delhi";
+const DEFAULT_NOTICE = "Amul Franchise Store • 100% Real Amul Products • Open: 7:00 AM – 10:30 PM. Regular online orders accepted 7:30 AM – 10:00 PM.";
+const DEFAULT_VISIT_SHOP_MSG = "Online regular booking is currently disabled as the owner is unavailable due to urgent work. Please visit our Amul Franchise Store directly.";
+
+const DEFAULT_ABOUT_DATA = {
+  heading: "About Satvik Dairy",
+  tagline: "Shudhta ka vaada Amul ke saath • 100% Real Amul Products • Fast 5-Min Counter Pickup",
+  description: "Satvik Dairy is an official Amul Franchise Store in Om Vihar, Uttam Nagar West, New Delhi. Yahan aapko milta hai 100% real aur fresh Amul ka samaan—shudhta, sahi MRP aur tez pickup ke bharose ke saath.",
+  highlights: [
+    "100% Real & Fresh Amul Products",
+    "Official Amul Franchise Store",
+    "Genuine MRP Guarantee",
+    "Express 5-Min Pickup"
+  ],
+  photos: [
+    {
+      id: "photo-front-default",
+      caption: "Shop Front & Signage — WZ-A1, Ground Floor, Om Vihar",
+      src: "shop-front.jpg",
+      fallbackKind: "front"
+    },
+    {
+      id: "photo-counter-default",
+      caption: "Counter & Chiller Section — Express 5-Min Pickup",
+      src: "shop-counter.jpg",
+      fallbackKind: "counter"
+    }
+  ]
+};
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -24,7 +51,7 @@ function escapeAttr(value) {
 }
 
 function buildQrUrl(data, size = 150) {
-  return `[https://api.qrserver.com/v1/create-qr-code/?size=$](https://api.qrserver.com/v1/create-qr-code/?size=$){size}x${size}&data=${encodeURIComponent(data)}`;
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(data)}`;
 }
 
 function handleQrLoadError(imgEl, fallbackId) {
@@ -50,6 +77,27 @@ function resetQrImg(imgEl, fallbackId, url) {
   imgEl.src = url;
 }
 
+function makeDefaultShopSvg(kind = "front") {
+  const label = kind === "counter" ? "AMUL FRANCHISE • PICKUP COUNTER" : "SATVIK DAIRY • AMUL FRANCHISE";
+  const sub = "WZ-A1, Om Vihar, Uttam Nagar West";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="280" viewBox="0 0 520 280">
+    <rect width="520" height="280" fill="#fff1f2"/>
+    <rect x="24" y="24" width="472" height="232" rx="14" fill="#ffffff" stroke="#c8102e" stroke-width="3"/>
+    <rect x="24" y="24" width="472" height="56" rx="12" fill="#c8102e"/>
+    <text x="260" y="58" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="17" font-weight="bold">${label}</text>
+    <text x="260" y="138" text-anchor="middle" fill="#990b22" font-family="Arial,sans-serif" font-size="15" font-weight="bold">Shudhta ka vaada Amul ke saath</text>
+    <text x="260" y="168" text-anchor="middle" fill="#374151" font-family="Arial,sans-serif" font-size="13">${sub} • 7:00 AM – 10:30 PM</text>
+    <text x="260" y="218" text-anchor="middle" fill="#6b7280" font-family="Arial,sans-serif" font-size="11">Owner can upload custom store photos anytime</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+function handleAboutImgError(imgEl, kind = "front") {
+  if (!imgEl || imgEl.dataset.fallbackDone === "1") return;
+  imgEl.dataset.fallbackDone = "1";
+  imgEl.src = makeDefaultShopSvg(kind);
+}
+
 const PICS = {
   milk: `<svg viewBox="0 0 64 64"><rect x="16" y="10" width="32" height="44" rx="7" fill="#fff" stroke="#c8102e" stroke-width="2.5"/><path d="M16 28 Q32 20 48 28 L48 48 Q32 40 16 48 Z" fill="#c8102e"/><text x="32" y="39" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">MILK</text></svg>`,
   dahi: `<svg viewBox="0 0 64 64"><polygon points="18,20 46,20 41,52 23,52" fill="#fff" stroke="#c8102e" stroke-width="2.5"/><rect x="16" y="15" width="32" height="6" rx="2.5" fill="#c8102e"/><text x="32" y="40" text-anchor="middle" fill="#c8102e" font-size="8" font-weight="bold">DAHI</text></svg>`,
@@ -57,11 +105,15 @@ const PICS = {
   cheese: `<svg viewBox="0 0 64 64"><rect x="15" y="16" width="34" height="32" rx="6" fill="#fff1f2" stroke="#c8102e" stroke-width="2.2"/><text x="32" y="35" text-anchor="middle" fill="#c8102e" font-size="7" font-weight="bold">CHEESE</text></svg>`,
   paneer: `<svg viewBox="0 0 64 64"><rect x="14" y="16" width="36" height="34" rx="6" fill="#fff" stroke="#c8102e" stroke-width="2.2"/><rect x="20" y="22" width="24" height="18" rx="3" fill="#fff1f2" stroke="#c8102e" stroke-width="1.4"/><text x="32" y="34" text-anchor="middle" fill="#c8102e" font-size="6.8" font-weight="bold">PANEER</text></svg>`,
   ghee: `<svg viewBox="0 0 64 64"><rect x="18" y="18" width="28" height="32" rx="7" fill="#fff1f2" stroke="#c8102e" stroke-width="2.2"/><rect x="22" y="12" width="20" height="7" rx="2" fill="#c8102e"/><text x="32" y="37" text-anchor="middle" fill="#c8102e" font-size="7.5" font-weight="bold">GHEE</text></svg>`,
+  icecream: `<svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="13" fill="#fff1f2" stroke="#c8102e" stroke-width="2.2"/><polygon points="22,32 42,32 32,55" fill="#fff" stroke="#c8102e" stroke-width="2.2"/><text x="32" y="26" text-anchor="middle" fill="#c8102e" font-size="6.5" font-weight="bold">ICE</text></svg>`,
+  sweets: `<svg viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="26" rx="5" fill="#fff1f2" stroke="#c8102e" stroke-width="2.2"/><circle cx="25" cy="33" r="4" fill="#c8102e"/><circle cx="39" cy="33" r="4" fill="#c8102e"/><text x="32" y="16" text-anchor="middle" fill="#c8102e" font-size="6.8" font-weight="bold">MITHAI</text></svg>`,
   drinks: `<svg viewBox="0 0 64 64"><rect x="19" y="12" width="26" height="40" rx="5" fill="#fff1f2" stroke="#c8102e" stroke-width="2.2"/><rect x="27" y="7" width="10" height="5" rx="2" fill="#c8102e"/><text x="32" y="36" text-anchor="middle" fill="#c8102e" font-size="6.5" font-weight="bold">LASSI</text></svg>`,
   snacks: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="18" fill="#fff1f2" stroke="#c8102e" stroke-width="2.2"/><circle cx="27" cy="28" r="2.2" fill="#c8102e"/><circle cx="37" cy="30" r="2.2" fill="#c8102e"/><circle cx="31" cy="38" r="2.2" fill="#c8102e"/></svg>`
 };
 
+/* Updated Catalog: Latest Bill MRP Priority across all uploaded invoices (28/11/26 > 23/11/26 > 27/10/26 > 26/10/26 > 19/09/26 > 04/09/26 > 01/09/26 > 22/06/26) */
 const CATALOG = [
+  // Milk
   { id: 1, cat: "Milk", subcat: "Gold & Diamond", name: "Amul Gold Full Cream Milk", pack: "500 ml Pouch", price: 38, stockStatus: "IN_STOCK", picKey: "milk" },
   { id: 2, cat: "Milk", subcat: "Gold & Diamond", name: "Amul Gold Full Cream Milk", pack: "1 Ltr Pouch", price: 76, stockStatus: "IN_STOCK", picKey: "milk" },
   { id: 3, cat: "Milk", subcat: "Gold & Diamond", name: "Amul Diamond Milk", pack: "500 ml Pouch", price: 44, stockStatus: "IN_STOCK", picKey: "milk" },
@@ -73,7 +125,13 @@ const CATALOG = [
   { id: 9, cat: "Milk", subcat: "Buffalo & Moti", name: "Amul Buffalo Milk", pack: "500 ml Pouch", price: 43, stockStatus: "IN_STOCK", picKey: "milk" },
   { id: 10, cat: "Milk", subcat: "Buffalo & Moti", name: "Amul Buffalo Milk", pack: "1 Ltr Pouch", price: 86, stockStatus: "IN_STOCK", picKey: "milk" },
   { id: 11, cat: "Milk", subcat: "Buffalo & Moti", name: "Amul Moti Milk", pack: "450 ml Pouch", price: 28, stockStatus: "IN_STOCK", picKey: "milk" },
+  { id: 44, cat: "Milk", subcat: "Condensed & Flavoured", name: "Amul SCM Classic Sweetened Condensed Milk", pack: "210 Gm Tin", price: 80, stockStatus: "IN_STOCK", picKey: "milk" },
+  { id: 45, cat: "Milk", subcat: "Condensed & Flavoured", name: "Amul Kool Cafe", pack: "200 ml Pet Bottle", price: 30, stockStatus: "IN_STOCK", picKey: "milk" },
+  { id: 46, cat: "Milk", subcat: "Condensed & Flavoured", name: "Amul Kool Kesar Badam", pack: "180 ml Pet Bottle", price: 20, stockStatus: "IN_STOCK", picKey: "milk" },
+  { id: 84, cat: "Milk", subcat: "Taaza, DTM & Cow", name: "Amul Gold Standardised Milk", pack: "1 Ltr TP", price: 83, stockStatus: "IN_STOCK", picKey: "milk" },
+  { id: 85, cat: "Milk", subcat: "Taaza, DTM & Cow", name: "Amul Lactose Free Milk", pack: "250 ml TB", price: 26, stockStatus: "IN_STOCK", picKey: "milk" },
 
+  // Dahi
   { id: 12, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Masti Dahi Pouch", pack: "380 gm Pouch", price: 37, stockStatus: "IN_STOCK", picKey: "dahi" },
   { id: 13, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Masti Dahi Pouch", pack: "1 Kg Pouch", price: 85, stockStatus: "IN_STOCK", picKey: "dahi" },
   { id: 14, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Kadhi Dahi Pouch", pack: "400 gm Pouch", price: 33, stockStatus: "IN_STOCK", picKey: "dahi" },
@@ -82,31 +140,96 @@ const CATALOG = [
   { id: 17, cat: "Dahi", subcat: "Cups & Buckets", name: "Amul Masti Dahi Bucket", pack: "1 Kg Bucket", price: 120, stockStatus: "IN_STOCK", picKey: "dahi" },
   { id: 18, cat: "Dahi", subcat: "Matka Dahi", name: "Amul Masti Dahi Matka", pack: "5 Kg Matka", price: 410, stockStatus: "IN_STOCK", picKey: "dahi" },
   { id: 19, cat: "Dahi", subcat: "Matka Dahi", name: "Amul Lite Dahi Matka", pack: "5 Kg Matka", price: 340, stockStatus: "IN_STOCK", picKey: "dahi" },
+  { id: 47, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Masti Dahi Pouch", pack: "1 Ltr Pouch (Bill 26/10/26)", price: 70, stockStatus: "IN_STOCK", picKey: "dahi" },
 
+  // Butter, Cheese & Paneer
   { id: 20, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Pasteurised Butter", pack: "100 gm Pack", price: 66, stockStatus: "IN_STOCK", picKey: "butter" },
-  { id: 21, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Pasteurised Butter Tub", pack: "200 gm Tub", price: 125, stockStatus: "IN_STOCK", picKey: "butter" },
-  { id: 29, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter School Pack", pack: "60×10 gm Pack", price: 90, stockStatus: "IN_STOCK", picKey: "butter" },
-  { id: 30, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Buttery Spread (Garlic/Herb)", pack: "100 gm Pack", price: 60, stockStatus: "IN_STOCK", picKey: "butter" },
-  { id: 22, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Slices", pack: "100 gm (5 Slices)", price: 82, stockStatus: "IN_STOCK", picKey: "cheese" },
+  { id: 21, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter Tub", pack: "200 gm Tub (Bill 23/11/26)", price: 135, stockStatus: "IN_STOCK", picKey: "butter" },
+  { id: 29, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter School Pack", pack: "60×10 gm Pack (Bill 23/11/26)", price: 80, stockStatus: "IN_STOCK", picKey: "butter" },
+  { id: 30, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Buttery Spread (Garlic & Herb)", pack: "100 gm Pack", price: 75, stockStatus: "IN_STOCK", picKey: "butter" },
+  { id: 86, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Lite Milk Fat Spread", pack: "200 gm Pack", price: 94, stockStatus: "IN_STOCK", picKey: "butter" },
+  { id: 87, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter", pack: "500 gm Pack (Bill 19/09/26)", price: 635, stockStatus: "IN_STOCK", picKey: "butter" },
+  { id: 22, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Slices", pack: "120×5×20 gm (Bill 23/11/26)", price: 82, stockStatus: "IN_STOCK", picKey: "cheese" },
+  { id: 88, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Slices", pack: "60×10×20 Gm (Bill 19/09/26)", price: 145, stockStatus: "IN_STOCK", picKey: "cheese" },
   { id: 31, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Cheese Easy-Open Chiplet", pack: "60×25 gm Pack", price: 133, stockStatus: "IN_STOCK", picKey: "cheese" },
   { id: 32, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Chiplets", pack: "12×60×25 gm Case", price: 610, stockStatus: "IN_STOCK", picKey: "cheese" },
+  { id: 48, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Cheese Spread Plain", pack: "200 gm Pack", price: 115, stockStatus: "IN_STOCK", picKey: "cheese" },
+  { id: 49, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Diced Cheese Blend", pack: "200 gm Pack", price: 125, stockStatus: "IN_STOCK", picKey: "cheese" },
   { id: 24, cat: "Butter, Cheese & Paneer", subcat: "Paneer & Cream", name: "Amul Fresh Malai Paneer", pack: "200 gm Pack", price: 90, stockStatus: "IN_STOCK", picKey: "paneer" },
   { id: 25, cat: "Butter, Cheese & Paneer", subcat: "Paneer & Cream", name: "Amul Fresh Malai Paneer", pack: "500 gm Pack", price: 215, stockStatus: "IN_STOCK", picKey: "paneer" },
-  { id: 33, cat: "Butter, Cheese & Paneer", subcat: "Paneer & Cream", name: "Amul Fresh Cream", pack: "32×250 ml TP Case", price: 75, stockStatus: "IN_STOCK", picKey: "paneer" },
+  { id: 33, cat: "Butter, Cheese & Paneer", subcat: "Paneer & Cream", name: "Amul Fresh Cream", pack: "250 ml TP", price: 75, stockStatus: "IN_STOCK", picKey: "paneer" },
 
-  { id: 26, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Pure Ghee", pack: "500 ml Pouch / Jar", price: 325, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 27, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Pure Ghee", pack: "1 Ltr Jar", price: 640, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 34, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "12×200 ml Jar Case", price: 160, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 35, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "12×500 ml TP Case", price: 366, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 36, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "12×500 ml Jar Case", price: 375, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 37, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "12×1 Ltr TP Case", price: 700, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 38, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "12×1 Ltr Jar Case", price: 713, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 39, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "12×1 Ltr Tin Case", price: 745, stockStatus: "IN_STOCK", picKey: "ghee" },
+  // Ghee (Latest 23/11/2026 Bill MRP)
+  { id: 26, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Pure Ghee", pack: "500 ml Pouch / Jar (Bill 23/11/26)", price: 360, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 27, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Pure Ghee", pack: "1 Ltr Jar (Bill 23/11/26)", price: 700, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 34, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "200 ml Jar", price: 160, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 35, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "500 ml TP", price: 366, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 36, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "500 ml Jar", price: 375, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 37, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Cow Ghee", pack: "1 Ltr TP (Bill 23/11/26)", price: 740, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 38, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Cow Ghee", pack: "1 Ltr Tin (Bill 23/11/26)", price: 745, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 50, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Ghee Pet Jar", pack: "500 ml Jar (Bill 23/11/26)", price: 375, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 51, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Ghee Tin", pack: "1 Ltr Tin (Bill 23/11/26)", price: 710, stockStatus: "IN_STOCK", picKey: "ghee" },
 
-  { id: 40, cat: "Beverages & Cookies", subcat: "Lassi", name: "Amul Mango Lassi", pack: "30×200 ml TP Case", price: 22, stockStatus: "IN_STOCK", picKey: "drinks" },
-  { id: 41, cat: "Beverages & Cookies", subcat: "Cookies & Bite", name: "Amul Butter Cookies", pack: "108×40 gm Case", price: 15, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 42, cat: "Beverages & Cookies", subcat: "Cookies & Bite", name: "Amul Gold Butter Cookies", pack: "108×50 gm Case", price: 20, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 43, cat: "Beverages & Cookies", subcat: "Cookies & Bite", name: "Amul Bite 90% Chocolate", pack: "16×50 gm Case", price: 160, stockStatus: "IN_STOCK", picKey: "snacks" }
+  // Ice Cream & Frozen (Latest 28/11/2026 Bill Priority + 27/10/26, 13/10/26, 19/09/26, 01/09/26, 22/06/26)
+  { id: 52, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Butterscotch", pack: "120 ml (Bill 28/11/26)", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 53, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Cookies N Cr", pack: "120 ml (Bill 28/11/26)", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 54, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Choco Tricone Vanilla", pack: "70 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 55, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Vanilla (Rural)", pack: "40 ml", price: 10, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 56, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Double Choc", pack: "120 ml", price: 40, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 89, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Kulfi", pack: "70 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 57, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC STK Dark Chocobar", pack: "60 ml (Bill 28/11/26)", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 58, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Frostik", pack: "70 ml (Bill 28/11/26)", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 59, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Kulfi Kashmiri", pack: "60 ml (Bill 28/11/26)", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 60, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Asli Aam", pack: "80 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 61, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Kulfi Punjabi", pack: "60 ml", price: 25, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 62, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Kulfi Raj Bhog", pack: "60 ml", price: 30, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 90, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Duetz Mango", pack: "60 ml", price: 15, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 91, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC STK Prob Chocobar", pack: "30 ml", price: 10, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 92, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Prob Chocobar", pack: "60 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 63, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Pp Vanilla Royale", pack: "1 Ltr (Bill 28/11/26)", price: 125, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 93, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Pp Vanilla Royale", pack: "2 Ltr", price: 199, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 64, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Fp American Nuts", pack: "750 ml (Bill 28/11/26)", price: 180, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 65, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Combo Strawberry", pack: "750 ml (Bill 28/11/26)", price: 240, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 66, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Cup Vanilla", pack: "55 ml", price: 10, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 94, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Cup Strawberry", pack: "55 ml", price: 10, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 95, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Jumbo Cup Fr N Nut", pack: "125 ml", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 96, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Jumbo Cup Rajbhog", pack: "125 ml", price: 40, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 97, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Jumbo Cup Bsc Bliss", pack: "125 ml", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 67, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Fundoo Curly B Str", pack: "60 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 68, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Pp Butter Scotch", pack: "2 Ltr", price: 225, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 69, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC FP Tutti Fruity", pack: "750 ml", price: 130, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 98, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul FP Kaju Rabdi Kulfi", pack: "750 ml", price: 175, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 99, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul FP Kesar Pista", pack: "750 ml", price: 195, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 100, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Combo Chocochips", pack: "750 ml", price: 290, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 70, cat: "Ice Cream & Frozen", subcat: "Frozen Snacks", name: "Amul Cheese Onion Samosa Pocket", pack: "24×360 gm", price: 160, stockStatus: "IN_STOCK", picKey: "icecream" },
+
+  // Sweets & Mithai (26/10/2026 Bill)
+  { id: 71, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Kaju Katri", pack: "200 Gm", price: 250, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 72, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Kaju Katri", pack: "500 Gm", price: 570, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 73, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Mawa Burfi", pack: "200 Gm", price: 130, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 74, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Motichoor Laddoo", pack: "200 gm", price: 120, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 75, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Rejoice 2-in-1 Mithai", pack: "2×500 gm", price: 270, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 76, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Dry Fruit Burfi", pack: "200 Gm", price: 250, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 77, cat: "Sweets & Mithai", subcat: "Rasogolla", name: "Amul Rasogolla", pack: "500 gm Tin", price: 115, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 78, cat: "Sweets & Mithai", subcat: "Rasogolla", name: "Amul Rasogolla", pack: "1 Kg Tin", price: 230, stockStatus: "IN_STOCK", picKey: "sweets" },
+
+  // Beverages & Cookies
+  { id: 40, cat: "Beverages & Cookies", subcat: "Lassi & Drinks", name: "Amul Mango Lassi", pack: "200 ml TP", price: 22, stockStatus: "IN_STOCK", picKey: "drinks" },
+  { id: 79, cat: "Beverages & Cookies", subcat: "Lassi & Drinks", name: "Amul Masti Buttermilk", pack: "1 Ltr TP", price: 70, stockStatus: "IN_STOCK", picKey: "drinks" },
+  { id: 80, cat: "Beverages & Cookies", subcat: "Lassi & Drinks", name: "Amul Velvet Choc Drink", pack: "180 ML TP", price: 50, stockStatus: "IN_STOCK", picKey: "drinks" },
+  { id: 81, cat: "Beverages & Cookies", subcat: "Lassi & Drinks", name: "Amul TRU Orange", pack: "150 ML TP", price: 10, stockStatus: "IN_STOCK", picKey: "drinks" },
+  { id: 101, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Chocolate Syrup", pack: "30 gm Pack", price: 10, stockStatus: "IN_STOCK", picKey: "drinks" },
+  { id: 102, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Chocomini Tub", pack: "250g Tub", price: 140, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 103, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Almondbar Chocolate", pack: "35 Gm", price: 30, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 104, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Dark Chocolate", pack: "12×20×35 Gm", price: 45, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 105, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul SugarFree Dark Chocolate", pack: "150g Pack", price: 180, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 106, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul PRO Pouch", pack: "240×50g Pouch", price: 18, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 107, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Cashew Cookies", pack: "108×50gm", price: 20, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 41, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Butter Cookies", pack: "40 Gm", price: 14, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 42, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Coconut Cookies", pack: "50 gm", price: 20, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 82, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Butter Cookies", pack: "200 GM", price: 85, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 43, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Bitter 90% Chocolate", pack: "150 Gm (Bill 23/11/26)", price: 180, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 83, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Belgian Chocolate", pack: "35 g", price: 50, stockStatus: "IN_STOCK", picKey: "snacks" }
 ];
 
 function normalizeStockStatus(item) {
@@ -125,6 +248,8 @@ function defaultPicForCat(cat) {
   if (cat === "Milk") return "milk";
   if (cat === "Dahi") return "dahi";
   if (cat === "Ghee") return "ghee";
+  if (cat === "Ice Cream & Frozen") return "icecream";
+  if (cat === "Sweets & Mithai") return "sweets";
   if (cat === "Beverages & Cookies") return "drinks";
   return "butter";
 }
@@ -135,26 +260,55 @@ function renderItemPic(item) {
   return PICS[key] || PICS.milk;
 }
 
-let items = JSON.parse(localStorage.getItem("satvik_apo_v20_items") || "null") || CATALOG;
-let orders = JSON.parse(localStorage.getItem("satvik_apo_v20_orders") || "[]");
-let customerProfile = JSON.parse(localStorage.getItem("satvik_apo_v20_profile") || "null");
-let storeNotice = localStorage.getItem("satvik_apo_v20_notice") || DEFAULT_NOTICE;
-let bookingManuallyDisabled = localStorage.getItem("satvik_apo_v20_booking_disabled") === "true";
-let visitShopMessage = localStorage.getItem("satvik_apo_v20_visit_msg") || DEFAULT_VISIT_SHOP_MSG;
-let storeComments = JSON.parse(localStorage.getItem("satvik_apo_v20_comments") || "[]");
-let soundAlertEnabled = localStorage.getItem("satvik_apo_v20_sound_alert") !== "false";
-let popupAlertEnabled = localStorage.getItem("satvik_apo_v20_popup_alert") !== "false";
-let unackedOrderIds = JSON.parse(localStorage.getItem("satvik_apo_v20_unacked_orders") || "[]");
-let counterWebsiteUrl = localStorage.getItem("satvik_apo_v20_counter_url") || (window.location.href.startsWith("http") ? window.location.href : "[https://satvikdairy.example.com](https://satvikdairy.example.com)");
+function loadAboutData() {
+  const saved = JSON.parse(localStorage.getItem("satvik_apo_v22_about") || "null");
+  if (!saved) {
+    return {
+      heading: DEFAULT_ABOUT_DATA.heading,
+      tagline: DEFAULT_ABOUT_DATA.tagline,
+      description: DEFAULT_ABOUT_DATA.description,
+      highlights: [...DEFAULT_ABOUT_DATA.highlights],
+      photos: DEFAULT_ABOUT_DATA.photos.map(p => ({ ...p }))
+    };
+  }
+  return {
+    heading: saved.heading || DEFAULT_ABOUT_DATA.heading,
+    tagline: saved.tagline || DEFAULT_ABOUT_DATA.tagline,
+    description: saved.description || DEFAULT_ABOUT_DATA.description,
+    highlights: Array.isArray(saved.highlights) ? saved.highlights : [...DEFAULT_ABOUT_DATA.highlights],
+    photos: Array.isArray(saved.photos) ? saved.photos : []
+  };
+}
 
-let staffAccounts = JSON.parse(localStorage.getItem("satvik_apo_v20_staff") || "[]");
-let activeStaffSession = JSON.parse(localStorage.getItem("satvik_apo_v20_active_staff") || "null");
+function saveAboutDataToStorage() {
+  localStorage.setItem("satvik_apo_v22_about", JSON.stringify(aboutData));
+}
+
+let items = JSON.parse(localStorage.getItem("satvik_apo_v22_items") || "null") || CATALOG;
+let orders = JSON.parse(localStorage.getItem("satvik_apo_v22_orders") || "[]");
+let subscriptions = JSON.parse(localStorage.getItem("satvik_apo_v22_subs") || "[]");
+let customerProfile = JSON.parse(localStorage.getItem("satvik_apo_v22_profile") || "null");
+let storeNotice = localStorage.getItem("satvik_apo_v22_notice") || DEFAULT_NOTICE;
+let bookingManuallyDisabled = localStorage.getItem("satvik_apo_v22_booking_disabled") === "true";
+let visitShopMessage = localStorage.getItem("satvik_apo_v22_visit_msg") || DEFAULT_VISIT_SHOP_MSG;
+let storeComments = JSON.parse(localStorage.getItem("satvik_apo_v22_comments") || "[]");
+let soundAlertEnabled = localStorage.getItem("satvik_apo_v22_sound_alert") !== "false";
+let popupAlertEnabled = localStorage.getItem("satvik_apo_v22_popup_alert") !== "false";
+let unackedOrderIds = JSON.parse(localStorage.getItem("satvik_apo_v22_unacked_orders") || "[]");
+let counterWebsiteUrl = localStorage.getItem("satvik_apo_v22_counter_url") || (window.location.href.startsWith("http") ? window.location.href : "https://satvikdairy.example.com");
+let aboutData = loadAboutData();
+let favouriteItemIds = JSON.parse(localStorage.getItem("satvik_apo_v22_favs") || "[]");
+
+let staffAccounts = JSON.parse(localStorage.getItem("satvik_apo_v22_staff") || "[]");
+let activeStaffSession = JSON.parse(localStorage.getItem("satvik_apo_v22_active_staff") || "null");
 
 let activeCat = "All";
 let activeSubcat = "All";
 let activeBulkCat = "All";
 let customerOrderFilter = "ALL";
+let customerCategoryFilter = "ALL";
 let ownerOrderFilter = "ALL";
+let ownerStockQuickFilter = "ALL";
 let cart = {};
 let bulkBasket = {};
 let ownerUnlocked = false;
@@ -165,10 +319,771 @@ let activePopupMode = "NEW_ORDER";
 let ringIntervalId = null;
 let modifyingOrderId = null;
 let modifyDraftItems = [];
+let pendingQrOrderId = null;
 
 let OWNER_PIN_HASH = "";
 let failedPinAttempts = 0;
 let pinLockedUntil = 0;
+
+/* Customer Order Status Sound & Toast */
+let audioCtx = null;
+function playCustomerStatusTone(kind = "ACCEPTED") {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = kind === "REJECTED" ? [440, 349.23] : [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.26);
+    });
+  } catch {}
+}
+
+function showCustomerStatusNotification(order, statusText) {
+  const toast = document.getElementById("customerStatusToast");
+  const textEl = document.getElementById("customerStatusToastText");
+  if (!toast || !textEl || !order) return;
+  textEl.textContent = `Order #${order.id} (${getCounterToken(order)}) — ${statusText}`;
+  toast.style.display = "flex";
+  playCustomerStatusTone(statusText === "REJECTED" ? "REJECTED" : "ACCEPTED");
+}
+
+function dismissCustomerStatusToast() {
+  const toast = document.getElementById("customerStatusToast");
+  if (toast) toast.style.display = "none";
+}
+
+/* Instant Quick Order */
+function renderInstantQuickOrderBar() {
+  const bar = document.getElementById("instantQuickOrderBar");
+  const summaryEl = document.getElementById("instantQuickOrderSummary");
+  const footerBtn = document.getElementById("footerInstantBtn");
+  const list = getCart();
+  const cnt = list.reduce((s, x) => s + x.qty, 0);
+  const tot = list.reduce((s, x) => s + x.sub, 0);
+
+  const canQuick = cnt > 0 && !bookingManuallyDisabled && isRegularOrderWindowOpen();
+  if (footerBtn) footerBtn.style.display = canQuick ? "inline-block" : "none";
+
+  if (!bar || !summaryEl) return;
+  if (!cnt || bookingManuallyDisabled) {
+    bar.style.display = "none";
+    return;
+  }
+
+  bar.style.display = "flex";
+  const savedName = ((document.getElementById("custName") || {}).value || (customerProfile && customerProfile.name) || "").trim();
+  const savedPhone = ((document.getElementById("custPhone") || {}).value || (customerProfile && customerProfile.phone) || "").trim();
+  const profileHint = savedName && savedPhone.length >= 10
+    ? `Saved: ${savedName} (${savedPhone})`
+    : "Enter/save name & 10-digit mobile below for 1-tap booking";
+
+  summaryEl.textContent = `${cnt} item(s) • ₹${tot} • ${profileHint}`;
+}
+
+function instantQuickOrder() {
+  if (bookingManuallyDisabled) return alert("Visit Our Shop — Regular booking is currently disabled by the owner.");
+  if (!isRegularOrderWindowOpen()) return alert("Regular day-to-day orders are accepted only between 7:30 AM and 10:00 PM.");
+
+  const list = getCart();
+  if (!list.length) {
+    showPage("menu");
+    return alert("Please add items to your cart first.");
+  }
+
+  const nameInput = document.getElementById("custName");
+  const phoneInput = document.getElementById("custPhone");
+  const name = ((nameInput && nameInput.value) || (customerProfile && customerProfile.name) || "").trim();
+  const phone = ((phoneInput && phoneInput.value) || (customerProfile && customerProfile.phone) || "").trim();
+
+  if (!name || phone.length < 10) {
+    showPage("cart");
+    if (nameInput && !nameInput.value) nameInput.focus();
+    return alert("Enter your Name and 10-digit Mobile Number once for Instant Quick Order.");
+  }
+
+  if (nameInput && !nameInput.value) nameInput.value = name;
+  if (phoneInput && !phoneInput.value) phoneInput.value = phone;
+
+  const slotInfo = getSmartPickupRecommendation();
+  const slotEl = document.getElementById("pickupSlot");
+  const slot = (slotEl && slotEl.value) || slotInfo.recommendedSlot;
+
+  saveCustomerProfile(name, phone, phone);
+  const tot = list.reduce((s, x) => s + x.sub, 0);
+  const randNum = Math.floor(1000 + Math.random() * 9000);
+  const newOrder = {
+    id: "APO" + randNum,
+    counterToken: "PK-" + String(randNum).slice(-3),
+    type: "REGULAR",
+    createdDate: getLocalDateISO(),
+    name,
+    phone,
+    slot,
+    items: list,
+    gross: tot,
+    discount: 0,
+    total: tot,
+    status: "PENDING"
+  };
+
+  orders.unshift(newOrder);
+  cart = {};
+  save();
+  syncToGoogleSheet({ action: "saveOrder", order: newOrder });
+  triggerIncomingOrderAlert(newOrder, "NEW_ORDER");
+  showPage("cart");
+}
+
+/* Daily Milk & Dahi Subscription */
+function populateSubscriptionItemOptions() {
+  const sel = document.getElementById("subItemSelect");
+  if (!sel) return;
+  const currentVal = sel.value;
+  const dairyItems = items.filter(i => i.cat === "Milk" || i.cat === "Dahi");
+  const pool = dairyItems.length ? dairyItems : items;
+  sel.innerHTML = pool.map(i =>
+    `<option value="${Number(i.id)}">${escapeHtml(i.name)} (${escapeHtml(i.pack)}) — ₹${Number(i.price || 0)}</option>`
+  ).join("");
+  if (currentVal && pool.some(i => String(i.id) === String(currentVal))) {
+    sel.value = currentVal;
+  }
+}
+
+function submitMilkDahiSubscription() {
+  const prodId = Number((document.getElementById("subItemSelect") || {}).value);
+  const qty = Math.max(1, Number((document.getElementById("subQtyInput") || {}).value) || 1);
+  const frequency = (document.getElementById("subFreqSelect") || {}).value || "Daily";
+  const slot = (document.getElementById("subSlotSelect") || {}).value || "Morning Pickup (7:00 AM – 12:00 PM)";
+  const nameInput = document.getElementById("subNameInput");
+  const phoneInput = document.getElementById("subPhoneInput");
+
+  const name = ((nameInput && nameInput.value) || (customerProfile && customerProfile.name) || "").trim();
+  const phone = ((phoneInput && phoneInput.value) || (customerProfile && customerProfile.phone) || "").trim();
+  const prod = items.find(i => Number(i.id) === prodId);
+
+  if (!prod) return alert("Please select a Milk or Dahi product.");
+  if (!name || phone.length < 10) return alert("Please enter your Name and 10-digit Mobile Number.");
+
+  saveCustomerProfile(name, phone, phone);
+  const subRecord = {
+    id: "SUB" + Math.floor(1000 + Math.random() * 9000),
+    createdDate: getLocalDateISO(),
+    name,
+    phone,
+    itemId: prod.id,
+    itemName: prod.name,
+    pack: prod.pack,
+    price: prod.price,
+    qty,
+    frequency,
+    slot,
+    status: "ACTIVE_REQUEST"
+  };
+
+  subscriptions.unshift(subRecord);
+  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
+  renderSubscriptions();
+  alert(`Subscription request #${subRecord.id} submitted for ${prod.name} (${qty} × ${frequency}).`);
+}
+
+function updateSubscriptionStatus(subId, nextStatus) {
+  if (!canAcceptOrManageOrders()) return alert("Only Owner or Approved Staff can update subscriptions.");
+  subscriptions = subscriptions.map(s => s.id === subId ? { ...s, status: nextStatus } : s);
+  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
+  renderSubscriptions();
+}
+
+function deleteSubscriptionRecord(subId) {
+  const target = subscriptions.find(s => s.id === subId);
+  if (!target) return;
+  if (!confirm(`Delete subscription #${target.id}?`)) return;
+  subscriptions = subscriptions.filter(s => s.id !== subId);
+  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
+  renderSubscriptions();
+}
+
+function renderSubscriptions() {
+  const custEl = document.getElementById("customerSubscriptionsList");
+  const ownerEl = document.getElementById("ownerSubscriptionsList");
+  const ownerBadge = document.getElementById("ownerSubCountBadge");
+
+  if (ownerBadge) ownerBadge.textContent = String(subscriptions.length);
+
+  const lookupPhone = ((document.getElementById("customerMobileLookup") || {}).value || "").replace(/\D/g, "");
+  const activePhone = lookupPhone || ((customerProfile && customerProfile.phone) || "").replace(/\D/g, "");
+
+  if (custEl) {
+    const mySubs = activePhone
+      ? subscriptions.filter(s => String(s.phone || "").replace(/\D/g, "").includes(activePhone))
+      : subscriptions.slice(0, 3);
+
+    custEl.innerHTML = mySubs.length ? mySubs.map(s => `
+      <div class="order-card" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong>#${escapeHtml(s.id)} • ${escapeHtml(s.itemName)} (${escapeHtml(s.pack)}) × ${Number(s.qty)}</strong>
+          <span class="status-badge ${s.status === "ACTIVE" ? "s-paid" : "s-pending"}">${escapeHtml(s.status)}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+          ${escapeHtml(s.frequency)} • ${escapeHtml(s.slot)} • ₹${Number(s.price) * Number(s.qty)}/delivery • ${escapeHtml(s.name)} (${escapeHtml(s.phone)})
+        </div>
+      </div>
+    `).join("") : `<div style="font-size:12px;color:var(--muted);">No active milk/dahi subscription requests yet.</div>`;
+  }
+
+  if (ownerEl) {
+    ownerEl.innerHTML = subscriptions.length ? subscriptions.map(s => {
+      const safeId = escapeAttr(s.id);
+      return `
+        <div class="owner-stock-row">
+          <div>
+            <strong style="font-size:13px;">#${escapeHtml(s.id)} • ${escapeHtml(s.name)} (${escapeHtml(s.phone)})</strong>
+            <span class="status-badge ${s.status === "ACTIVE" ? "s-paid" : "s-pending"}" style="margin-left:6px;">${escapeHtml(s.status)}</span><br>
+            <small style="color:var(--muted);">${escapeHtml(s.itemName)} (${escapeHtml(s.pack)}) × ${Number(s.qty)} • ${escapeHtml(s.frequency)} • ${escapeHtml(s.slot)} • ₹${Number(s.price) * Number(s.qty)}/delivery</small>
+          </div>
+          <div class="order-actions" style="margin-top:0;">
+            ${s.status !== "ACTIVE" ? `<button type="button" class="btn-green" onclick="updateSubscriptionStatus('${safeId}', 'ACTIVE')">Activate</button>` : ""}
+            <button type="button" class="btn-danger" onclick="deleteSubscriptionRecord('${safeId}')">Remove</button>
+          </div>
+        </div>
+      `;
+    }).join("") : `<p style="color:var(--muted);font-size:12.5px;">No milk/dahi subscription requests yet.</p>`;
+  }
+}
+
+/* 1-Click Low Stock & Out of Stock Filter */
+function setOwnerStockQuickFilter(mode) {
+  ownerStockQuickFilter = mode;
+  ["ALL", "LOW_STOCK", "OUT_OF_STOCK"].forEach(k => {
+    const idMap = { ALL: "stockQuickAllBtn", LOW_STOCK: "stockQuickLowBtn", OUT_OF_STOCK: "stockQuickOutBtn" };
+    const btn = document.getElementById(idMap[k]);
+    if (btn) btn.classList.toggle("active", k === mode);
+  });
+  renderOwnerStockList();
+}
+
+/* Local SEO & Store Share Card */
+function getShareableStoreUrl() {
+  const saved = (counterWebsiteUrl || "").trim();
+  if (saved && saved.startsWith("http")) return saved;
+  return window.location.href.startsWith("http") ? window.location.href : "https://satvikdairy.example.com";
+}
+
+async function shareStoreCard() {
+  const url = getShareableStoreUrl();
+  const shareText = `Satvik Dairy — Amul Franchise Store\n“Shudhta ka vaada Amul ke saath” • 100% Real Amul Products\nAddress: ${SHOP_ADDRESS}\nTimings: 7:00 AM – 10:30 PM\nMaps: ${MAPS_LINK}`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Satvik Dairy — Amul Franchise Store (Uttam Nagar West)",
+        text: shareText,
+        url
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(`${shareText}\nWebsite: ${url}`);
+      alert("Satvik Dairy Store Card & Link copied! Paste on WhatsApp to share.");
+      return;
+    }
+  } catch {}
+
+  prompt("Copy Satvik Dairy Store Card details:", `${shareText}\nWebsite: ${url}`);
+}
+
+/* Favourite Items & Quick Reorder */
+function isFavouriteItem(itemId) {
+  return favouriteItemIds.includes(Number(itemId));
+}
+
+function toggleFavouriteItem(itemId) {
+  const numId = Number(itemId);
+  if (favouriteItemIds.includes(numId)) {
+    favouriteItemIds = favouriteItemIds.filter(x => x !== numId);
+  } else {
+    favouriteItemIds.unshift(numId);
+  }
+  localStorage.setItem("satvik_apo_v22_favs", JSON.stringify(favouriteItemIds));
+  renderQuickReorderAndFavourites();
+  renderMenu();
+}
+
+function renderQuickReorderAndFavourites() {
+  const badgeEl = document.getElementById("favCountBadge");
+  const listEl = document.getElementById("quickReorderFavList");
+  if (!listEl) return;
+
+  if (badgeEl) badgeEl.textContent = `${favouriteItemIds.length} Favourite${favouriteItemIds.length === 1 ? "" : "s"}`;
+
+  const favItems = favouriteItemIds
+    .map(id => items.find(x => Number(x.id) === Number(id)))
+    .filter(Boolean);
+
+  const lastReg = getLastRegularOrder();
+  const recentIds = lastReg ? (lastReg.items || []).map(x => Number(x.id)) : [];
+  const recentItems = recentIds
+    .filter(id => !favouriteItemIds.includes(id))
+    .map(id => items.find(x => Number(x.id) === id))
+    .filter(Boolean);
+
+  const combined = [...favItems, ...recentItems].slice(0, 6);
+
+  if (!combined.length) {
+    listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">Tap <strong>♡</strong> on any product below to save it as a Favourite, or place an order to see Quick Reorder items here.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = combined.map(it => {
+    const idNum = Number(it.id);
+    const isFav = isFavouriteItem(idNum);
+    const st = normalizeStockStatus(it);
+    const inCartQty = cart[idNum] || 0;
+    const tagText = isFav ? "Favourite" : "Recent Order";
+
+    return `
+      <div class="quick-fav-item">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:11px;font-weight:800;color:var(--red-dark);">${escapeHtml(tagText)} • ₹${Number(it.price || 0)}</div>
+          <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
+          <div style="font-size:11px;color:var(--muted);">${escapeHtml(it.pack)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+          <button type="button" class="fav-heart-btn ${isFav ? "active" : ""}" onclick="toggleFavouriteItem(${idNum})" title="Toggle Favourite">${isFav ? "♥" : "♡"}</button>
+          ${st === "OUT_OF_STOCK" || bookingManuallyDisabled
+            ? `<span style="font-size:10.5px;font-weight:800;color:var(--danger);">Unavailable</span>`
+            : `<button type="button" class="add-btn" onclick="changeQty(${idNum}, 1)">${inCartQty > 0 ? `+1 (${inCartQty})` : "+ Add"}</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* Smart Pickup Slot Indicator */
+function getSmartPickupRecommendation() {
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+
+  if (bookingManuallyDisabled) {
+    return {
+      label: "Shop Counter Only",
+      recommendedSlot: "Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)",
+      message: "Online booking disabled — visit counter directly during 7:00 AM – 10:30 PM."
+    };
+  }
+
+  if (mins >= 7 * 60 + 30 && mins < 12 * 60) {
+    return {
+      label: "Morning Slot Active",
+      recommendedSlot: "Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)",
+      message: "Morning rush window: Fresh milk & dahi ready for 5-min pickup (shop open 7:00 AM – 10:30 PM)."
+    };
+  }
+  if (mins >= 12 * 60 && mins < 17 * 60) {
+    return {
+      label: "Afternoon Slot Active",
+      recommendedSlot: "Afternoon Pickup (12:00 PM – 5:00 PM)",
+      message: "Afternoon window: Fast counter pickup with low crowd wait time."
+    };
+  }
+  if (mins >= 17 * 60 && mins <= 22 * 60) {
+    const closingSoon = mins >= 21 * 60 + 30;
+    return {
+      label: closingSoon ? "Closing Soon (< 1 Hr)" : "Evening Slot Active",
+      recommendedSlot: "Evening Pickup (5:00 PM – 10:30 PM)",
+      message: closingSoon
+        ? "Online order cut-off is 10:00 PM (Shop closes 10:30 PM) — place order quickly for 5-min pickup."
+        : "Evening window: Peak dairy & snack pickup active until 10:30 PM."
+    };
+  }
+  return {
+    label: "Outside Online Window",
+    recommendedSlot: "Morning Pickup (7:00 AM – 12:00 PM)",
+    message: "Regular online ordering runs 7:30 AM – 10:00 PM (Shop open 7:00 AM – 10:30 PM). Bulk orders stay open 24×7."
+  };
+}
+
+function renderSmartPickupSlotBanner() {
+  const banner = document.getElementById("smartSlotBanner");
+  const slotSelect = document.getElementById("pickupSlot");
+  const info = getSmartPickupRecommendation();
+
+  if (slotSelect && !slotSelect.dataset.userPicked) {
+    const hasOpt = Array.from(slotSelect.options).some(o => o.value === info.recommendedSlot);
+    if (hasOpt) slotSelect.value = info.recommendedSlot;
+  }
+
+  if (banner) {
+    banner.innerHTML = `
+      <div>
+        <span class="status-badge s-paid" style="margin-right:6px;">${escapeHtml(info.label)}</span>
+        <span>${escapeHtml(info.message)}</span>
+      </div>
+      <small style="font-weight:800;">Suggested: ${escapeHtml(info.recommendedSlot)}</small>
+    `;
+  }
+}
+
+/* Counter Token Generator */
+function getCounterToken(order) {
+  if (!order) return "PK-000";
+  if (order.counterToken) return order.counterToken;
+  const digits = String(order.id || "000").replace(/\D/g, "").slice(-3).padStart(3, "0");
+  return `PK-${digits}`;
+}
+
+/* Itemized Bill Preview & Print */
+function openItemizedBillModal(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+
+  const token = getCounterToken(order);
+  const badgeEl = document.getElementById("billTokenBadge");
+  const bodyEl = document.getElementById("itemizedBillBody");
+  const backdrop = document.getElementById("itemizedBillModalBackdrop");
+  if (!bodyEl || !backdrop) return;
+
+  if (badgeEl) badgeEl.textContent = `TOKEN: ${token}`;
+
+  const gross = Number(order.gross ?? order.total ?? 0);
+  const discount = Number(order.discount || 0);
+  const net = Number(order.total ?? 0);
+
+  const rowsHtml = (order.items || []).map(it => {
+    const qty = Number(it.qty || 0);
+    const rate = Number(it.price || 0);
+    const amt = Number(it.sub ?? (qty * rate));
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHtml(it.name)}</strong><br>
+          <span style="color:var(--muted);font-size:11px;">${escapeHtml(it.pack || "")} • ₹${rate} each</span>
+        </td>
+        <td>${qty}</td>
+        <td><strong>₹${amt}</strong></td>
+      </tr>
+    `;
+  }).join("");
+
+  bodyEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <div>
+        <strong>Order ID:</strong> #${escapeHtml(order.id)} (${escapeHtml(order.type || "REGULAR")})<br>
+        <strong>Customer:</strong> ${escapeHtml(order.name)} (${escapeHtml(order.phone)})
+      </div>
+      <div style="text-align:right;">
+        <strong>Date:</strong> ${escapeHtml(getOrderDateISO(order))}<br>
+        <strong>Status:</strong> ${escapeHtml(order.status)}${order.paymentMode ? ` (${escapeHtml(order.paymentMode)})` : ""}
+      </div>
+    </div>
+    ${order.slot ? `<div style="margin-bottom:6px;"><strong>Pickup Slot:</strong> ${escapeHtml(order.slot)}</div>` : ""}
+    ${order.scheduledDate ? `<div style="margin-bottom:6px;"><strong>Bulk Scheduled Date:</strong> ${escapeHtml(order.scheduledDate)}</div>` : ""}
+
+    <table class="bill-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+
+    <div class="breakdown-box" style="margin-top:8px;">
+      <div class="breakdown-line"><span>Gross MRP</span><strong>₹${gross}</strong></div>
+      ${discount > 0 ? `<div class="breakdown-line"><span>Bulk Slab Discount</span><strong style="color:var(--green);">−₹${discount}</strong></div>` : ""}
+      <div class="breakdown-line breakdown-total"><span>Net Payable</span><span>₹${net}</span></div>
+    </div>
+  `;
+
+  backdrop.classList.add("show");
+}
+
+function closeItemizedBillModal() {
+  document.body.classList.remove("printing-bill");
+  const backdrop = document.getElementById("itemizedBillModalBackdrop");
+  if (backdrop) backdrop.classList.remove("show");
+}
+
+function printItemizedBill() {
+  document.body.classList.add("printing-bill");
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove("printing-bill");
+  }, 400);
+}
+
+/* About Us Render & Strict Owner-Only Controls */
+function openPhotoLightboxById(photoId) {
+  const p = (aboutData.photos || []).find(item => item.id === photoId);
+  if (!p) return;
+  const imgEl = document.getElementById("lightboxImg");
+  const capEl = document.getElementById("lightboxCaption");
+  const backdrop = document.getElementById("photoLightboxBackdrop");
+  if (!imgEl || !capEl || !backdrop) return;
+  imgEl.dataset.fallbackDone = "0";
+  imgEl.onerror = () => handleAboutImgError(imgEl, p.fallbackKind || "front");
+  imgEl.src = p.src;
+  capEl.textContent = p.caption || "Satvik Dairy Photo";
+  backdrop.classList.add("show");
+}
+
+function closePhotoLightbox() {
+  const backdrop = document.getElementById("photoLightboxBackdrop");
+  if (backdrop) backdrop.classList.remove("show");
+}
+
+function renderAboutSection() {
+  const headingEl = document.getElementById("aboutHeadingDisplay");
+  const taglineEl = document.getElementById("aboutTaglineDisplay");
+  const descEl = document.getElementById("aboutDescriptionDisplay");
+  const highlightsEl = document.getElementById("aboutHighlightsList");
+  const galleryEl = document.getElementById("aboutPhotoGallery");
+  const badgeEl = document.getElementById("aboutPhotoCountBadge");
+  const ownerCardEl = document.getElementById("aboutOwnerEditorCard");
+
+  if (headingEl) headingEl.textContent = aboutData.heading || DEFAULT_ABOUT_DATA.heading;
+  if (taglineEl) taglineEl.textContent = aboutData.tagline || DEFAULT_ABOUT_DATA.tagline;
+  if (descEl) descEl.textContent = aboutData.description || DEFAULT_ABOUT_DATA.description;
+
+  if (highlightsEl) {
+    highlightsEl.innerHTML = (aboutData.highlights || [])
+      .map(h => `<span class="about-pill">✓ ${escapeHtml(h)}</span>`)
+      .join("");
+  }
+
+  const photos = aboutData.photos || [];
+  if (badgeEl) badgeEl.textContent = `${photos.length} Photo${photos.length === 1 ? "" : "s"}`;
+
+  if (galleryEl) {
+    galleryEl.innerHTML = photos.length ? photos.map(p => {
+      const fbKind = escapeAttr(p.fallbackKind || "front");
+      const safeId = escapeAttr(p.id);
+      return `
+        <div class="shop-photo-card" onclick="openPhotoLightboxById('${safeId}')">
+          <img src="${escapeAttr(p.src)}" alt="${escapeAttr(p.caption || "Shop Photo")}" onerror="handleAboutImgError(this, '${fbKind}')" />
+          <div class="shop-photo-caption">${escapeHtml(p.caption || "Satvik Dairy")}</div>
+        </div>
+      `;
+    }).join("") : `<p style="color:var(--muted);font-size:13px;">No shop photos added yet.</p>`;
+  }
+
+  if (!ownerUnlocked) {
+    if (ownerCardEl) ownerCardEl.style.display = "none";
+    return;
+  }
+
+  if (ownerCardEl) ownerCardEl.style.display = "block";
+
+  const hInput = document.getElementById("editAboutHeadingInput");
+  const tInput = document.getElementById("editAboutTaglineInput");
+  const dInput = document.getElementById("editAboutDescInput");
+  const hlInput = document.getElementById("editAboutHighlightsInput");
+
+  if (hInput && document.activeElement !== hInput) hInput.value = aboutData.heading || "";
+  if (tInput && document.activeElement !== tInput) tInput.value = aboutData.tagline || "";
+  if (dInput && document.activeElement !== dInput) dInput.value = aboutData.description || "";
+  if (hlInput && document.activeElement !== hlInput) hlInput.value = (aboutData.highlights || []).join(", ");
+
+  const mgrListEl = document.getElementById("ownerAboutPhotosManagerList");
+  if (mgrListEl) {
+    mgrListEl.innerHTML = photos.length ? photos.map(p => {
+      const safeId = escapeAttr(p.id);
+      const fbKind = escapeAttr(p.fallbackKind || "front");
+      return `
+        <div class="owner-photo-manage-row">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:220px;">
+            <img class="owner-photo-thumb" src="${escapeAttr(p.src)}" alt="${escapeAttr(p.caption || "")}" onerror="handleAboutImgError(this, '${fbKind}')" />
+            <input id="photoCapInput_${safeId}" class="input-field" style="margin-bottom:0;flex:1;" type="text" value="${escapeAttr(p.caption || "")}" placeholder="Photo caption..." />
+          </div>
+          <div class="order-actions" style="margin-top:0;">
+            <button type="button" class="btn-small" onclick="updateAboutPhotoCaptionByOwner('${safeId}')">Update Caption</button>
+            <button type="button" class="btn-danger" onclick="deleteAboutPhotoByOwner('${safeId}')">Delete Photo</button>
+          </div>
+        </div>
+      `;
+    }).join("") : `<p style="color:var(--muted);font-size:12.5px;">No photos in gallery. Upload new photos above.</p>`;
+  }
+}
+
+function saveAboutContentByOwner() {
+  if (!ownerUnlocked) return alert("Only the Shop Owner can update About Us details.");
+  const heading = (document.getElementById("editAboutHeadingInput").value || "").trim();
+  const tagline = (document.getElementById("editAboutTaglineInput").value || "").trim();
+  const description = (document.getElementById("editAboutDescInput").value || "").trim();
+  const highlightsRaw = (document.getElementById("editAboutHighlightsInput").value || "").trim();
+
+  if (!heading || !description) {
+    return alert("Please enter both About Heading and Shop Description.");
+  }
+
+  const highlights = highlightsRaw
+    ? highlightsRaw.split(",").map(x => x.trim()).filter(Boolean)
+    : [...DEFAULT_ABOUT_DATA.highlights];
+
+  aboutData = {
+    ...aboutData,
+    heading,
+    tagline: tagline || DEFAULT_ABOUT_DATA.tagline,
+    description,
+    highlights
+  };
+
+  saveAboutDataToStorage();
+  renderAboutSection();
+  alert("About Us details updated!");
+}
+
+async function addAboutPhotosByOwner() {
+  if (!ownerUnlocked) return alert("Only the Shop Owner can add photos.");
+  const fileInput = document.getElementById("newAboutPhotoFiles");
+  const capInput = document.getElementById("newAboutPhotoCaption");
+  const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
+  const baseCaption = (capInput ? capInput.value : "").trim();
+
+  if (!files.length) {
+    return alert("Please select at least one image file to upload.");
+  }
+
+  let addedCount = 0;
+  for (let i = 0; i < files.length; i++) {
+    try {
+      const dataUrl = await compressImageFile(files[i], 720, 0.8);
+      const caption = files.length > 1
+        ? `${baseCaption || "Satvik Dairy Shop Photo"} (${i + 1})`
+        : (baseCaption || files[i].name.replace(/\.[^/.]+$/, "") || "Satvik Dairy Shop Photo");
+
+      aboutData.photos.push({
+        id: "photo_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 1000),
+        caption,
+        src: dataUrl,
+        fallbackKind: "front"
+      });
+      addedCount += 1;
+    } catch {
+      console.warn("Skipped unreadable image file");
+    }
+  }
+
+  if (!addedCount) return alert("Could not process selected image(s).");
+
+  if (fileInput) fileInput.value = "";
+  if (capInput) capInput.value = "";
+  saveAboutDataToStorage();
+  renderAboutSection();
+  alert(`${addedCount} photo(s) added to About Us.`);
+}
+
+function updateAboutPhotoCaptionByOwner(photoId) {
+  if (!ownerUnlocked) return alert("Only the Shop Owner can update photo captions.");
+  const inputEl = document.getElementById(`photoCapInput_${photoId}`);
+  const nextCap = (inputEl ? inputEl.value : "").trim();
+  if (!nextCap) return alert("Caption cannot be empty.");
+
+  aboutData.photos = (aboutData.photos || []).map(p =>
+    p.id === photoId ? { ...p, caption: nextCap } : p
+  );
+  saveAboutDataToStorage();
+  renderAboutSection();
+  alert("Photo caption updated.");
+}
+
+function deleteAboutPhotoByOwner(photoId) {
+  if (!ownerUnlocked) return alert("Only the Shop Owner can delete photos.");
+  const target = (aboutData.photos || []).find(p => p.id === photoId);
+  if (!target) return;
+  if (!confirm(`Delete photo "${target.caption || "Shop Photo"}"?`)) return;
+
+  aboutData.photos = (aboutData.photos || []).filter(p => p.id !== photoId);
+  saveAboutDataToStorage();
+  renderAboutSection();
+}
+
+function restoreDefaultAboutData() {
+  if (!ownerUnlocked) return alert("Only the Shop Owner can reset About Us data.");
+  if (!confirm("Reset About Us text and photos back to default?")) return;
+  aboutData = {
+    heading: DEFAULT_ABOUT_DATA.heading,
+    tagline: DEFAULT_ABOUT_DATA.tagline,
+    description: DEFAULT_ABOUT_DATA.description,
+    highlights: [...DEFAULT_ABOUT_DATA.highlights],
+    photos: DEFAULT_ABOUT_DATA.photos.map(p => ({ ...p }))
+  };
+  saveAboutDataToStorage();
+  renderAboutSection();
+}
+
+/* Shop QR Popup Handler for "1. Pay Online via UPI App" */
+function openShopQrModal(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+  pendingQrOrderId = orderId;
+
+  const upiUri = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent("Satvik Dairy")}&am=${Number(order.total || 0)}&cu=INR&tn=${encodeURIComponent(order.id)}`;
+  const fallbackQr = buildQrUrl(upiUri, 200);
+
+  let modal = document.getElementById("satvikShopQrModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "satvikShopQrModal";
+    modal.className = "modal-backdrop show";
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div class="modal-card" style="max-width:350px;text-align:center;">
+      <h3 style="margin:0 0 6px;color:var(--red-dark);">Scan QR to Pay • #${escapeHtml(order.id)}</h3>
+      <p style="margin:4px 0 10px;color:var(--muted);font-size:12.5px;">
+        Satvik Dairy • Payable Amount: <strong>₹${Number(order.total || 0)}</strong>
+      </p>
+      <div style="display:flex;justify-content:center;margin:10px 0;">
+        <img id="satvikShopQrImg" src="${escapeAttr(SHOP_QR_IMAGE_PATH)}" alt="Shop QR Code"
+             onerror="handleQrLoadError(this, 'satvikShopQrFallback')"
+             style="width:190px;height:190px;object-fit:contain;border:1px solid #fecdd3;border-radius:10px;padding:6px;background:#fff;" />
+      </div>
+      <div id="satvikShopQrFallback" style="display:none;margin:8px 0;">
+        <img src="${escapeAttr(fallbackQr)}" alt="UPI QR" style="width:170px;height:170px;border:1px solid #fecdd3;border-radius:10px;padding:6px;background:#fff;" />
+      </div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:12px;">UPI ID: ${escapeHtml(SHOP_UPI_ID)}</div>
+      <div class="order-actions" style="justify-content:center;">
+        <button type="button" class="btn-green" onclick="completeQrPaymentAndStartTimer()">I Paid Online (Notify Shop &amp; Start 5-Min Timer)</button>
+        <button type="button" class="btn-secondary" onclick="closeShopQrModal()">Cancel</button>
+      </div>
+    </div>
+  `;
+  modal.classList.add("show");
+}
+
+function closeShopQrModal() {
+  pendingQrOrderId = null;
+  const modal = document.getElementById("satvikShopQrModal");
+  if (modal) modal.classList.remove("show");
+}
+
+function completeQrPaymentAndStartTimer() {
+  const targetId = pendingQrOrderId;
+  closeShopQrModal();
+  if (targetId) confirmPayment(targetId, "UPI");
+}
 
 /* Live 5-minute countdown updater every second */
 setInterval(() => {
@@ -237,14 +1152,15 @@ async function pullFromGoogleSheet() {
           paymentMode: row.paymentMode || "",
           status: row.status || "PENDING",
           modifiedByOwner: Boolean(row.modifiedByOwner),
-          pickupReadyAt: Number(row.pickupReadyAt || 0)
+          pickupReadyAt: Number(row.pickupReadyAt || 0),
+          counterToken: row.counterToken || ""
         };
       });
       const map = new Map();
       sheetOrders.forEach(o => map.set(o.id, o));
       orders.forEach(o => { if (!map.has(o.id)) map.set(o.id, o); });
       orders = Array.from(map.values());
-      localStorage.setItem("satvik_apo_v20_orders", JSON.stringify(orders));
+      localStorage.setItem("satvik_apo_v22_orders", JSON.stringify(orders));
       renderOrders();
     }
   } catch (err) {
@@ -273,11 +1189,11 @@ function updateOwnerTabVisibility() {
 }
 
 function saveStaffState() {
-  localStorage.setItem("satvik_apo_v20_staff", JSON.stringify(staffAccounts));
+  localStorage.setItem("satvik_apo_v22_staff", JSON.stringify(staffAccounts));
   if (activeStaffSession) {
-    localStorage.setItem("satvik_apo_v20_active_staff", JSON.stringify(activeStaffSession));
+    localStorage.setItem("satvik_apo_v22_active_staff", JSON.stringify(activeStaffSession));
   } else {
-    localStorage.removeItem("satvik_apo_v20_active_staff");
+    localStorage.removeItem("satvik_apo_v22_active_staff");
   }
 }
 
@@ -447,7 +1363,6 @@ async function sha256Hex(text) {
   OWNER_PIN_HASH = await sha256Hex(OWNER_PIN_PLAIN);
 })();
 
-/* Auto-unlock Owner Panel immediately when 4-digit PIN matches (no Enter/click required) */
 async function handleOwnerPinAutoInput() {
   const pinInput = document.getElementById("ownerPinInput");
   if (!pinInput) return;
@@ -472,6 +1387,7 @@ async function handleOwnerPinAutoInput() {
     pinInput.value = "";
     ownerUnlocked = true;
     updateOwnerTabVisibility();
+    renderAboutSection();
     renderOwner();
     pullFromGoogleSheet();
   } else {
@@ -491,6 +1407,7 @@ function lockOperatorSession() {
   saveStaffState();
   updateOwnerTabVisibility();
   renderStaffLoginStatus();
+  renderAboutSection();
   if (!hasOwnerAccessParam()) {
     showPage("home");
   }
@@ -634,7 +1551,10 @@ function applyModifiedDraftToOrder(andAccept = false) {
 
   closeModifyOrderModal();
   save();
-  if (updatedOrder) syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
+  if (updatedOrder) {
+    syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
+    if (andAccept) showCustomerStatusNotification(updatedOrder, "ACCEPTED & UPDATED");
+  }
 }
 
 function saveModifiedOrderOnly() {
@@ -648,7 +1568,7 @@ function saveAndAcceptModifiedOrder() {
 function getEffectiveCounterUrl() {
   const val = (counterWebsiteUrl || "").trim();
   if (val) return val;
-  return window.location.href.startsWith("http") ? window.location.href : "[https://satvikdairy.example.com](https://satvikdairy.example.com)";
+  return window.location.href.startsWith("http") ? window.location.href : "https://satvikdairy.example.com";
 }
 
 function renderCounterPoster() {
@@ -667,7 +1587,7 @@ function updateCounterPosterUrl() {
   const raw = (inputEl ? inputEl.value : "").trim();
   if (!raw) return alert("Please enter a valid website URL.");
   counterWebsiteUrl = /^https?:\/\//i.test(raw) ? raw : "https://" + raw;
-  localStorage.setItem("satvik_apo_v20_counter_url", counterWebsiteUrl);
+  localStorage.setItem("satvik_apo_v22_counter_url", counterWebsiteUrl);
   renderCounterPoster();
   alert("Counter QR Poster updated with website link.");
 }
@@ -677,7 +1597,6 @@ function printCounterPoster() {
   window.print();
 }
 
-let audioCtx = null;
 function playAlertChime() {
   if (!soundAlertEnabled) return;
   try {
@@ -724,7 +1643,7 @@ function startContinuousOrderRing() {
 
 function toggleSoundAlert() {
   soundAlertEnabled = !soundAlertEnabled;
-  localStorage.setItem("satvik_apo_v20_sound_alert", String(soundAlertEnabled));
+  localStorage.setItem("satvik_apo_v22_sound_alert", String(soundAlertEnabled));
   if (!soundAlertEnabled) stopAlertSoundOnly();
   updateAlertSettingsUI();
   if (soundAlertEnabled) playAlertChime();
@@ -732,7 +1651,7 @@ function toggleSoundAlert() {
 
 function togglePopupAlertSetting() {
   popupAlertEnabled = !popupAlertEnabled;
-  localStorage.setItem("satvik_apo_v20_popup_alert", String(popupAlertEnabled));
+  localStorage.setItem("satvik_apo_v22_popup_alert", String(popupAlertEnabled));
   if (!popupAlertEnabled) closeIncomingModal(false);
   updateAlertSettingsUI();
 }
@@ -773,8 +1692,8 @@ function openIncomingOrderPopup(order, mode = "NEW_ORDER") {
       badgeEl.textContent = order.paymentMode === "CASH_ON_PICKUP" ? "CASH ON PICKUP SELECTED" : "PAYMENT RECEIVED";
     }
     titleEl.textContent = order.paymentMode === "CASH_ON_PICKUP"
-      ? `Cash on Pickup Confirmed #${order.id}`
-      : `Online Payment Received #${order.id}!`;
+      ? `Cash on Pickup Confirmed #${order.id} (${getCounterToken(order)})`
+      : `Online Payment Received #${order.id} (${getCounterToken(order)})!`;
     if (primaryBtn) primaryBtn.style.display = "none";
   } else {
     if (badgeEl) {
@@ -828,7 +1747,7 @@ function acknowledgeIncomingModal() {
 function triggerIncomingOrderAlert(order, mode = "NEW_ORDER") {
   if (!unackedOrderIds.includes(order.id)) {
     unackedOrderIds.unshift(order.id);
-    localStorage.setItem("satvik_apo_v20_unacked_orders", JSON.stringify(unackedOrderIds));
+    localStorage.setItem("satvik_apo_v22_unacked_orders", JSON.stringify(unackedOrderIds));
   }
   renderIncomingOrderAlert();
   if (popupAlertEnabled) {
@@ -842,7 +1761,7 @@ function acknowledgeNewOrderAlert() {
   stopAlertSoundOnly();
   activePopupOrderId = null;
   unackedOrderIds = [];
-  localStorage.setItem("satvik_apo_v20_unacked_orders", "[]");
+  localStorage.setItem("satvik_apo_v22_unacked_orders", "[]");
   renderIncomingOrderAlert();
   renderOrders();
 }
@@ -859,7 +1778,7 @@ function renderIncomingOrderAlert() {
     if (hasAlert) {
       const latest = orders.find(o => o.id === unackedOrderIds[0]);
       if (latest && (latest.status === "PAID" || latest.status === "CASH_ON_PICKUP")) {
-        textEl.textContent = `Payment update on #${escapeHtml(latest.id)} (${escapeHtml(latest.name)}) — ${escapeHtml(latest.paymentMode || latest.status)} • ₹${Number(latest.total || 0)}`;
+        textEl.textContent = `Payment update on #${escapeHtml(latest.id)} [${escapeHtml(getCounterToken(latest))}] (${escapeHtml(latest.name)}) — ${escapeHtml(latest.paymentMode || latest.status)} • ₹${Number(latest.total || 0)}`;
       } else {
         textEl.textContent = latest
           ? `${unackedOrderIds.length} new alert(s) • Latest: #${escapeHtml(latest.id)} (${escapeHtml(latest.name)}) — ₹${Number(latest.total || 0)}`
@@ -963,7 +1882,7 @@ function addCustomerComment() {
     date: `Website Review • ${getLocalDateISO()}`
   };
   storeComments.unshift(newReview);
-  localStorage.setItem("satvik_apo_v20_comments", JSON.stringify(storeComments));
+  localStorage.setItem("satvik_apo_v22_comments", JSON.stringify(storeComments));
   syncToGoogleSheet({ action: "saveReview", review: newReview });
 
   nameInput.value = "";
@@ -977,14 +1896,14 @@ function deleteCustomerComment(commentId) {
   if (!target) return;
   if (!confirm(`Delete comment by "${target.name}"?`)) return;
   storeComments = storeComments.filter(c => c.id !== commentId);
-  localStorage.setItem("satvik_apo_v20_comments", JSON.stringify(storeComments));
+  localStorage.setItem("satvik_apo_v22_comments", JSON.stringify(storeComments));
   renderRatingAndComments();
 }
 
 function renderVisitShopBanners() {
   const html = `
     <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;">
-      <span>Visit Our Shop</span>
+      <span>Visit Our Amul Franchise Store</span>
       <span class="status-badge s-rejected">BOOKING DISABLED</span>
     </div>
     <div style="font-size:12.5px;margin:6px 0;">
@@ -1037,7 +1956,7 @@ function renderVisitShopBanners() {
 function toggleManualBookingDisabled() {
   if (!ownerUnlocked) return alert("Only Owner can change booking status.");
   bookingManuallyDisabled = !bookingManuallyDisabled;
-  localStorage.setItem("satvik_apo_v20_booking_disabled", String(bookingManuallyDisabled));
+  localStorage.setItem("satvik_apo_v22_booking_disabled", String(bookingManuallyDisabled));
   renderAll();
 }
 
@@ -1045,7 +1964,7 @@ function saveVisitShopMessage() {
   if (!ownerUnlocked) return alert("Only Owner can edit this message.");
   const val = document.getElementById("ownerVisitShopMsgInput").value.trim();
   visitShopMessage = val || DEFAULT_VISIT_SHOP_MSG;
-  localStorage.setItem("satvik_apo_v20_visit_msg", visitShopMessage);
+  localStorage.setItem("satvik_apo_v22_visit_msg", visitShopMessage);
   renderVisitShopBanners();
   alert("\"Visit Our Shop\" message saved.");
 }
@@ -1156,6 +2075,8 @@ function removeItem(id) {
   items = items.filter(x => x.id !== id);
   delete cart[id];
   delete bulkBasket[id];
+  favouriteItemIds = favouriteItemIds.filter(x => Number(x) !== Number(id));
+  localStorage.setItem("satvik_apo_v22_favs", JSON.stringify(favouriteItemIds));
   save();
 }
 
@@ -1215,7 +2136,7 @@ function getOwnerFilteredOrders() {
     return matchesPeriod && matchesType;
   });
 
-  return filterOrdersList(periodAndTypeMatched, ownerQuery, "ALL");
+  return filterOrdersList(periodAndTypeMatched, ownerQuery, "ALL", "ALL", "");
 }
 
 function renderOwnerReportSummary(filteredList) {
@@ -1300,11 +2221,11 @@ function exportOrdersCSV(useFiltered = true) {
   const listToExport = useFiltered ? getOwnerFilteredOrders() : orders;
   if (!listToExport.length) return alert("No orders available to export.");
   const headers = [
-    "Order ID", "Type", "Order Date", "Scheduled Date", "Customer Name", "Phone",
+    "Order ID", "Token", "Type", "Order Date", "Scheduled Date", "Customer Name", "Phone",
     "Items", "Gross MRP (INR)", "Discount (INR)", "Net Payable (INR)", "Payment Mode", "Status"
   ];
   const rows = listToExport.map(o => [
-    o.id, o.type || "REGULAR", getOrderDateISO(o), o.scheduledDate || "", o.name || "", o.phone || "",
+    o.id, getCounterToken(o), o.type || "REGULAR", getOrderDateISO(o), o.scheduledDate || "", o.name || "", o.phone || "",
     (o.items || []).map(i => `${i.name} (${i.pack}) x${i.qty}`).join("; "),
     o.gross ?? o.total ?? 0, o.discount || 0, o.total ?? 0, o.paymentMode || "-", o.status || ""
   ]);
@@ -1323,8 +2244,8 @@ function exportOrdersCSV(useFiltered = true) {
 function exportOrdersJSON() {
   const payload = {
     exportedAt: new Date().toISOString(),
-    store: "Satvik Dairy (Amul Preferred Outlet)",
-    storeNotice, bookingManuallyDisabled, visitShopMessage, orders
+    store: "Satvik Dairy (Amul Franchise Store)",
+    storeNotice, bookingManuallyDisabled, visitShopMessage, orders, subscriptions
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -1350,7 +2271,7 @@ function saveStoreNotice() {
   if (!ownerUnlocked) return alert("Only Owner can edit store notice.");
   const val = document.getElementById("ownerNoticeInput").value.trim();
   storeNotice = val || DEFAULT_NOTICE;
-  localStorage.setItem("satvik_apo_v20_notice", storeNotice);
+  localStorage.setItem("satvik_apo_v22_notice", storeNotice);
   renderStoreNotice();
   alert("Store Notice updated.");
 }
@@ -1369,18 +2290,19 @@ function saveCustomerProfile(name, phone, waPhone) {
     phone: phone || (customerProfile && customerProfile.phone) || "",
     waPhone: waPhone || phone || (customerProfile && customerProfile.waPhone) || ""
   };
-  localStorage.setItem("satvik_apo_v20_profile", JSON.stringify(customerProfile));
+  localStorage.setItem("satvik_apo_v22_profile", JSON.stringify(customerProfile));
   applySavedProfileToInputs(false);
 }
 
 function clearSavedProfile() {
   customerProfile = null;
-  localStorage.removeItem("satvik_apo_v20_profile");
-  ["custName", "custPhone", "bulkCustName", "bulkCustPhone"].forEach(id => {
+  localStorage.removeItem("satvik_apo_v22_profile");
+  ["custName", "custPhone", "bulkCustName", "bulkCustPhone", "subNameInput", "subPhoneInput"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
   renderProfileBars();
+  renderInstantQuickOrderBar();
 }
 
 function applySavedProfileToInputs(overwriteIfEmptyOnly = true) {
@@ -1389,10 +2311,17 @@ function applySavedProfileToInputs(overwriteIfEmptyOnly = true) {
   const cp = document.getElementById("custPhone");
   const bn = document.getElementById("bulkCustName");
   const bp = document.getElementById("bulkCustPhone");
+  const sn = document.getElementById("subNameInput");
+  const sp = document.getElementById("subPhoneInput");
+  const lk = document.getElementById("customerMobileLookup");
+
   if (cn && (!overwriteIfEmptyOnly || !cn.value) && customerProfile.name) cn.value = customerProfile.name;
   if (cp && (!overwriteIfEmptyOnly || !cp.value) && customerProfile.phone) cp.value = customerProfile.phone;
   if (bn && (!overwriteIfEmptyOnly || !bn.value) && customerProfile.name) bn.value = customerProfile.name;
   if (bp && (!overwriteIfEmptyOnly || !bp.value) && customerProfile.phone) bp.value = customerProfile.phone;
+  if (sn && (!overwriteIfEmptyOnly || !sn.value) && customerProfile.name) sn.value = customerProfile.name;
+  if (sp && (!overwriteIfEmptyOnly || !sp.value) && customerProfile.phone) sp.value = customerProfile.phone;
+  if (lk && (!overwriteIfEmptyOnly || !lk.value) && customerProfile.phone) lk.value = customerProfile.phone;
 }
 
 function renderProfileBars() {
@@ -1437,10 +2366,10 @@ function isRegularOrderWindowOpen() {
 function renderTimingBanners() {
   const open = isRegularOrderWindowOpen();
   const msg = bookingManuallyDisabled
-    ? "Visit Our Shop — Online regular booking is disabled by owner."
+    ? "Visit Our Amul Franchise Store — Online regular booking is disabled by owner."
     : open
-      ? "● Regular Day-to-Day Ordering Active (7:30 AM – 10:00 PM) • 5-Min Pickup Ready."
-      : "✕ Regular Day-to-Day Ordering Closed. Regular orders are accepted only between 7:30 AM and 10:00 PM. (Bulk orders open 24×7.)";
+      ? "● Shop Open: 7:00 AM – 10:30 PM | 100% Real Amul Products • Regular Ordering Active (7:30 AM – 10:00 PM)."
+      : "✕ Regular Online Ordering Closed (7:30 AM – 10:00 PM). Shop Hours: 7:00 AM – 10:30 PM. (Bulk orders open 24×7.)";
 
   const chip = document.getElementById("homeLiveChip");
   const chipText = document.getElementById("homeLiveText");
@@ -1449,14 +2378,17 @@ function renderTimingBanners() {
     chipText.textContent = bookingManuallyDisabled
       ? "Visit Our Shop • Booking Disabled"
       : open
-        ? "Regular Ordering Open (7:30 AM – 10:00 PM)"
-        : "Regular Orders Closed • Bulk Open 24×7";
+        ? "Open 7:00 AM – 10:30 PM • Real Amul Store"
+        : "Shop Hours: 7:00 AM – 10:30 PM • Bulk Open 24×7";
   }
 
   ["regularTimingBanner", "cartTimingBanner"].forEach(id => {
     const el = document.getElementById(id);
     if (el) { el.className = "timing-note " + (open ? "t-ok" : "t-closed"); el.textContent = msg; }
   });
+
+  renderSmartPickupSlotBanner();
+  renderInstantQuickOrderBar();
 }
 
 function toggleBulkTerms() {
@@ -1656,9 +2588,10 @@ function renderBulkBasketAndBreakdown() {
 
 function formatWhatsAppSummary(o) {
   const isBulk = o.type === "BULK";
+  const token = getCounterToken(o);
   const lines = [
-    `*Satvik Dairy (Amul Preferred Outlet) — Order Summary*`,
-    `Order ID: *#${o.id}* (${isBulk ? "BULK ORDER" : "REGULAR ORDER"})`,
+    `*Satvik Dairy (Amul Franchise Store) — Order Summary*`,
+    `Order ID: *#${o.id}* | Token: *${token}* (${isBulk ? "BULK ORDER" : "REGULAR ORDER"})`,
     `Status: *${o.status}*${o.paymentMode ? ` (${o.paymentMode})` : ""}`,
     isBulk && o.scheduledDate ? `Scheduled Date: *${o.scheduledDate}*` : "",
     o.slot ? `Pickup Slot: *${o.slot}*` : "",
@@ -1667,6 +2600,7 @@ function formatWhatsAppSummary(o) {
     isBulk
       ? `MRP: ₹${o.gross ?? o.total} | Discount: -₹${o.discount || 0} | Payable: *₹${o.total}*`
       : `Total MRP: *₹${o.total}*`,
+    `Shop Hours: 7:00 AM – 10:30 PM`,
     `Shop Address: ${SHOP_ADDRESS}`,
     `Google Maps: ${MAPS_LINK}`,
     `Google Review: ${GOOGLE_REVIEW_URL}`
@@ -1677,7 +2611,7 @@ function formatWhatsAppSummary(o) {
 function openDirectWhatsAppSummary(orderId) {
   const order = orders.find(o => o.id === orderId);
   if (!order) return;
-  window.open(`[https://wa.me/$](https://wa.me/$){SHOP_WA_NUMBER}?text=${encodeURIComponent(formatWhatsAppSummary(order))}`, "_blank");
+  window.open(`https://wa.me/${SHOP_WA_NUMBER}?text=${encodeURIComponent(formatWhatsAppSummary(order))}`, "_blank");
 }
 
 function openModalOrderWhatsApp() {
@@ -1698,9 +2632,11 @@ function submitBulkBasketOrder() {
   if (!name || phone.length < 10) return alert("Please enter your name and 10-digit mobile number.");
 
   saveCustomerProfile(name, phone, phone);
-  const orderId = "BLK" + Math.floor(1000 + Math.random() * 9000);
+  const randNum = Math.floor(1000 + Math.random() * 9000);
+  const orderId = "BLK" + randNum;
+  const counterToken = "PK-" + String(randNum).slice(-3);
   const newOrder = {
-    id: orderId, type: "BULK", createdDate: getLocalDateISO(),
+    id: orderId, counterToken, type: "BULK", createdDate: getLocalDateISO(),
     scheduledDate: selectedDate, name, phone, items: entries,
     gross, discount, total: net, status: "PENDING"
   };
@@ -1719,7 +2655,6 @@ function submitBulkBasketOrder() {
   `;
 }
 
-/* Customer confirms Online Payment -> triggers Owner Notification + starts 5-Minute Countdown */
 function confirmPayment(orderId, paymentMode = "UPI") {
   let updatedOrder = null;
   const readyAt = Date.now() + 5 * 60 * 1000;
@@ -1727,6 +2662,7 @@ function confirmPayment(orderId, paymentMode = "UPI") {
     if (o.id !== orderId) return o;
     updatedOrder = {
       ...o,
+      counterToken: getCounterToken(o),
       status: "PAID",
       paymentMode,
       pickupReadyAt: readyAt
@@ -1741,7 +2677,6 @@ function confirmPayment(orderId, paymentMode = "UPI") {
   openReviewModal(orderId);
 }
 
-/* Customer chooses Cash on Pickup -> notifies Owner + starts 5-Minute Countdown */
 function selectCashOnPickup(orderId) {
   let updatedOrder = null;
   const readyAt = Date.now() + 5 * 60 * 1000;
@@ -1749,6 +2684,7 @@ function selectCashOnPickup(orderId) {
     if (o.id !== orderId) return o;
     updatedOrder = {
       ...o,
+      counterToken: getCounterToken(o),
       status: "CASH_ON_PICKUP",
       paymentMode: "CASH_ON_PICKUP",
       pickupReadyAt: readyAt
@@ -1776,7 +2712,7 @@ function sendOptionalWhatsAppReceipt(orderId, inputId) {
   const waPhone = normalizeWhatsAppPhone(rawPhone);
   if (!waPhone || waPhone.length < 10) return alert("Please enter a valid WhatsApp mobile number.");
   saveCustomerProfile(order.name, order.phone, rawPhone);
-  window.open(`[https://wa.me/$](https://wa.me/$){waPhone}?text=${encodeURIComponent(formatWhatsAppSummary(order))}`, "_blank");
+  window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(formatWhatsAppSummary(order))}`, "_blank");
 }
 
 function oneTapRepeat(orderId) {
@@ -1790,6 +2726,7 @@ function oneTapRepeat(orderId) {
       cart[it.id] = it.qty;
     }
   });
+  renderQuickReorderAndFavourites();
   renderMenu();
   renderCart();
   showPage("cart");
@@ -1798,13 +2735,15 @@ function oneTapRepeat(orderId) {
 function clearCart() {
   if (!Object.keys(cart).length) return;
   cart = {};
+  renderQuickReorderAndFavourites();
   renderMenu();
   renderCart();
 }
 
 function save() {
-  localStorage.setItem("satvik_apo_v20_items", JSON.stringify(items));
-  localStorage.setItem("satvik_apo_v20_orders", JSON.stringify(orders));
+  localStorage.setItem("satvik_apo_v22_items", JSON.stringify(items));
+  localStorage.setItem("satvik_apo_v22_orders", JSON.stringify(orders));
+  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
   renderAll();
 }
 
@@ -1812,14 +2751,14 @@ function showPage(page) {
   if (page === "owner" && !hasOwnerAccessParam() && !hasAnyOperatorAccess()) {
     page = "home";
   }
-  ["home", "menu", "bulk", "cart", "owner"].forEach(p => {
+  ["home", "menu", "about", "bulk", "cart", "owner"].forEach(p => {
     const el = document.getElementById("page" + p.charAt(0).toUpperCase() + p.slice(1));
     if (el) el.style.display = page === p ? "block" : "none";
     const tab = document.getElementById("tab" + p.charAt(0).toUpperCase() + p.slice(1));
     if (tab) tab.classList.toggle("active", page === p);
   });
   updateOwnerTabVisibility();
-  document.getElementById("cartFooter").style.display = page === "home" ? "none" : "flex";
+  document.getElementById("cartFooter").style.display = (page === "home" || page === "about") ? "none" : "flex";
 }
 
 function renderCats() {
@@ -1854,13 +2793,31 @@ function selectSubcat(s) {
 }
 
 function renderMenu() {
-  const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
-  const filtered = items.filter(i => {
+  const q = ((document.getElementById("searchBox") || {}).value || "").toLowerCase().trim();
+  const stockFilter = ((document.getElementById("menuStockFilter") || {}).value || "ALL");
+  const sortMode = ((document.getElementById("menuSortSelect") || {}).value || "DEFAULT");
+
+  let filtered = items.filter(i => {
+    const st = normalizeStockStatus(i);
+    const isFav = isFavouriteItem(i.id);
     const matchC = activeCat === "All" || i.cat === activeCat;
     const matchS = activeSubcat === "All" || i.subcat === activeSubcat;
+    const matchStock =
+      stockFilter === "ALL" ||
+      (stockFilter === "FAV_ONLY" && isFav) ||
+      st === stockFilter;
     const matchQ = !q || i.name.toLowerCase().includes(q) || i.subcat.toLowerCase().includes(q) || i.pack.toLowerCase().includes(q);
-    return matchC && matchS && matchQ;
+    return matchC && matchS && matchStock && matchQ;
   });
+
+  if (sortMode === "PRICE_ASC") {
+    filtered = [...filtered].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+  } else if (sortMode === "PRICE_DESC") {
+    filtered = [...filtered].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+  }
+
+  const countBadge = document.getElementById("menuItemCountBadge");
+  if (countBadge) countBadge.textContent = `${filtered.length} Item${filtered.length === 1 ? "" : "s"}`;
 
   const bySub = {};
   filtered.forEach(item => {
@@ -1870,27 +2827,39 @@ function renderMenu() {
   });
 
   document.getElementById("menuContainer").innerHTML = Object.entries(bySub).map(([subTitle, rows]) => `
-    <div class="subcat-heading">${escapeHtml(subTitle)}</div>
+    <div class="subcat-heading">${escapeHtml(subTitle)} (${rows.length})</div>
     ${rows.map(item => {
       const qty = cart[item.id] || 0;
       const st = normalizeStockStatus(item);
+      const idNum = Number(item.id);
+      const isFav = isFavouriteItem(idNum);
       const ctrl = bookingManuallyDisabled
         ? `<a class="btn-secondary-link" href="${escapeAttr(MAPS_LINK)}" target="_blank">Visit Shop</a>`
         : st === "OUT_OF_STOCK"
           ? `<span style="font-size:11px;font-weight:800;color:#b91c1c;">Out of Stock</span>`
           : qty === 0
-            ? `<button class="add-btn" onclick="changeQty(${Number(item.id)}, 1)">+ Add</button>`
-            : `<div class="qty-ctrl">
-                 <button onclick="changeQty(${Number(item.id)}, -1)">-</button>
-                 <span>${qty}</span>
-                 <button onclick="changeQty(${Number(item.id)}, 1)">+</button>
+            ? `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                 <button type="button" class="add-btn" onclick="changeQty(${idNum}, 1)">+ Add</button>
+                 <button type="button" class="btn-small" onclick="changeQty(${idNum}, 2)">+2</button>
+                 <button type="button" class="btn-small" onclick="changeQty(${idNum}, 5)">+5</button>
+               </div>`
+            : `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                 <div class="qty-ctrl">
+                   <button type="button" onclick="changeQty(${idNum}, -1)">-</button>
+                   <span>${qty}</span>
+                   <button type="button" onclick="changeQty(${idNum}, 1)">+</button>
+                 </div>
+                 <button type="button" class="btn-small" onclick="changeQty(${idNum}, 5)">+5</button>
                </div>`;
       return `
         <div class="menu-row">
           <div class="menu-left">
             <div class="prod-pic">${renderItemPic(item)}</div>
             <div>
-              <div class="item-title">${escapeHtml(item.name)} ${getStockBadgeHtml(item)}</div>
+              <div class="item-title">
+                ${escapeHtml(item.name)} ${getStockBadgeHtml(item)}
+                <button type="button" class="fav-heart-btn ${isFav ? "active" : ""}" style="margin-left:5px;" onclick="toggleFavouriteItem(${idNum})" title="Toggle Favourite">${isFav ? "♥ Fav" : "♡"}</button>
+              </div>
               <div class="item-pack">${escapeHtml(item.pack)}</div>
               <div class="item-price">MRP ₹${Number(item.price || 0)}</div>
             </div>
@@ -1899,7 +2868,7 @@ function renderMenu() {
         </div>
       `;
     }).join("")}
-  `).join("") || `<p style="color:var(--muted);font-size:13px;">No items found.</p>`;
+  `).join("") || `<p style="color:var(--muted);font-size:13px;">No items found for current filter.</p>`;
 }
 
 function changeQty(id, delta) {
@@ -1910,6 +2879,7 @@ function changeQty(id, delta) {
   }
   cart[id] = Math.max(0, (cart[id] || 0) + delta);
   if (cart[id] === 0) delete cart[id];
+  renderQuickReorderAndFavourites();
   renderMenu();
   renderCart();
 }
@@ -1935,6 +2905,8 @@ function renderCart() {
   document.getElementById("cartItemsView").innerHTML = list.length
     ? list.map(x => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${escapeHtml(x.name)} (${escapeHtml(x.pack)}) x${Number(x.qty)}</span><strong>MRP ₹${Number(x.sub)}</strong></div>`).join("") + `<div style="font-weight:800;color:var(--red);margin-top:8px;">Total MRP: ₹${tot}</div>`
     : `<div style="padding:8px 0;"><p style="color:var(--muted);font-size:13px;margin:0 0 10px;">No regular items selected yet.</p><button type="button" class="btn-small" style="background:var(--red-soft);color:var(--red-dark);border-color:#fecdd3;" onclick="showPage('menu')">Browse Menu →</button></div>`;
+
+  renderInstantQuickOrderBar();
 }
 
 function placeRegularOrder() {
@@ -1949,8 +2921,10 @@ function placeRegularOrder() {
 
   saveCustomerProfile(name, phone, phone);
   const tot = list.reduce((s, x) => s + x.sub, 0);
+  const randNum = Math.floor(1000 + Math.random() * 9000);
   const newOrder = {
-    id: "APO" + Math.floor(1000 + Math.random() * 9000),
+    id: "APO" + randNum,
+    counterToken: "PK-" + String(randNum).slice(-3),
     type: "REGULAR", createdDate: getLocalDateISO(),
     name, phone, slot, items: list, gross: tot, discount: 0, total: tot, status: "PENDING"
   };
@@ -1978,6 +2952,7 @@ function setStatus(id, st, paymentMode = null) {
     const nextReadyAt = st === "PAID" ? (o.pickupReadyAt || (Date.now() + 5 * 60 * 1000)) : o.pickupReadyAt;
     updatedOrder = {
       ...o,
+      counterToken: getCounterToken(o),
       status: st,
       paymentMode: st === "PAID" ? (paymentMode || o.paymentMode || "UPI") : o.paymentMode,
       pickupReadyAt: nextReadyAt
@@ -1985,19 +2960,61 @@ function setStatus(id, st, paymentMode = null) {
     return updatedOrder;
   });
   save();
-  if (updatedOrder) syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
+  if (updatedOrder) {
+    syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
+    showCustomerStatusNotification(updatedOrder, st === "PAID" ? `PAID (${updatedOrder.paymentMode || "UPI"})` : st);
+  }
   if (st === "PAID") openReviewModal(id);
 }
 
-function filterOrdersList(list, query, filterType) {
+function getOrderCategories(order) {
+  const cats = new Set();
+  (order.items || []).forEach(it => {
+    if (it.cat) {
+      cats.add(it.cat);
+      return;
+    }
+    const found = items.find(m => Number(m.id) === Number(it.id) || m.name === it.name);
+    if (found && found.cat) cats.add(found.cat);
+  });
+  return Array.from(cats);
+}
+
+function renderCustomerCategoryLookupBar() {
+  const bar = document.getElementById("customerCategoryLookupBar");
+  if (!bar) return;
+  const cats = ["ALL", ...new Set(items.map(i => i.cat))];
+  if (!cats.includes(customerCategoryFilter)) customerCategoryFilter = "ALL";
+  bar.innerHTML = cats.map(c =>
+    `<button type="button" class="cat-btn ${customerCategoryFilter === c ? "active" : ""}" onclick="setCustomerCategoryFilter('${escapeAttr(c)}')">${escapeHtml(c)}</button>`
+  ).join("");
+}
+
+function setCustomerCategoryFilter(cat) {
+  customerCategoryFilter = cat;
+  renderCustomerCategoryLookupBar();
+  renderOrders();
+}
+
+function filterOrdersList(list, query, filterType, categoryFilter = "ALL", mobileDigits = "") {
   const q = (query || "").toLowerCase().trim();
+  const mob = (mobileDigits || "").replace(/\D/g, "");
+
   return list.filter(o => {
     const matchesFilter =
       filterType === "ALL" ||
       (filterType === "PAID" && o.status === "PAID") ||
       ((o.type || "REGULAR") === filterType);
+
+    const orderCats = getOrderCategories(o);
+    const matchesCat = categoryFilter === "ALL" || orderCats.includes(categoryFilter);
+
+    const orderPhoneDigits = String(o.phone || "").replace(/\D/g, "");
+    const matchesMobile = !mob || orderPhoneDigits.includes(mob);
+
     const itemsText = o.items.map(i => `${i.name} ${i.pack}`).join(" ").toLowerCase();
-    return matchesFilter && (!q || o.id.toLowerCase().includes(q) || (o.name || "").toLowerCase().includes(q) || (o.phone || "").toLowerCase().includes(q) || itemsText.includes(q));
+    const tokenText = getCounterToken(o).toLowerCase();
+    return matchesFilter && matchesCat && matchesMobile && (!q || o.id.toLowerCase().includes(q) || tokenText.includes(q) || (o.name || "").toLowerCase().includes(q) || (o.phone || "").toLowerCase().includes(q) || itemsText.includes(q));
   });
 }
 
@@ -2029,17 +3046,28 @@ function resetOrders() {
   if (!ownerUnlocked) return alert("Only Owner can reset orders.");
   orders = [];
   unackedOrderIds = [];
-  localStorage.setItem("satvik_apo_v20_unacked_orders", "[]");
+  localStorage.setItem("satvik_apo_v22_unacked_orders", "[]");
   save();
 }
 
 function renderOwnerStockList() {
   const el = document.getElementById("ownerStockList");
   if (!el) return;
+
+  const lowCnt = items.filter(m => normalizeStockStatus(m) === "LOW_STOCK").length;
+  const outCnt = items.filter(m => normalizeStockStatus(m) === "OUT_OF_STOCK").length;
+  const lowBadge = document.getElementById("ownerLowStockCount");
+  const outBadge = document.getElementById("ownerOutStockCount");
+  if (lowBadge) lowBadge.textContent = String(lowCnt);
+  if (outBadge) outBadge.textContent = String(outCnt);
+
   const q = ((document.getElementById("ownerStockSearch") || {}).value || "").toLowerCase().trim();
-  const filtered = items.filter(m =>
-    !q || m.name.toLowerCase().includes(q) || m.pack.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q) || String(m.price).includes(q)
-  );
+  const filtered = items.filter(m => {
+    const st = normalizeStockStatus(m);
+    const matchQuick = ownerStockQuickFilter === "ALL" || st === ownerStockQuickFilter;
+    const matchQ = !q || m.name.toLowerCase().includes(q) || m.pack.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q) || String(m.price).includes(q);
+    return matchQuick && matchQ;
+  });
 
   el.innerHTML = filtered.length ? filtered.map(m => {
     const st = normalizeStockStatus(m);
@@ -2068,21 +3096,24 @@ function renderOwnerStockList() {
         </div>
       </div>
     `;
-  }).join("") : `<p style="color:var(--muted);font-size:13px;">No matching products.</p>`;
+  }).join("") : `<p style="color:var(--muted);font-size:13px;">No matching products for this stock filter.</p>`;
 }
 
 function renderOrders() {
   document.getElementById("ownerPendingBadge").textContent = orders.filter(o => o.status === "PENDING" || o.status === "PENDING_PAYMENT").length;
+  renderCustomerCategoryLookupBar();
   renderFilterButtons("customerOrderFilters", customerOrderFilter, "setCustomerOrderFilter");
   renderFilterButtons("ownerOrderFilters", ownerOrderFilter, "setOwnerOrderFilter");
 
   const custQuery = (document.getElementById("customerOrderSearch") || {}).value || "";
-  const filteredCustOrders = filterOrdersList(orders, custQuery, customerOrderFilter);
+  const custMobile = (document.getElementById("customerMobileLookup") || {}).value || "";
+  const filteredCustOrders = filterOrdersList(orders, custQuery, customerOrderFilter, customerCategoryFilter, custMobile);
   const defaultWaPhone = (customerProfile && customerProfile.waPhone) || "";
 
   document.getElementById("customerOrderList").innerHTML = filteredCustOrders.length ? filteredCustOrders.map(o => {
     const safeId = escapeAttr(o.id);
     const dispId = escapeHtml(o.id);
+    const token = escapeHtml(getCounterToken(o));
     let receiptHtml = renderOrderStepper(o.status);
 
     if (o.modifiedByOwner) {
@@ -2093,185 +3124,185 @@ function renderOrders() {
       receiptHtml += `
         <div class="breakdown-box" style="background:#fff;margin:8px 0;">
           <div style="font-size:12px;color:var(--muted);">Bulk Order • Date: <strong>${escapeHtml(o.scheduledDate)}</strong> • No Refund on Cancellation</div>
-          <div class="breakdown-line"><span>MRP Gross</span><span>₹${Number(o.gross ?? o.total ?? 0)}</span></div>
-          <div class="breakdown-line"><span>Discount</span><strong style="color:var(--green);">−₹${Number(o.discount || 0)}</strong></div>
-          <div class="breakdown-line breakdown-total"><span>Payable Total</span><span>₹${Number(o.total || 0)}</span></div>
+          <div class="breakdown-line"><span>MRP Subtotal</span><strong>₹${Number(o.gross ?? o.total ?? 0)}</strong></div>
+          <div class="breakdown-line"><span>Non-Milk Slab Discount</span><strong style="color:var(--green);">−₹${Number(o.discount || 0)}</strong></div>
+          <div class="breakdown-line breakdown-total"><span>Payable Amount</span><span>₹${Number(o.total ?? 0)}</span></div>
         </div>
       `;
-    } else {
-      receiptHtml += `<div style="font-weight:800;margin-top:4px;">Total MRP: ₹${Number(o.total || 0)}${o.paymentMode ? ` • ${escapeHtml(o.paymentMode)}` : ""}</div>`;
     }
 
-    if (o.status === "PENDING_PAYMENT" || o.status === "PENDING") {
-      receiptHtml += `<p style="font-size:12px;color:var(--amber);margin:6px 0 0;">Waiting for Satvik Dairy to accept or update your order...</p>`;
-    }
-    if (o.status === "REJECTED") {
-      receiptHtml += `<div style="background:#fee2e2;color:#991b1b;padding:8px;border-radius:8px;font-size:12px;margin-top:6px;"><strong>Order Rejected:</strong> Please contact Satvik Dairy (${escapeHtml(SHOP_PHONE)}).</div>`;
-    }
     if (o.status === "ACCEPTED") {
-      const upi = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent("Satvik Dairy")}&am=${Number(o.total || 0)}&cu=INR&tn=${encodeURIComponent(o.id)}`;
-      const qr = buildQrUrl(upi, 140);
-      const fbId = `accQrFb_${o.id}`;
+      const upiUri = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent("Satvik Dairy")}&am=${Number(o.total || 0)}&cu=INR&tn=${encodeURIComponent(o.id)}`;
+      const qrSrc = buildQrUrl(upiUri, 150);
       receiptHtml += `
         <div class="pay-choice-box">
-          <strong style="color:var(--red-dark);font-size:13.5px;">Order Accepted! Choose Payment Mode (Payable: ₹${Number(o.total || 0)})</strong><br>
-          <small style="color:var(--muted);">Select Online Payment (UPI) or Cash on Pickup to start your 5-minute pickup countdown.</small>
-          <div class="order-actions" style="margin-top:8px;">
-            <a href="${escapeAttr(upi)}" class="btn-green">1. Pay Online via UPI App</a>
-            <button type="button" class="btn-green" onclick="confirmPayment('${safeId}', 'UPI')">I Paid Online (Notify Shop &amp; Start 5-Min Timer)</button>
-            <button type="button" class="btn-secondary" onclick="selectCashOnPickup('${safeId}')">2. Cash on Pickup (Start 5-Min Timer)</button>
-          </div>
+          <div style="font-weight:800;color:#14532d;font-size:13px;">Order Accepted! Choose Payment Method (Payable: ₹${Number(o.total || 0)}):</div>
           <div style="margin-top:8px;">
-            <img src="${escapeAttr(qr)}" alt="UPI QR" onerror="handleQrLoadError(this, '${escapeAttr(fbId)}')" style="width:105px;height:105px;background:#fff;padding:4px;border-radius:8px;border:1px solid #fecdd3;" />
-            <div id="${escapeAttr(fbId)}" style="display:none;font-size:11px;font-weight:700;color:var(--muted);">UPI ID: ${escapeHtml(SHOP_UPI_ID)}</div>
+            <strong>1. Pay Online via UPI App:</strong><br>
+            <a class="btn-primary" style="margin-top:6px;width:auto;padding:8px 13px;font-size:12px;" href="${escapeAttr(upiUri)}">Pay ₹${Number(o.total || 0)} via UPI App</a>
+            <button type="button" class="btn-secondary" style="margin-top:6px;padding:7px 11px;font-size:12px;" onclick="openShopQrModal('${safeId}')">Show Shop QR</button>
           </div>
-        </div>
-      `;
-    }
-    if (o.status === "PAID" || o.status === "CASH_ON_PICKUP") {
-      const waInputId = `waInput_${o.id}`;
-      const prefillWa = defaultWaPhone || o.phone || "";
-      const readyEnd = Number(o.pickupReadyAt || (Date.now() + 5 * 60 * 1000));
-      const modeLabel = escapeHtml(o.paymentMode || (o.status === "CASH_ON_PICKUP" ? "CASH_ON_PICKUP" : "UPI"));
-      const paymentStatusText = o.status === "CASH_ON_PICKUP"
-        ? "Cash on Pickup Confirmed • Preparing your pack now"
-        : o.paymentMode === "CASH"
-          ? "Cash Payment Recorded • Preparing your pack now"
-          : "Online Payment Received • Preparing your pack now";
-      const receiptHeadingText = o.status === "CASH_ON_PICKUP"
-        ? "Confirmed — Cash on Pickup!"
-        : `Paid (${modeLabel})!`;
-
-      receiptHtml += `
-        <div class="countdown-box">
-          <div>
-            <strong style="color:var(--red-dark);font-size:13px;">5-Minute Express Counter Pickup Countdown</strong><br>
-            <small style="color:#374151;">${paymentStatusText}</small>
-          </div>
-          <span class="countdown-timer-pill" data-countdown-end="${readyEnd}">${formatRemainingCountdown(readyEnd)}</span>
-        </div>
-
-        <div class="pickup-receipt">
-          <strong>${receiptHeadingText}</strong><br>
-          <small>${escapeHtml(SHOP_ADDRESS)}</small><br>
-          <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-wa" onclick="openDirectWhatsAppSummary('${safeId}')">Direct WhatsApp Summary</button>
-            <a href="javascript:void(0)" onclick="openReviewModal('${safeId}')" style="color:var(--green);font-weight:800;align-self:center;">Open Google Review</a>
-          </div>
-
-          <div style="margin-top:8px;">
-            <div style="font-size:12px;font-weight:800;color:#14532d;margin-bottom:4px;">Send Summary to Any WhatsApp Number</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <input id="${escapeAttr(waInputId)}" class="input-field" style="flex:1;min-width:160px;margin-bottom:0;padding:8px 10px;font-size:13px;" type="tel" value="${escapeAttr(prefillWa)}" placeholder="Enter WhatsApp Number" />
-              <button class="btn-wa" onclick="sendOptionalWhatsAppReceipt('${safeId}', '${escapeAttr(waInputId)}')">Send to WhatsApp</button>
+          <div style="margin:10px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <img src="${escapeAttr(qrSrc)}" alt="UPI QR" onerror="handleQrLoadError(this, null)" style="width:110px;height:110px;border:1px solid #fecdd3;border-radius:8px;padding:4px;background:#fff;" />
+            <div style="font-size:12px;">
+              <div><strong>UPI ID:</strong> ${escapeHtml(SHOP_UPI_ID)}</div>
+              <button type="button" class="btn-green" style="margin-top:6px;" onclick="confirmPayment('${safeId}', 'UPI')">I Have Paid Online</button>
             </div>
           </div>
+          <div style="border-top:1px dashed #86efac;padding-top:8px;margin-top:6px;">
+            <strong>2. Prefer Cash at Counter?</strong><br>
+            <button type="button" class="btn-secondary" style="margin-top:6px;padding:7px 12px;font-size:12px;" onclick="selectCashOnPickup('${safeId}')">Pay Cash on Pickup (5-Min Counter Prep)</button>
+          </div>
+        </div>
+      `;
+    } else if (o.status === "PAID" || o.status === "CASH_ON_PICKUP") {
+      const isCashPickup = o.status === "CASH_ON_PICKUP" || o.paymentMode === "CASH_ON_PICKUP";
+      const endMs = Number(o.pickupReadyAt || (Date.now() + 5 * 60 * 1000));
+      const waInputId = `custWaInput_${safeId}`;
+      receiptHtml += `
+        <div class="pickup-receipt">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:#14532d;">${isCashPickup ? "Confirmed for Cash on Pickup!" : "Online Payment Received!"}</strong>
+            <span class="token-pill">TOKEN: ${token}</span>
+          </div>
+          <div style="margin-top:4px;">${isCashPickup ? `Pay <strong>₹${Number(o.total || 0)}</strong> in cash at counter.` : `Paid <strong>₹${Number(o.total || 0)}</strong> via UPI.`}</div>
+          <div style="margin-top:4px;"><strong>Address:</strong> ${escapeHtml(SHOP_ADDRESS)}</div>
+          <div class="countdown-box">
+            <span style="font-size:12px;font-weight:800;color:#78350f;">5-Min Express Counter Prep:</span>
+            <span class="countdown-timer-pill" data-countdown-end="${endMs}">${formatRemainingCountdown(endMs)}</span>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input id="${waInputId}" class="input-field" style="width:170px;margin-bottom:0;padding:6px 9px;font-size:12px;" type="tel" value="${escapeAttr(defaultWaPhone || o.phone)}" placeholder="WhatsApp number" />
+            <button type="button" class="btn-wa" onclick="sendOptionalWhatsAppReceipt('${safeId}', '${waInputId}')">Send Receipt on WhatsApp</button>
+          </div>
         </div>
       `;
     }
-
-    const actionRow = [];
-    if (o.type !== "BULK") actionRow.push(`<button class="btn-small" onclick="oneTapRepeat('${safeId}')">Repeat Order</button>`);
-    actionRow.push(`<button class="btn-small" onclick="openDirectWhatsAppSummary('${safeId}')">WhatsApp Summary</button>`);
 
     return `
       <div class="order-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <strong>#${dispId} [${escapeHtml(o.type || "REGULAR")}] • ${escapeHtml(o.name)}</strong>
-          <span class="status-badge s-${(o.status === "PAID" || o.status === "CASH_ON_PICKUP") ? "paid" : o.status === "REJECTED" ? "rejected" : "pending"}">${escapeHtml(o.status)}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div><strong>#${dispId}</strong> <span class="token-pill" style="margin-left:4px;">${token}</span> • ${escapeHtml(o.name)} (${escapeHtml(o.phone)})</div>
+          <span class="status-badge ${o.status === "PAID" || o.status === "CASH_ON_PICKUP" ? "s-paid" : o.status === "REJECTED" ? "s-rejected" : "s-pending"}">${escapeHtml(o.status)}</span>
         </div>
-        <div style="font-size:12.5px;margin-top:4px;">${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty)}`).join(", ")}</div>
+        <div style="font-size:12.5px;margin-top:6px;">${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty)}`).join(", ")}</div>
+        <div style="font-weight:800;margin-top:4px;">Amount: ₹${Number(o.total || 0)} ${o.slot ? "• " + escapeHtml(o.slot) : ""}</div>
         ${receiptHtml}
-        <div class="order-actions">${actionRow.join("")}</div>
+        <div class="order-actions">
+          <button type="button" class="btn-small" onclick="openItemizedBillModal('${safeId}')">View / Print Bill</button>
+          ${o.type !== "BULK" && o.status !== "REJECTED" && !bookingManuallyDisabled ? `<button type="button" class="btn-small" onclick="oneTapRepeat('${safeId}')">Repeat Order</button>` : ""}
+        </div>
       </div>
     `;
-  }).join("") : `<p style="color:var(--muted);font-size:13px;">No matching orders found.</p>`;
+  }).join("") : `<p style="color:var(--muted);font-size:13px;">No orders match your filter/lookup.</p>`;
 
   const filteredOwnerOrders = getOwnerFilteredOrders();
   renderOwnerReportSummary(filteredOwnerOrders);
 
   document.getElementById("ownerOrderList").innerHTML = filteredOwnerOrders.length ? filteredOwnerOrders.map(o => {
     const safeId = escapeAttr(o.id);
-    let actionBtns = "";
-    if (o.status === "PENDING" || o.status === "PENDING_PAYMENT") {
-      actionBtns = `
-        <button class="btn-green" onclick="setStatus('${safeId}','ACCEPTED')">Accept &amp; Send for Payment</button>
-        <button class="btn-secondary" onclick="openModifyOrderModal('${safeId}')">Modify Order</button>
-        <button class="btn-danger" onclick="setStatus('${safeId}','REJECTED')">Reject</button>
-      `;
-    } else if (o.status === "ACCEPTED" || o.status === "CASH_ON_PICKUP") {
-      actionBtns = `
-        <button class="btn-secondary" onclick="openModifyOrderModal('${safeId}')">Modify Order</button>
-        <button class="btn-green" onclick="setStatus('${safeId}','PAID','UPI')">Mark Paid (UPI)</button>
-        <button class="btn-export" onclick="setStatus('${safeId}','PAID','CASH')">Mark Paid (Cash)</button>
-        <button class="btn-danger" onclick="setStatus('${safeId}','REJECTED')">Reject</button>
-      `;
-    }
+    const dispId = escapeHtml(o.id);
+    const token = escapeHtml(getCounterToken(o));
     const isUnacked = unackedOrderIds.includes(o.id);
-    const hasCountdown = (o.status === "PAID" || o.status === "CASH_ON_PICKUP") && o.pickupReadyAt;
+    const canManage = canAcceptOrManageOrders();
+
     return `
       <div class="order-card ${isUnacked ? "new-order-highlight" : ""}">
-        <strong>#${escapeHtml(o.id)} [${escapeHtml(o.type || "REGULAR")}] • ${escapeHtml(o.name)} (${escapeHtml(o.phone)})</strong> ${isUnacked ? `<span class="status-badge s-pending">NEW ALERT</span>` : ""} — <span class="status-badge s-${(o.status === "PAID" || o.status === "CASH_ON_PICKUP") ? "paid" : o.status === "REJECTED" ? "rejected" : "pending"}">${escapeHtml(o.status)}${o.paymentMode ? ` • ${escapeHtml(o.paymentMode)}` : ""}</span>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Order Date: <strong>${escapeHtml(getOrderDateISO(o))}</strong>${o.scheduledDate ? ` • Scheduled Bulk Date: <strong>${escapeHtml(o.scheduledDate)}</strong>` : ""}${hasCountdown ? ` • Pickup Timer: <strong data-countdown-end="${Number(o.pickupReadyAt)}">${formatRemainingCountdown(o.pickupReadyAt)}</strong>` : ""}</div>
-        <div style="font-size:12.5px;margin-top:4px;">${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty)}`).join(", ")} (Payable: ₹${Number(o.total || 0)})</div>
-        ${actionBtns ? `<div class="order-actions">${actionBtns}</div>` : ""}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong>#${dispId}</strong> <span class="token-pill" style="margin-left:4px;">${token}</span>
+            <span class="status-badge s-pending" style="margin-left:4px;">${escapeHtml(o.type || "REGULAR")}</span>
+            ${isUnacked ? `<span class="status-badge s-rejected" style="margin-left:4px;">NEW ALERT</span>` : ""}
+            • ${escapeHtml(o.name)} (${escapeHtml(o.phone)})
+          </div>
+          <span class="status-badge ${o.status === "PAID" || o.status === "CASH_ON_PICKUP" ? "s-paid" : o.status === "REJECTED" ? "s-rejected" : "s-pending"}">${escapeHtml(o.status)}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+          Order Date: <strong>${escapeHtml(getOrderDateISO(o))}</strong>
+          ${o.scheduledDate ? ` • Scheduled Date: <strong>${escapeHtml(o.scheduledDate)}</strong>` : ""}
+          ${o.slot ? ` • ${escapeHtml(o.slot)}` : ""}
+        </div>
+        <div style="font-size:12.5px;margin-top:4px;">${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty)}`).join(", ")}</div>
+        <div style="font-weight:800;margin-top:4px;">
+          ${o.type === "BULK"
+            ? `MRP ₹${Number(o.gross ?? o.total ?? 0)} − Disc ₹${Number(o.discount || 0)} = <strong>₹${Number(o.total ?? 0)}</strong>`
+            : `Total: ₹${Number(o.total ?? 0)}`}
+          ${o.paymentMode ? ` • Mode: <strong>${escapeHtml(o.paymentMode)}</strong>` : ""}
+        </div>
+        <div class="order-actions">
+          ${canManage && o.status !== "REJECTED" ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="openModifyOrderModal('${safeId}')">Modify Items / Qty</button>` : ""}
+          ${canManage && o.status === "PENDING" ? `<button type="button" class="btn-green" onclick="setStatus('${safeId}','ACCEPTED')">Accept</button>` : ""}
+          ${canManage && o.status !== "PAID" && o.status !== "REJECTED" ? `<button type="button" class="btn-green" onclick="setStatus('${safeId}','PAID','UPI')">Paid (UPI)</button>` : ""}
+          ${canManage && o.status !== "PAID" && o.status !== "REJECTED" ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="setStatus('${safeId}','PAID','CASH')">Paid (Cash)</button>` : ""}
+          ${canManage && o.status !== "REJECTED" ? `<button type="button" class="btn-danger" onclick="setStatus('${safeId}','REJECTED')">Reject</button>` : ""}
+          <button type="button" class="btn-small" onclick="openItemizedBillModal('${safeId}')">Bill / Print</button>
+          <button type="button" class="btn-wa" onclick="openDirectWhatsAppSummary('${safeId}')">WhatsApp</button>
+        </div>
       </div>
     `;
-  }).join("") : `<p style="color:var(--muted);font-size:13px;">No matching incoming orders.</p>`;
+  }).join("") : `<p style="color:var(--muted);font-size:13px;">No orders match current filters.</p>`;
 }
 
 function renderOwner() {
   updateOwnerTabVisibility();
   renderStaffLoginStatus();
-  const unlocked = hasAnyOperatorAccess();
-  document.getElementById("ownerLockCard").style.display = unlocked ? "none" : "block";
-  document.getElementById("ownerDashboard").style.display = unlocked ? "block" : "none";
-  if (!unlocked) return;
+  const hasAccess = hasAnyOperatorAccess();
+  document.getElementById("ownerLockCard").style.display = hasAccess ? "none" : "block";
+  document.getElementById("ownerDashboard").style.display = hasAccess ? "block" : "none";
 
-  const ownerOnlyEl = document.getElementById("ownerOnlyControls");
-  const staffCardEl = document.getElementById("ownerStaffManagementCard");
-  const catalogSecEl = document.getElementById("ownerCatalogSection");
-  const resetBtnEl = document.getElementById("resetOrdersBtn");
+  const ownerOnlySec = document.getElementById("ownerOnlyControls");
+  const resetBtn = document.getElementById("resetOrdersBtn");
+  const catalogSec = document.getElementById("ownerCatalogSection");
+  if (ownerOnlySec) ownerOnlySec.style.display = ownerUnlocked ? "block" : "none";
+  if (resetBtn) resetBtn.style.display = ownerUnlocked ? "inline-block" : "none";
+  if (catalogSec) catalogSec.style.display = ownerUnlocked ? "block" : "none";
 
-  if (ownerOnlyEl) ownerOnlyEl.style.display = ownerUnlocked ? "block" : "none";
-  if (staffCardEl) staffCardEl.style.display = ownerUnlocked ? "block" : "none";
-  if (catalogSecEl) catalogSecEl.style.display = ownerUnlocked ? "block" : "none";
-  if (resetBtnEl) resetBtnEl.style.display = ownerUnlocked ? "inline-block" : "none";
-
-  updateAlertSettingsUI();
-  renderIncomingOrderAlert();
-  renderVisitShopBanners();
-  renderStoreNotice();
-  renderCounterPoster();
-  renderRatingAndComments();
-  if (ownerUnlocked) renderOwnerStaffList();
-  renderOrders();
-  renderOwnerStockList();
+  if (hasAccess) {
+    renderIncomingOrderAlert();
+    renderSubscriptions();
+    if (ownerUnlocked) {
+      updateAlertSettingsUI();
+      renderCounterPoster();
+      renderOwnerStaffList();
+      renderRatingAndComments();
+      renderOwnerStockList();
+    }
+    renderAboutSection();
+    renderOrders();
+  }
 }
 
 function renderAll() {
-  updateOwnerTabVisibility();
-  updateAlertSettingsUI();
-  renderIncomingOrderAlert();
   renderVisitShopBanners();
   renderStoreNotice();
-  renderCounterPoster();
   renderTimingBanners();
-  renderLastOrderBanners();
-  renderRatingAndComments();
-  applySavedProfileToInputs(true);
   renderProfileBars();
-  initBulkForm();
-  renderBulkCats();
-  renderBulkMenuCatalog();
-  renderBulkBasketAndBreakdown();
+  renderLastOrderBanners();
+  renderQuickReorderAndFavourites();
+  populateSubscriptionItemOptions();
   renderCats();
   renderMenu();
   renderCart();
+  renderSubscriptions();
   renderOrders();
-  renderOwner();
+  renderRatingAndComments();
+  renderIncomingOrderAlert();
+  renderAboutSection();
+  if (document.getElementById("bulkFormContent").style.display === "block") {
+    renderBulkCats();
+    renderBulkMenuCatalog();
+    renderBulkBasketAndBreakdown();
+  }
+  if (hasAnyOperatorAccess()) {
+    renderOwner();
+  }
 }
 
-showPage("home");
+updateOwnerTabVisibility();
+applySavedProfileToInputs(true);
 renderAll();
 pullFromGoogleSheet();
+setInterval(() => {
+  renderTimingBanners();
+  pullFromGoogleSheet();
+}, 30000);

@@ -3,515 +3,743 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Satvik Dairy — Amul Preferred Outlet</title>
+  <title>Satvik Dairy — Amul Franchise Store | Uttam Nagar West, New Delhi</title>
+  <meta name="description" content="Satvik Dairy — Official Amul Franchise Store at WZ-A1, Ground Floor, Om Vihar, Uttam Nagar West, New Delhi - 110059. Shudhta ka vaada Amul ke saath. 100% real Amul milk, dahi, paneer, butter, cheese, ghee, ice cream, sweets & 5-min pickup." />
+  <meta name="keywords" content="Satvik Dairy, Amul Franchise Store, Uttam Nagar West, Om Vihar, Amul Milk, Dahi, Paneer, Ghee, Ice Cream, Mithai, 110059, Bulk Dairy Order" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / WhatsApp Share Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Satvik Dairy — Amul Franchise Store (Uttam Nagar West)" />
+  <meta property="og:description" content="Shudhta ka vaada Amul ke saath • 100% Real & Fresh Amul Products • Open 7:00 AM – 10:30 PM • WZ-A1, Om Vihar, New Delhi - 110059" />
+  <meta property="og:locale" content="en_IN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Satvik Dairy — Amul Franchise Store" />
+  <meta name="twitter:description" content="Shudhta ka vaada Amul ke saath • 100% Real Amul Products • Express 5-Min Pickup in Uttam Nagar West." />
+
+  <!-- Local SEO Schema Markup (GroceryStore) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "GroceryStore",
+    "name": "Satvik Dairy — Amul Franchise Store",
+    "description": "Shudhta ka vaada Amul ke saath. Official Amul Franchise Store offering 100% genuine Amul dairy products and express pickup.",
+    "telephone": "+91 75036 01243",
+    "openingHours": "Mo-Su 07:00-22:30",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "WZ-A1, Ground Floor, Om Vihar, Uttam Nagar West",
+      "addressLocality": "New Delhi",
+      "postalCode": "110059",
+      "addressCountry": "IN"
+    }
+  }
+  </script>
+
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-row">
-      <div class="brand-left">
-        <div class="amul-badge">AMUL APO</div>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="brand-title">Satvik Dairy — Amul Franchise Store</div>
+      <div class="brand-sub">Authorized Amul Franchise • 100% Genuine Amul Products • Open: 7:00 AM – 10:30 PM • WZ-A1, Ground Floor, Om Vihar, Uttam Nagar West, New Delhi - 110059</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="share-card-btn" onclick="shareStoreCard()">Share Store Card</button>
+      <div style="font-size:12px;font-weight:800;">Cart: <span id="topCartBadge">0</span></div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button id="tabHome" class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button id="tabMenu" class="nav-btn" onclick="showPage('menu')">Menu</button>
+    <button id="tabAbout" class="nav-btn" onclick="showPage('about')">About Us</button>
+    <button id="tabBulk" class="nav-btn" onclick="showPage('bulk')">Bulk Order</button>
+    <button id="tabCart" class="nav-btn" onclick="showPage('cart')">Orders &amp; Cart</button>
+    <button id="tabOwner" class="nav-btn" style="display:none;" onclick="showPage('owner')">Owner (<span id="ownerPendingBadge">0</span>)</button>
+  </div>
+</header>
+
+<!-- CUSTOMER STATUS TOAST BANNER -->
+<div id="customerStatusToast" class="customer-status-toast" style="display:none;">
+  <span id="customerStatusToastText">Order status updated!</span>
+  <button type="button" class="btn-small" onclick="dismissCustomerStatusToast()">OK</button>
+</div>
+
+<div class="container">
+
+  <!-- HOME PAGE -->
+  <section id="pageHome">
+    <div id="homeVisitShopBanner" class="visit-shop-banner"></div>
+    <div id="homeStoreNotice" class="notice-bar"></div>
+
+    <!-- ANIMATED BRAND TRUST TAGLINE BANNER -->
+    <div class="trust-tagline-banner" aria-label="Brand Promise">
+      <div class="trust-tagline-badge">✓ AUTHORIZED AMUL FRANCHISE</div>
+      <div class="trust-tagline-main">“Shudhta ka vaada Amul ke saath”</div>
+      <div class="trust-tagline-sub">
+        Yahan milta hai <strong>100% Real &amp; Fresh Amul Ka Samaan</strong> — Seedha Trust ke Saath, Bina Kisi Milawat Ki Fikr Ke.
+      </div>
+    </div>
+
+    <div class="card hero-grid">
+      <div>
+        <div id="homeLiveChip" class="status-chip chip-open">
+          <span>●</span>
+          <span id="homeLiveText">Open 7:00 AM – 10:30 PM</span>
+        </div>
+        <h2 style="margin:4px 0 8px;color:var(--red-dark);font-size:20px;">Fresh Amul Dairy &amp; Express 5-Min Pickup</h2>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+          Real Amul milk pouches, dahi, paneer, butter, cheese, ghee, ice cream, sweets, lassi, and cookies at Satvik Dairy — your trusted Amul Franchise Store.
+        </p>
+
+        <div class="timing-box">
+          <strong>Shop Timings:</strong><br>
+          <strong>Open Timing:</strong> 7:00 AM &nbsp;|&nbsp; <strong>Close Timing:</strong> 10:30 PM (Daily)<br>
+          <small style="color:var(--muted);">Regular online ordering: 7:30 AM – 10:00 PM • Bulk orders: 24×7 (2+ days advance)</small>
+        </div>
+
+        <div class="address-box">
+          <strong>Shop Address (Near Google Maps Pin):</strong><br>
+          WZ-A1, Ground Floor, Om Vihar, Uttam Nagar West, New Delhi - 110059<br>
+          <small style="color:var(--muted);">Phone / WhatsApp: +91 75036 01243</small>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059" target="_blank">
+              Open Exact Location on Google Maps →
+            </a>
+            <button type="button" class="btn-secondary" onclick="showPage('about')">About Us &amp; Shop Photos →</button>
+            <button type="button" class="btn-small" onclick="shareStoreCard()">Share Card</button>
+          </div>
+        </div>
+
+        <!-- LOCAL SHARE CARD PREVIEW -->
+        <div class="local-share-card">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:var(--red-dark);letter-spacing:0.4px;">LOCAL STORE CARD • UTTAM NAGAR WEST (110059)</div>
+            <div style="font-size:13.5px;font-weight:900;margin-top:2px;">Satvik Dairy — Amul Franchise Store</div>
+            <div style="font-size:12px;color:var(--muted);">Shudhta ka vaada Amul ke saath • WZ-A1, Ground Floor, Om Vihar</div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="shareStoreCard()">Copy / Share Link</button>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="homeCtaBtn" class="btn-primary" onclick="showPage('menu')">Order Now — 5-Min Pickup Menu →</button>
+          <button class="btn-secondary" onclick="showPage('bulk')">Bulk Order &amp; Slab Offer →</button>
+        </div>
+      </div>
+
+      <div style="background:var(--red-soft);border:1px solid var(--border);border-radius:12px;padding:12px;">
+        <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Customer Ratings &amp; Reviews</h3>
+        <div style="display:flex;align-items:baseline;gap:8px;">
+          <strong id="liveAvgRatingNum" style="font-size:26px;color:var(--red-dark);">0.0</strong>
+          <span id="liveRatingStars" class="comment-stars" style="font-size:16px;">☆☆☆☆☆</span>
+        </div>
+        <div id="liveRatingMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px;">No website ratings yet</div>
+
+        <input id="reviewerNameInput" class="input-field" type="text" placeholder="Your Name" />
+        <select id="reviewerStarsSelect" class="select-field">
+          <option value="5">★★★★★ (5 - Excellent)</option>
+          <option value="4">★★★★☆ (4 - Good)</option>
+          <option value="3">★★★☆☆ (3 - Average)</option>
+          <option value="2">★★☆☆☆ (2 - Below Average)</option>
+          <option value="1">★☆☆☆☆ (1 - Poor)</option>
+        </select>
+        <input id="reviewerCommentInput" class="input-field" type="text" placeholder="Write your feedback about Satvik Dairy..." />
+        <button type="button" class="btn-primary" onclick="addCustomerComment()">Submit Review</button>
+        <div id="customerCommentsList" style="margin-top:10px;max-height:190px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU PAGE (ADVANCED + QUICK REORDER & FAVOURITES) -->
+  <section id="pageMenu" style="display:none;">
+    <div id="menuVisitShopBanner" class="visit-shop-banner"></div>
+    <div id="menuStoreNotice" class="notice-bar"></div>
+    <div id="menuLastOrderBanner" class="last-order-banner"></div>
+
+    <!-- QUICK REORDER & FAVOURITE ITEMS BAR -->
+    <div id="quickReorderFavCard" class="card quick-fav-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
         <div>
-          <h1 class="brand-title">Satvik Dairy</h1>
-          <div class="brand-sub">Amul Preferred Outlet • Om Vihar, Uttam Nagar West</div>
+          <h3 style="margin:0;color:var(--red-dark);font-size:15px;">Quick Reorder &amp; Favourite Items</h3>
+          <small style="color:var(--muted);">1-tap add from your saved favourites or recent order history.</small>
         </div>
+        <span id="favCountBadge" class="status-badge s-paid">0 Favourites</span>
       </div>
-      <div class="top-actions">
-        <button type="button" class="top-cart-btn" onclick="showPage('cart')">
-          Cart (<span id="topCartBadge">0</span>)
-        </button>
-      </div>
+      <div id="quickReorderFavList" class="quick-fav-grid"></div>
     </div>
 
-    <div id="incomingOrderAlertBanner" class="alert-banner">
-      <span id="incomingOrderAlertText">New update received!</span>
-      <button type="button" class="btn-small" onclick="acknowledgeNewOrderAlert()">Mark Seen</button>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;color:var(--red-dark);font-size:18px;">Advance Amul Franchise Menu</h2>
+        <span id="menuItemCountBadge" class="status-badge s-paid">0 Items</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+        100% Real Amul Products • Latest Invoice MRP Updated • Shop Open: 7:00 AM – 10:30 PM
+      </div>
+
+      <div class="menu-toolbar">
+        <input id="searchBox" class="input-field" style="margin-bottom:0;" type="search" placeholder="Search milk, dahi, paneer, ghee, ice cream, sweets..." oninput="renderMenu()" />
+        <select id="menuStockFilter" class="select-field" style="margin-bottom:0;" onchange="renderMenu()">
+          <option value="ALL">Stock: All Items</option>
+          <option value="IN_STOCK">In Stock Only</option>
+          <option value="LOW_STOCK">Low Stock Only</option>
+          <option value="FAV_ONLY">Favourites Only (♥)</option>
+        </select>
+        <select id="menuSortSelect" class="select-field" style="margin-bottom:0;" onchange="renderMenu()">
+          <option value="DEFAULT">Sort: Recommended</option>
+          <option value="PRICE_ASC">Price: Low to High</option>
+          <option value="PRICE_DESC">Price: High to Low</option>
+        </select>
+      </div>
+
+      <div id="catBar" class="cat-bar"></div>
+      <div id="subcatBar" class="subcat-bar"></div>
+      <div id="menuContainer"></div>
     </div>
+  </section>
 
-    <nav class="nav-tabs" aria-label="Main navigation">
-      <button id="tabHome" class="nav-tab active" onclick="showPage('home')">Home</button>
-      <button id="tabMenu" class="nav-tab" onclick="showPage('menu')">Menu</button>
-      <button id="tabBulk" class="nav-tab" onclick="showPage('bulk')">Bulk Order</button>
-      <button id="tabCart" class="nav-tab" onclick="showPage('cart')">Orders &amp; Cart</button>
-      <button id="tabOwner" class="nav-tab" style="display:none;" onclick="showPage('owner')">
-        Owner <span id="ownerPendingBadge" class="pending-pill">0</span>
-      </button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <!-- HOME PAGE -->
-    <section id="pageHome" class="page-section">
-      <div id="homeVisitShopBanner" class="visit-shop-banner" style="display:none;"></div>
-
-      <div class="hero-card">
-        <div class="hero-top">
-          <span id="homeLiveChip" class="status-chip chip-open">
-            <span class="dot"></span>
-            <span id="homeLiveText">Regular Ordering Open (7:30 AM – 10:00 PM)</span>
-          </span>
-          <span class="badge-pill-red">⚡ 5-Minute Express Pickup</span>
-          <span class="badge-pill">Fresh Amul Supply</span>
+  <!-- ABOUT US PAGE (ADVANCED + STRICT OWNER-ONLY EDITOR) -->
+  <section id="pageAbout" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+        <div>
+          <span class="status-badge s-paid">AUTHORIZED AMUL FRANCHISE STORE</span>
+          <h2 id="aboutHeadingDisplay" style="margin:6px 0 4px;color:var(--red-dark);font-size:20px;">About Satvik Dairy</h2>
+          <div id="aboutTaglineDisplay" style="font-size:12.5px;font-weight:700;color:var(--muted);">
+            Shudhta ka vaada Amul ke saath • 100% Real Amul Products • Fast 5-Min Counter Pickup
+          </div>
         </div>
-        <h2 class="hero-title">Daily Fresh Amul Milk, Dahi, Paneer, Butter &amp; 5-Min Counter Pickup</h2>
-        <p class="hero-copy">
-          Book regular dairy essentials and get your order ready at our counter in <strong>5 minutes</strong> after confirmation, or schedule bulk orders 2+ days in advance with automatic non-milk slab discounts.
-        </p>
-        <div class="hero-actions">
-          <button id="homeCtaBtn" type="button" class="btn-primary" onclick="showPage('menu')">
-            Order Now — 5-Min Pickup Menu →
-          </button>
-          <a class="btn-secondary-link" href="https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059" target="_blank" rel="noopener noreferrer">
-            <svg class="map-pin-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-              <circle cx="12" cy="9" r="2.6" fill="#FFFFFF"/>
-            </svg>
-            <span>Shop Location</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059" target="_blank">
+            Google Maps →
           </a>
+          <a class="btn-wa" href="https://wa.me/917503601243" target="_blank">WhatsApp Shop</a>
+          <button type="button" class="btn-secondary" onclick="shareStoreCard()">Share Card</button>
         </div>
       </div>
 
-      <div class="fssai-bar">
-        <span class="fssai-tag">FSSAI REGISTERED</span>
-        <span><strong>Satvik Dairy (Amul Preferred Outlet)</strong> • Hygiene &amp; Cold-Chain Verified Dairy Retailer • Om Vihar, Uttam Nagar West, New Delhi - 110059</span>
+      <p id="aboutDescriptionDisplay" style="margin:12px 0;font-size:13.5px;line-height:1.6;color:var(--text);">
+        Satvik Dairy is an official Amul Franchise Store in Om Vihar, Uttam Nagar West, New Delhi. Yahan aapko milta hai 100% real aur fresh Amul ka samaan—shudhta, sahi MRP aur tez pickup ke bharose ke saath.
+      </p>
+
+      <div id="aboutHighlightsList" class="about-highlights"></div>
+
+      <div class="owner-grid-2" style="margin-top:12px;">
+        <div class="timing-box" style="margin:0;">
+          <strong>Store Timings &amp; Ordering</strong><br>
+          • <strong>Shop Open:</strong> 7:00 AM Daily<br>
+          • <strong>Shop Close:</strong> 10:30 PM Daily<br>
+          • <strong>Regular Online Orders:</strong> 7:30 AM – 10:00 PM<br>
+          • <strong>Bulk Orders:</strong> Open 24×7 (2+ days advance)
+        </div>
+        <div class="address-box" style="margin:0;">
+          <strong>Store Location &amp; Contact</strong><br>
+          WZ-A1, Ground Floor, Om Vihar, Uttam Nagar West, New Delhi - 110059<br>
+          Phone / WhatsApp: +91 75036 01243<br>
+          <small style="color:var(--muted);">Walk-in customers &amp; express pickup welcome during shop hours.</small>
+        </div>
       </div>
 
-      <div class="notice-card">
-        <strong>Store Notice:</strong>
-        <span id="homeStoreNotice">Store Notice: Regular orders accepted 7:30 AM – 10:00 PM. Morning supply slot updates apply as scheduled.</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 8px;">
+        <div>
+          <h3 style="margin:0;color:var(--red-dark);font-size:16px;">Shop Photos &amp; Store Tour</h3>
+          <small style="color:var(--muted);">Tap any photo to open full-screen preview.</small>
+        </div>
+        <span id="aboutPhotoCountBadge" class="status-badge s-paid">0 Photos</span>
       </div>
 
+      <div id="aboutPhotoGallery" class="about-gallery"></div>
+    </div>
+
+    <!-- STRICT OWNER-ONLY ABOUT US & PHOTO MANAGER -->
+    <div id="aboutOwnerEditorCard" class="card owner-about-panel" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span class="status-badge s-pending">OWNER ONLY CONTROL</span>
+          <h3 style="margin:5px 0 2px;color:var(--red-dark);font-size:16px;">Edit About Us Description &amp; Manage Shop Photos</h3>
+          <small style="color:var(--muted);">Only the verified Shop Owner can update text, upload new pictures, edit captions, or delete old photos.</small>
+        </div>
+        <button type="button" class="btn-small" onclick="restoreDefaultAboutData()">Reset Default About &amp; Photos</button>
+      </div>
+
+      <div class="owner-grid-2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">About Heading</label>
+          <input id="editAboutHeadingInput" class="input-field" type="text" placeholder="About Satvik Dairy" />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">Short Tagline</label>
+          <input id="editAboutTaglineInput" class="input-field" type="text" placeholder="Shudhta ka vaada Amul ke saath • 5-Min Pickup" />
+        </div>
+      </div>
+
+      <label style="font-size:12px;font-weight:800;">Shop Description</label>
+      <textarea id="editAboutDescInput" class="input-field textarea-field" rows="3" placeholder="Write detailed description about Satvik Dairy..."></textarea>
+
+      <label style="font-size:12px;font-weight:800;">Key Highlights (Comma-separated)</label>
+      <input id="editAboutHighlightsInput" class="input-field" type="text" placeholder="100% Real Amul Products, Amul Franchise Store, Genuine MRP, 5-Min Pickup" />
+
+      <div class="order-actions" style="margin-bottom:16px;">
+        <button type="button" class="btn-primary" onclick="saveAboutContentByOwner()">Save About Us Details</button>
+      </div>
+
+      <div style="border-top:1px dashed var(--border);padding-top:14px;">
+        <h4 style="margin:0 0 8px;color:var(--red-dark);font-size:14px;">Add New Shop Photos</h4>
+        <div class="owner-grid-2">
+          <div>
+            <label style="font-size:12px;font-weight:800;">Caption for New Photo(s)</label>
+            <input id="newAboutPhotoCaption" class="input-field" type="text" placeholder="e.g. Fresh Milk Chiller Rack / Shop Entrance" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:800;">Select Image File(s)</label>
+            <input id="newAboutPhotoFiles" class="input-field" type="file" accept="image/*" multiple />
+          </div>
+        </div>
+        <button type="button" class="btn-green" onclick="addAboutPhotosByOwner()">+ Upload &amp; Add Photo(s)</button>
+
+        <h4 style="margin:16px 0 8px;color:var(--red-dark);font-size:14px;">Existing Photos (Update Caption or Delete Old Photos)</h4>
+        <div id="ownerAboutPhotosManagerList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BULK ORDER PAGE -->
+  <section id="pageBulk" style="display:none;">
+    <div class="card">
+      <h2 style="margin:0 0 8px;color:var(--red-dark);font-size:18px;">Bulk Order &amp; Slab Discount</h2>
+      <div id="bulkProfileBar" class="profile-bar"></div>
+
+      <div id="bulkTermsPanel" class="terms-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong>Bulk Order Terms &amp; Conditions</strong>
+          <span id="termsUnlockBadge" class="status-badge s-pending">LOCKED • ACCEPT TO UNLOCK</span>
+        </div>
+        <ul style="font-size:12.5px;margin:8px 0 10px;padding-left:18px;line-height:1.5;">
+          <li>Minimum <strong>2 days advance booking</strong> is required.</li>
+          <li><strong>No refund</strong> once a bulk order is confirmed/cancelled.</li>
+          <li><strong>Non-milk slab discount:</strong> ₹10 off per ₹1,000 slab on non-milk items above ₹1,000.</li>
+        </ul>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;cursor:pointer;">
+          <input id="bulkTermsAccept" type="checkbox" onchange="toggleBulkTerms()" />
+          I accept the Bulk Order Terms &amp; Conditions
+        </label>
+      </div>
+
+      <div id="bulkFormContent" style="display:none;">
+        <div class="owner-grid-2">
+          <div>
+            <label style="font-size:12px;font-weight:800;">Delivery / Pickup Date (2+ Days Advance)</label>
+            <input id="bulkDate" class="input-field" type="date" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:800;">Customer Name</label>
+            <input id="bulkCustName" class="input-field" type="text" placeholder="Your Full Name" />
+          </div>
+        </div>
+        <input id="bulkCustPhone" class="input-field" type="tel" placeholder="10-Digit Mobile Number" />
+
+        <div id="bulkSlabLiveBanner" class="slab-live-banner"></div>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="slabProgressLabel">Non-Milk Slab Progress: ₹0 / ₹1001</span>
+            <span id="slabProgressPct">0%</span>
+          </div>
+          <div class="progress-track"><div id="slabProgressFill" class="progress-fill"></div></div>
+        </div>
+
+        <input id="bulkSearchBox" class="input-field" type="search" placeholder="Search items for bulk basket..." oninput="renderBulkMenuCatalog()" />
+        <div id="bulkCatBar" class="cat-bar"></div>
+        <div id="bulkAddFeedback" class="notice-bar" style="display:none;"></div>
+        <div id="bulkMenuContainer"></div>
+
+        <h3 style="margin:14px 0 6px;color:var(--red-dark);font-size:15px;">Your Bulk Basket</h3>
+        <div id="bulkBasketList"></div>
+        <div id="bulkBreakdownBox" class="breakdown-box"></div>
+
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-primary" onclick="submitBulkBasketOrder()">Submit Bulk Order Request</button>
+        </div>
+        <div id="bulkPaymentPanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORDERS & CART PAGE -->
+  <section id="pageCart" style="display:none;">
+    <div id="cartVisitShopBanner" class="visit-shop-banner"></div>
+    <div id="cartStoreNotice" class="notice-bar"></div>
+    <div id="cartTimingBanner" class="timing-note"></div>
+    <div id="smartSlotBanner" class="smart-slot-banner"></div>
+    <div id="cartLastOrderBanner" class="last-order-banner"></div>
+    <div id="cartProfileBar" class="profile-bar"></div>
+
+    <!-- INSTANT QUICK ORDER BAR -->
+    <div id="instantQuickOrderBar" class="instant-quick-bar" style="display:none;">
+      <div>
+        <strong style="color:var(--red-dark);font-size:13.5px;">⚡ Instant Quick Order Ready</strong>
+        <div id="instantQuickOrderSummary" style="font-size:12px;color:#374151;"></div>
+      </div>
+      <button type="button" class="btn-green" onclick="instantQuickOrder()">1-Tap Instant Book</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;color:var(--red-dark);font-size:18px;">Selected Regular Cart</h2>
+        <button id="clearCartBtn" type="button" class="btn-small" style="display:none;" onclick="clearCart()">Clear Cart</button>
+      </div>
+      <div id="cartItemsView" style="margin:8px 0 12px;"></div>
+
+      <input id="custName" class="input-field" type="text" placeholder="Your Name" />
+      <input id="custPhone" class="input-field" type="tel" placeholder="10-Digit Mobile Number" />
+      <select id="pickupSlot" class="select-field">
+        <option value="Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)">Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)</option>
+        <option value="Morning Pickup (7:00 AM – 12:00 PM)">Morning Pickup (7:00 AM – 12:00 PM)</option>
+        <option value="Afternoon Pickup (12:00 PM – 5:00 PM)">Afternoon Pickup (12:00 PM – 5:00 PM)</option>
+        <option value="Evening Pickup (5:00 PM – 10:30 PM)">Evening Pickup (5:00 PM – 10:30 PM)</option>
+      </select>
+      <div class="order-actions" style="margin-top:0;">
+        <button id="placeRegularOrderBtn" type="button" class="btn-primary" onclick="placeRegularOrder()">Book Regular Order (7:30 AM – 10:00 PM)</button>
+        <button type="button" class="btn-secondary" onclick="instantQuickOrder()">⚡ Instant Quick Order</button>
+      </div>
+    </div>
+
+    <!-- DAILY MILK & DAHI SUBSCRIPTION -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <h3 style="margin:0;color:var(--red-dark);font-size:16px;">Daily Milk &amp; Dahi Subscription</h3>
+        <span class="status-badge s-paid">REGULAR ROUTINE</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
+        Roz ya alternate days ke liye apna Amul Milk ya Dahi routine set karein — counter pickup ya morning/evening slot request bhejein.
+      </p>
+
+      <div class="owner-grid-2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">Select Milk / Dahi Item</label>
+          <select id="subItemSelect" class="select-field"></select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">Daily Quantity (Packs)</label>
+          <input id="subQtyInput" class="input-field" type="number" min="1" max="20" value="1" />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">Frequency</label>
+          <select id="subFreqSelect" class="select-field">
+            <option value="Daily">Daily</option>
+            <option value="Alternate Days">Alternate Days</option>
+            <option value="Weekdays Only">Weekdays Only</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">Preferred Pickup Slot</label>
+          <select id="subSlotSelect" class="select-field">
+            <option value="Morning Pickup (7:00 AM – 12:00 PM)">Morning Pickup (7:00 AM – 12:00 PM)</option>
+            <option value="Evening Pickup (5:00 PM – 10:30 PM)">Evening Pickup (5:00 PM – 10:30 PM)</option>
+            <option value="Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)">Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">Subscriber Name</label>
+          <input id="subNameInput" class="input-field" type="text" placeholder="Your Full Name" />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">10-Digit Mobile Number</label>
+          <input id="subPhoneInput" class="input-field" type="tel" placeholder="10-Digit Mobile Number" />
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="submitMilkDahiSubscription()">Start Milk / Dahi Subscription Request</button>
+      <div id="customerSubscriptionsList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- CATEGORY & MOBILE ORDER LOOKUP -->
+    <div class="card">
+      <h2 style="margin:0 0 8px;color:var(--red-dark);font-size:18px;">My Orders, Category &amp; Mobile Lookup</h2>
+
+      <div class="owner-grid-2" style="margin-bottom:6px;">
+        <input id="customerMobileLookup" class="input-field" style="margin-bottom:0;" type="tel" placeholder="Lookup orders by 10-digit Mobile Number..." oninput="renderOrders()" />
+        <input id="customerOrderSearch" class="input-field" style="margin-bottom:0;" type="search" placeholder="Search by Order ID, token, name, or item..." oninput="renderOrders()" />
+      </div>
+
+      <div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-top:8px;">Filter Orders by Product Category:</div>
+      <div id="customerCategoryLookupBar" class="cat-bar"></div>
+      <div id="customerOrderFilters" class="filter-bar"></div>
+      <div id="customerOrderList"></div>
+    </div>
+  </section>
+
+  <!-- OWNER / STAFF PAGE -->
+  <section id="pageOwner" style="display:none;">
+    <div id="incomingOrderAlertBanner" class="incoming-alert-banner">
+      <span id="incomingOrderAlertText">New order alert!</span>
+      <button type="button" class="btn-green" onclick="acknowledgeNewOrderAlert()">Acknowledge &amp; Stop Ring</button>
+    </div>
+
+    <div id="ownerLockCard" class="card">
+      <h2 style="margin:0 0 8px;color:var(--red-dark);font-size:18px;">Owner &amp; Staff Access</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
+        Enter 4-digit Owner PIN to unlock immediately, or login / request access as Staff.
+      </p>
+      <label style="font-size:12px;font-weight:800;">Owner PIN (Auto-Unlocks on Match)</label>
+      <input id="ownerPinInput" class="input-field" type="password" maxlength="6" placeholder="Enter 4-digit PIN" oninput="handleOwnerPinAutoInput()" />
+
+      <div style="border-top:1px dashed var(--border);margin:12px 0;padding-top:12px;">
+        <strong style="font-size:13px;color:var(--red-dark);">Staff Login / Access Request</strong>
+        <div id="staffLoginStatusBox" style="font-size:12px;margin:6px 0;"></div>
+        <input id="staffLoginIdInput" class="input-field" type="text" placeholder="Staff ID (e.g. STF01)" />
+        <input id="staffLoginNameInput" class="input-field" type="text" placeholder="Staff Name" />
+        <input id="staffLoginPhoneInput" class="input-field" type="tel" placeholder="Staff 10-Digit Mobile" />
+        <div class="order-actions">
+          <button type="button" class="btn-secondary" onclick="loginApprovedStaff()">Login Approved Staff</button>
+          <button type="button" class="btn-primary" onclick="requestStaffAccess()">Request Access from Owner</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ownerDashboard" style="display:none;">
       <div class="card">
-        <div class="section-head">
-          <h3>Customer Rating &amp; Reviews</h3>
-          <div class="rating-summary-pill">
-            <span id="liveAvgRatingNum" class="rating-num">0.0</span>
-            <span id="liveRatingStars" class="comment-stars">☆☆☆☆☆</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;color:var(--red-dark);font-size:18px;">Orders &amp; Daily Hisab</h2>
+          <div class="order-actions" style="margin-top:0;">
+            <button type="button" class="btn-export" onclick="exportOrdersCSV(true)">Export CSV (Filtered)</button>
+            <button type="button" class="btn-export" onclick="exportOrdersCSV(false)">Export CSV (All)</button>
+            <button type="button" class="btn-secondary" onclick="exportOrdersJSON()">Backup JSON</button>
+            <button id="resetOrdersBtn" type="button" class="btn-danger" onclick="resetOrders()">Clear All Orders</button>
+            <button type="button" class="btn-small" onclick="lockOperatorSession()">Lock Session</button>
           </div>
         </div>
-        <p id="liveRatingMeta" class="muted-note">No website ratings yet • Be the first to rate!</p>
 
-        <div class="review-form">
-          <div class="form-grid-2">
-            <input id="reviewerNameInput" class="input-field" type="text" placeholder="Your Name" />
-            <select id="reviewerStarsSelect" class="select-field">
-              <option value="5">★★★★★ (5 — Excellent)</option>
-              <option value="4">★★★★☆ (4 — Good)</option>
-              <option value="3">★★★☆☆ (3 — Average)</option>
-              <option value="2">★★☆☆☆ (2 — Fair)</option>
-              <option value="1">★☆☆☆☆ (1 — Poor)</option>
-            </select>
-          </div>
-          <textarea id="reviewerCommentInput" class="textarea-field" rows="2" placeholder="Share your experience with Satvik Dairy..."></textarea>
-          <button type="button" class="btn-primary" onclick="addCustomerComment()">Submit Review</button>
-        </div>
-
-        <div id="customerCommentsList" class="comments-list"></div>
-      </div>
-    </section>
-
-    <!-- MENU PAGE -->
-    <section id="pageMenu" class="page-section" style="display:none;">
-      <div id="menuVisitShopBanner" class="visit-shop-banner" style="display:none;"></div>
-      <div id="menuLastOrderBanner" class="repeat-last-banner" style="display:none;"></div>
-      <div class="notice-card compact-notice">
-        <span id="menuStoreNotice">Store Notice: Regular orders accepted 7:30 AM – 10:00 PM.</span>
-      </div>
-
-      <div class="card">
-        <input id="searchBox" class="input-field" type="search" placeholder="Search milk, dahi, paneer, ghee, pack size..." oninput="renderMenu()" />
-        <div id="catBar" class="cat-bar"></div>
-        <div id="subcatBar" class="subcat-bar"></div>
-      </div>
-
-      <div id="menuContainer" class="card"></div>
-    </section>
-
-    <!-- BULK ORDER PAGE -->
-    <section id="pageBulk" class="page-section" style="display:none;">
-      <div class="card">
-        <div class="section-head">
-          <h3>Bulk Order Booking</h3>
-          <span class="badge-pill">2+ Days Advance</span>
-        </div>
-        <p class="muted-note">
-          Every ₹1,000 slab above ₹1,000 in <strong>non-milk</strong> bulk items unlocks a <strong>₹10 discount</strong>. Bulk orders are non-refundable once booked.
-        </p>
-
-        <div id="bulkTermsPanel" class="terms-panel">
-          <label class="terms-check-row">
-            <input id="bulkTermsAccept" type="checkbox" onchange="toggleBulkTerms()" />
-            <span>I accept the Bulk Order Terms (at least 2 days advance date, no refund on cancellation).</span>
-          </label>
-          <span id="termsUnlockBadge" class="terms-badge">LOCKED • ACCEPT TO UNLOCK</span>
-        </div>
-
-        <div id="bulkFormContent" style="display:none;">
-          <div id="bulkProfileBar" class="profile-bar" style="display:none;"></div>
-
-          <div class="form-grid-3">
-            <div>
-              <label class="field-label" for="bulkDate">Scheduled Date</label>
-              <input id="bulkDate" class="input-field" type="date" />
-            </div>
-            <div>
-              <label class="field-label" for="bulkCustName">Your Name</label>
-              <input id="bulkCustName" class="input-field" type="text" placeholder="Full Name" />
-            </div>
-            <div>
-              <label class="field-label" for="bulkCustPhone">Mobile Number</label>
-              <input id="bulkCustPhone" class="input-field" type="tel" maxlength="15" placeholder="10-digit mobile" />
-            </div>
-          </div>
-
-          <div class="card" style="padding:12px;margin-bottom:12px;background:#fcfcfd;">
-            <div class="section-head" style="margin-bottom:8px;">
-              <h3 style="font-size:14.5px;">Select Bulk Items (Easy Menu View)</h3>
-              <span style="font-size:11.5px;color:var(--muted);font-weight:700;">Tap + Add, - / +, or +10</span>
-            </div>
-            <input id="bulkSearchBox" class="input-field" type="search" placeholder="Search milk, dahi, paneer, ghee, pack size..." oninput="renderBulkMenuCatalog()" />
-            <div id="bulkCatBar" class="cat-bar"></div>
-            <div id="bulkMenuContainer"></div>
-          </div>
-
-          <div id="bulkAddFeedback" class="feedback-note" style="display:none;"></div>
-
-          <div class="slab-progress-wrap">
-            <div class="slab-progress-head">
-              <span id="slabProgressLabel">Non-Milk Slab Progress: ₹0 / ₹1001</span>
-              <span id="slabProgressPct">0%</span>
-            </div>
-            <div class="slab-progress-track">
-              <div id="slabProgressFill" class="slab-progress-fill" style="width:0%;"></div>
-            </div>
-          </div>
-
-          <div id="bulkSlabLiveBanner" class="slab-live-banner"></div>
-          <div id="bulkBasketList" class="bulk-basket-list"></div>
-          <div id="bulkBreakdownBox" class="breakdown-box"></div>
-
-          <button type="button" class="btn-primary" style="margin-top:12px;" onclick="submitBulkBasketOrder()">
-            Submit Bulk Order for Confirmation
-          </button>
-          <div id="bulkPaymentPanel"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ORDERS & CART PAGE -->
-    <section id="pageCart" class="page-section" style="display:none;">
-      <div id="cartVisitShopBanner" class="visit-shop-banner" style="display:none;"></div>
-      <div id="cartLastOrderBanner" class="repeat-last-banner" style="display:none;"></div>
-      <div id="regularTimingBanner" class="timing-note t-ok"></div>
-      <div class="notice-card compact-notice">
-        <span id="cartStoreNotice">Store Notice: Regular orders accepted 7:30 AM – 10:00 PM.</span>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h3>Selected Regular Items</h3>
-          <div class="head-btn-group">
-            <button id="clearCartBtn" type="button" class="btn-small btn-clear-cart" style="display:none;" onclick="clearCart()">Clear Cart</button>
-            <button type="button" class="btn-small" onclick="showPage('menu')">+ Add More</button>
-          </div>
-        </div>
-        <div id="cartItemsView"></div>
-      </div>
-
-      <div class="card">
-        <h3>Book Regular 5-Min Pickup Order</h3>
-        <div id="cartProfileBar" class="profile-bar" style="display:none;"></div>
-        <div id="cartTimingBanner" class="timing-note t-ok"></div>
-
-        <div class="form-grid-3">
-          <input id="custName" class="input-field" type="text" placeholder="Your Name" />
-          <input id="custPhone" class="input-field" type="tel" maxlength="15" placeholder="10-digit Mobile" />
-          <select id="pickupSlot" class="select-field">
-            <option value="Morning Pickup (7:30 AM – 11:00 AM)">Morning Pickup (7:30 AM – 11:00 AM)</option>
-            <option value="Day Pickup (11:00 AM – 5:00 PM)">Day Pickup (11:00 AM – 5:00 PM)</option>
-            <option value="Evening Pickup (5:00 PM – 10:00 PM)">Evening Pickup (5:00 PM – 10:00 PM)</option>
+        <div class="menu-toolbar" style="margin-top:10px;">
+          <input id="ownerOrderSearch" class="input-field" style="margin-bottom:0;" type="search" placeholder="Search order ID, customer, phone..." oninput="renderOrders()" />
+          <select id="ownerTypeSelect" class="select-field" style="margin-bottom:0;" onchange="renderOrders()">
+            <option value="ALL">Type: All Orders</option>
+            <option value="REGULAR">Regular Orders</option>
+            <option value="BULK">Bulk Orders</option>
+            <option value="PAID">Paid Orders</option>
+          </select>
+          <select id="ownerPeriodSelect" class="select-field" style="margin-bottom:0;" onchange="toggleCustomDateAndRender()">
+            <option value="ALL_TIME">Period: All Time</option>
+            <option value="TODAY">Today</option>
+            <option value="THIS_MONTH">This Month</option>
+            <option value="THIS_YEAR">This Year</option>
+            <option value="CUSTOM">Custom Date Range</option>
           </select>
         </div>
 
-        <button id="placeRegularOrderBtn" type="button" class="btn-primary" onclick="placeRegularOrder()">
-          Book Regular Order (7:30 AM – 10:00 PM)
-        </button>
+        <div id="customDateRangeBox" class="owner-grid-2" style="display:none;margin-top:8px;">
+          <div>
+            <label style="font-size:11.5px;font-weight:700;">From Date</label>
+            <input id="ownerFromDate" class="input-field" type="date" onchange="renderOrders()" />
+          </div>
+          <div>
+            <label style="font-size:11.5px;font-weight:700;">To Date</label>
+            <input id="ownerToDate" class="input-field" type="date" onchange="renderOrders()" />
+          </div>
+        </div>
+
+        <div id="ownerOrderFilters" class="filter-bar"></div>
+        <div id="ownerReportSummary" class="summary-strip"></div>
+        <div id="ownerCashUpiHisab" class="hisab-grid"></div>
+        <div id="ownerItemSoldSummary" class="breakdown-box" style="margin-bottom:10px;"></div>
+        <div id="ownerOrderList"></div>
       </div>
 
+      <!-- OWNER DAILY MILK & DAHI SUBSCRIPTIONS -->
       <div class="card">
-        <div class="section-head">
-          <h3>Your Orders, Payment &amp; 5-Min Countdown</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;color:var(--red-dark);font-size:16px;">Daily Milk &amp; Dahi Subscriptions (<span id="ownerSubCountBadge">0</span>)</h3>
         </div>
-        <input id="customerOrderSearch" class="input-field" type="search" placeholder="Search by Order ID, name, phone, or item..." oninput="renderOrders()" />
-        <div id="customerOrderFilters" class="filter-bar"></div>
-        <div id="customerOrderList"></div>
-      </div>
-    </section>
-
-    <!-- OWNER & STAFF PANEL -->
-    <section id="pageOwner" class="page-section" style="display:none;">
-      <div id="ownerLockCard" class="card">
-        <h3>Owner &amp; Staff Access</h3>
-        <p class="muted-note">
-          Type the 4-digit Owner PIN — panel unlocks automatically as soon as the correct PIN is entered.
-        </p>
-
-        <div class="pin-row">
-          <input id="ownerPinInput" class="input-field" style="margin-bottom:0;" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-Digit Owner PIN" oninput="handleOwnerPinAutoInput()" />
-        </div>
-
-        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
-
-        <h4 style="margin:0 0 6px;font-size:14px;color:var(--red-dark);">Staff Login / Request Access</h4>
-        <p class="muted-note">Enter Staff ID, Name, and Mobile Number. Once approved by the owner, staff can accept/modify orders.</p>
-        <div class="form-grid-3">
-          <input id="staffLoginIdInput" class="input-field" style="margin-bottom:0;" type="text" placeholder="Staff ID (e.g., STF01)" />
-          <input id="staffLoginNameInput" class="input-field" style="margin-bottom:0;" type="text" placeholder="Staff Name" />
-          <input id="staffLoginPhoneInput" class="input-field" style="margin-bottom:0;" type="tel" maxlength="15" placeholder="10-digit Mobile" />
-        </div>
-        <div class="order-actions" style="margin-top:10px;">
-          <button type="button" class="btn-secondary" onclick="requestStaffAccess()">Request Access from Owner</button>
-          <button type="button" class="btn-green" onclick="loginApprovedStaff()">Login as Approved Staff</button>
-        </div>
-        <div id="staffLoginStatusBox" class="muted-note" style="margin-top:8px;"></div>
+        <div id="ownerSubscriptionsList" style="margin-top:8px;"></div>
       </div>
 
-      <div id="ownerDashboard" style="display:none;">
-        <div class="card">
-          <div class="section-head">
-            <h3>Operator Controls &amp; Session</h3>
-            <div class="head-btn-group">
-              <button type="button" class="btn-small" onclick="lockOperatorSession()">Lock / Logout</button>
+      <div id="ownerOnlyControls">
+        <div class="card owner-grid-2">
+          <div>
+            <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Store Notice Banner</h3>
+            <input id="ownerNoticeInput" class="input-field" type="text" placeholder="Notice message..." />
+            <button type="button" class="btn-primary" onclick="saveStoreNotice()">Save Store Notice</button>
+          </div>
+          <div>
+            <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Manual Booking Control ("Visit Our Shop")</h3>
+            <div style="margin-bottom:8px;">
+              <span id="ownerBookingStatusLabel" class="status-badge s-paid">BOOKING ENABLED</span>
+            </div>
+            <input id="ownerVisitShopMsgInput" class="input-field" type="text" placeholder="Message shown when booking is disabled..." />
+            <div class="order-actions">
+              <button type="button" class="btn-secondary" onclick="saveVisitShopMessage()">Save Message</button>
+              <button id="toggleBookingBtn" type="button" class="btn-danger" onclick="toggleManualBookingDisabled()">Disable Booking</button>
             </div>
           </div>
+        </div>
 
-          <div class="owner-booking-box" style="margin-bottom:8px;">
-            <div>
-              <strong>Pop-Up Screen Alert on New Order / Payment:</strong>
+        <div class="card owner-grid-2">
+          <div>
+            <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Order Alert Settings</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <span id="popupSettingStatus" class="status-badge s-paid">ENABLED</span>
+              <button id="popupSettingToggleBtn" type="button" class="btn-small" onclick="togglePopupAlertSetting()">Turn OFF Pop-Up</button>
             </div>
-            <button id="popupSettingToggleBtn" type="button" class="btn-small" onclick="togglePopupAlertSetting()">Turn OFF Pop-Up</button>
-          </div>
-
-          <div class="owner-booking-box" style="margin-bottom:10px;">
-            <div>
-              <strong>Order &amp; Payment Sound Alert:</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
               <span id="soundSettingStatus" class="status-badge s-paid">ENABLED</span>
+              <button id="soundSettingToggleBtn" type="button" class="btn-small" onclick="toggleSoundAlert()">Turn OFF Sound</button>
             </div>
-            <button id="soundSettingToggleBtn" type="button" class="btn-small" onclick="toggleSoundAlert()">Turn OFF Sound</button>
           </div>
-
-          <div id="ownerOnlyControls">
-            <div class="owner-booking-box">
-              <div>
-                <strong>Online Regular Booking Status:</strong>
-                <span id="ownerBookingStatusLabel" class="status-badge s-paid">BOOKING ENABLED</span>
-              </div>
-              <button id="toggleBookingBtn" type="button" class="btn-danger" onclick="toggleManualBookingDisabled()">
-                Disable Booking (Show "Visit Our Shop")
-              </button>
+          <div>
+            <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Counter Website QR Poster</h3>
+            <input id="counterWebsiteUrlInput" class="input-field" type="url" placeholder="https://..." />
+            <div class="order-actions">
+              <button type="button" class="btn-secondary" onclick="updateCounterPosterUrl()">Update QR Link</button>
+              <button type="button" class="btn-small" onclick="printCounterPoster()">Print Poster</button>
             </div>
-
-            <label class="field-label" for="ownerVisitShopMsgInput">"Visit Our Shop" Message</label>
-            <div class="inline-save-row">
-              <input id="ownerVisitShopMsgInput" class="input-field" style="margin-bottom:0;" type="text" />
-              <button type="button" class="btn-small" onclick="saveVisitShopMessage()">Save</button>
-            </div>
-
-            <label class="field-label" for="ownerNoticeInput">Store Notice Banner</label>
-            <div class="inline-save-row">
-              <input id="ownerNoticeInput" class="input-field" style="margin-bottom:0;" type="text" />
-              <button type="button" class="btn-small" onclick="saveStoreNotice()">Save</button>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:10px;">
+              <img id="counterWebsiteQrImg" alt="Counter QR" onerror="handleQrLoadError(this, 'counterQrFallback')" style="width:76px;height:76px;border:1px solid #fecdd3;border-radius:8px;padding:3px;background:#fff;" />
+              <div id="counterQrFallback" style="display:none;font-size:11px;">QR unavailable</div>
+              <div id="counterPosterUrlDisplay" style="font-size:11px;color:var(--muted);word-break:break-all;"></div>
             </div>
           </div>
         </div>
 
         <div id="ownerStaffManagementCard" class="card">
-          <div class="section-head">
-            <h3>Staff Access Requests &amp; Active Staff</h3>
-            <span id="ownerStaffPendingBadge" class="pending-pill">0 Pending</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;color:var(--red-dark);font-size:15px;">Staff Access Requests</h3>
+            <span id="ownerStaffPendingBadge" class="status-badge s-pending">0 Pending</span>
           </div>
-          <p class="muted-note">Approve staff requests to allow order acceptance &amp; modification, or remove access anytime.</p>
-          <div id="ownerStaffRequestsList"></div>
+          <div id="ownerStaffRequestsList" style="margin-top:8px;"></div>
         </div>
 
         <div class="card">
-          <div class="section-head">
-            <h3>Orders, Hisab &amp; Export</h3>
-            <div class="head-btn-group">
-              <button type="button" class="btn-export" onclick="exportOrdersCSV(true)">Export CSV</button>
-              <button type="button" class="btn-small" onclick="exportOrdersJSON()">Backup JSON</button>
-              <button id="resetOrdersBtn" type="button" class="btn-danger" onclick="if(confirm('Clear all local orders?')) resetOrders()">Reset Orders</button>
-            </div>
-          </div>
-
-          <div class="form-grid-3">
-            <select id="ownerTypeSelect" class="select-field" onchange="renderOrders()">
-              <option value="ALL">All Order Types</option>
-              <option value="REGULAR">Regular Orders</option>
-              <option value="BULK">Bulk Orders</option>
-              <option value="PAID">Paid Orders</option>
-            </select>
-            <select id="ownerPeriodSelect" class="select-field" onchange="toggleCustomDateAndRender()">
-              <option value="ALL_TIME">All Time</option>
-              <option value="TODAY">Today</option>
-              <option value="THIS_MONTH">This Month</option>
-              <option value="THIS_YEAR">This Year</option>
-              <option value="CUSTOM">Custom Date Range</option>
-            </select>
-            <input id="ownerOrderSearch" class="input-field" style="margin-bottom:0;" type="search" placeholder="Search order ID, customer, phone..." oninput="renderOrders()" />
-          </div>
-
-          <div id="customDateRangeBox" class="form-grid-2" style="display:none;">
-            <div>
-              <label class="field-label" for="ownerFromDate">From Date</label>
-              <input id="ownerFromDate" class="input-field" type="date" onchange="renderOrders()" />
-            </div>
-            <div>
-              <label class="field-label" for="ownerToDate">To Date</label>
-              <input id="ownerToDate" class="input-field" type="date" onchange="renderOrders()" />
-            </div>
-          </div>
-
-          <div id="ownerOrderFilters" class="filter-bar"></div>
-          <div id="ownerReportSummary" class="summary-grid"></div>
-          <div id="ownerCashUpiHisab" class="hisab-grid"></div>
-          <div id="ownerItemSoldSummary" class="item-sold-box"></div>
-          <div id="ownerOrderList"></div>
-        </div>
-
-        <div id="ownerCatalogSection">
-          <div class="card">
-            <h3>Add New Product</h3>
-            <div class="form-grid-3">
-              <input id="newProdName" class="input-field" type="text" placeholder="Product Name (e.g., Amul Kool)" />
-              <input id="newProdPack" class="input-field" type="text" placeholder="Pack Size (e.g., 200 ml Bottle)" />
-              <input id="newProdPrice" class="input-field" type="number" min="1" step="0.5" placeholder="MRP (₹)" />
-            </div>
-            <div class="form-grid-3">
-              <select id="newProdCat" class="select-field">
-                <option value="Milk">Milk</option>
-                <option value="Dahi">Dahi</option>
-                <option value="Butter, Cheese &amp; Paneer">Butter, Cheese &amp; Paneer</option>
-                <option value="Ghee">Ghee</option>
-                <option value="Beverages &amp; Cookies">Beverages &amp; Cookies</option>
-              </select>
-              <input id="newProdSubcat" class="input-field" type="text" placeholder="Subcategory (e.g., Flavoured Milk)" />
-              <input id="newProdPicFile" class="input-field" type="file" accept="image/*" />
-            </div>
-            <button type="button" class="btn-primary" onclick="addNewProductFromOwner()">+ Add Product to Catalog</button>
-          </div>
-
-          <div class="card">
-            <div class="section-head">
-              <h3>Stock, MRP &amp; Shared Photo Manager</h3>
-            </div>
-            <p class="muted-note">Uploading a photo here updates it across Regular Menu, Bulk Order Menu, and Owner Stock automatically.</p>
-            <input id="ownerStockSearch" class="input-field" type="search" placeholder="Filter catalog items..." oninput="renderOwnerStockList()" />
-            <input id="ownerPicFileInput" type="file" accept="image/*" style="display:none;" onchange="handleOwnerPicUpload(event)" />
-            <div id="ownerStockList"></div>
-          </div>
-
-          <div class="card">
-            <div class="section-head">
-              <h3>Counter QR Poster</h3>
-              <button type="button" class="btn-small" onclick="printCounterPoster()">Print Poster</button>
-            </div>
-            <div class="inline-save-row">
-              <input id="counterWebsiteUrlInput" class="input-field" style="margin-bottom:0;" type="url" placeholder="https://your-website-link.com" />
-              <button type="button" class="btn-small" onclick="updateCounterPosterUrl()">Update QR</button>
-            </div>
-            <div id="counterPosterPrintable" class="counter-poster-card">
-              <div class="counter-poster-title">SATVIK DAIRY — AMUL PREFERRED OUTLET</div>
-              <div class="counter-poster-sub">Scan to Browse Menu, Book Orders &amp; Check Live Stock</div>
-              <div class="counter-qr-frame">
-                <img id="counterWebsiteQrImg" src="" alt="Website Counter QR" onerror="handleQrLoadError(this, 'counterQrFallback')" />
-                <div id="counterQrFallback" style="display:none;font-size:11px;font-weight:700;color:var(--muted);padding-top:52px;line-height:1.4;">QR service slow/offline. Open the link below directly.</div>
-              </div>
-              <div id="counterPosterUrlDisplay" class="counter-poster-url"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="section-head">
-              <h3>Customer Reviews Moderation (<span id="ownerCommentCount">0</span>)</h3>
-            </div>
-            <div id="ownerCommentsModList"></div>
-          </div>
+          <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Customer Reviews Moderation (<span id="ownerCommentCount">0</span>)</h3>
+          <div id="ownerCommentsModList"></div>
         </div>
       </div>
-    </section>
-  </main>
 
-  <footer id="cartFooter" class="cart-footer" style="display:none;">
-    <div>
-      <div><strong id="footerItems">0</strong> item(s) • <strong>₹<span id="footerAmount">0</span></strong></div>
-      <div class="footer-sub">Satvik Dairy • 5-Min Pickup Ready</div>
-    </div>
-    <button id="footerActionBtn" type="button" class="btn-primary" style="width:auto;padding:10px 16px;" onclick="showPage('cart')">
-      Cart &amp; Book →
-    </button>
-  </footer>
+      <div id="ownerCatalogSection" class="card">
+        <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Add New Product</h3>
+        <div class="owner-grid-2">
+          <input id="newProdName" class="input-field" type="text" placeholder="Product Name (e.g. Amul Shrikhand)" />
+          <input id="newProdPack" class="input-field" type="text" placeholder="Pack Size (e.g. 200 gm Cup)" />
+          <select id="newProdCat" class="select-field">
+            <option value="Milk">Milk</option>
+            <option value="Dahi">Dahi</option>
+            <option value="Butter, Cheese & Paneer">Butter, Cheese &amp; Paneer</option>
+            <option value="Ghee">Ghee</option>
+            <option value="Ice Cream & Frozen">Ice Cream &amp; Frozen</option>
+            <option value="Sweets & Mithai">Sweets &amp; Mithai</option>
+            <option value="Beverages & Cookies">Beverages &amp; Cookies</option>
+          </select>
+          <input id="newProdSubcat" class="input-field" type="text" placeholder="Subcategory (e.g. Cones & Cups)" />
+          <input id="newProdPrice" class="input-field" type="number" min="1" step="0.5" placeholder="MRP (₹)" />
+          <input id="newProdPicFile" class="input-field" type="file" accept="image/*" />
+        </div>
+        <button type="button" class="btn-primary" onclick="addNewProductFromOwner()">+ Add Product to Catalog</button>
 
-  <!-- MODIFY ORDER MODAL (OWNER / APPROVED STAFF) -->
-  <div id="modifyOrderModalBackdrop" class="modal-backdrop" style="z-index:65;">
-    <div class="modal-card" style="max-width:480px;text-align:left;border:2px solid var(--red);">
-      <div class="section-head" style="margin-bottom:6px;">
-        <h3 style="margin:0;color:var(--red-dark);">Modify Order <span id="modifyOrderModalId"></span></h3>
-        <button type="button" class="btn-small" onclick="closeModifyOrderModal()">Close</button>
-      </div>
-      <p class="muted-note" style="margin-bottom:8px;">Adjust quantities, remove unavailable items, or add an item before sending for payment.</p>
-
-      <div id="modifyOrderItemsList" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:10px;"></div>
-
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-        <select id="modifyAddItemSelect" class="select-field" style="flex:1;min-width:180px;margin-bottom:0;"></select>
-        <input id="modifyAddItemQty" class="input-field" type="number" min="1" value="1" style="width:72px;margin-bottom:0;" />
-        <button type="button" class="btn-small" onclick="addProductToModifyDraft()">+ Add</button>
-      </div>
-
-      <div id="modifyOrderSummaryBox" class="breakdown-box" style="margin-bottom:12px;"></div>
-
-      <div class="modal-actions" style="justify-content:space-between;">
-        <button type="button" class="btn-small" onclick="saveModifiedOrderOnly()">Save Changes Only</button>
-        <button type="button" class="btn-green" onclick="saveAndAcceptModifiedOrder()">Save &amp; Accept (Send for Payment)</button>
+        <h3 style="margin:16px 0 8px;color:var(--red-dark);font-size:15px;">Stock &amp; MRP Manager</h3>
+        <div class="stock-quick-filters">
+          <input id="ownerStockSearch" class="input-field" style="margin-bottom:0;flex:1;min-width:180px;" type="search" placeholder="Filter catalog items..." oninput="renderOwnerStockList()" />
+          <button id="stockQuickAllBtn" type="button" class="filter-btn active" onclick="setOwnerStockQuickFilter('ALL')">All Items</button>
+          <button id="stockQuickLowBtn" type="button" class="filter-btn" onclick="setOwnerStockQuickFilter('LOW_STOCK')">1-Click Low Stock (<span id="ownerLowStockCount">0</span>)</button>
+          <button id="stockQuickOutBtn" type="button" class="filter-btn" onclick="setOwnerStockQuickFilter('OUT_OF_STOCK')">1-Click Out of Stock (<span id="ownerOutStockCount">0</span>)</button>
+        </div>
+        <input id="ownerPicFileInput" type="file" accept="image/*" style="display:none;" onchange="handleOwnerPicUpload(event)" />
+        <div id="ownerStockList"></div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- INCOMING ORDER / PAYMENT ALERT MODAL -->
-  <div id="incomingOrderModalBackdrop" class="modal-backdrop" style="z-index:60;">
-    <div class="modal-card" style="max-width:420px;text-align:left;border:2px solid var(--red);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-        <span id="incomingModalBadge" class="status-badge s-pending">NEW ALERT</span>
-        <button type="button" class="btn-small" onclick="stopAlertSoundOnly()">Mute Ring</button>
+</div>
+
+<!-- ITEMIZED BILL PREVIEW & PRINT MODAL -->
+<div id="itemizedBillModalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeItemizedBillModal()">
+  <div id="printableBillCard" class="modal-card" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1.5px dashed var(--border);padding-bottom:10px;">
+      <div>
+        <div style="font-size:16px;font-weight:900;color:var(--red-dark);">Satvik Dairy — Amul Franchise Store</div>
+        <div style="font-size:11.5px;color:var(--muted);">Shudhta ka vaada Amul ke saath • WZ-A1, Om Vihar, Uttam Nagar West - 110059</div>
       </div>
-      <h3 id="incomingModalTitle" style="margin:0 0 6px;color:var(--red-dark);font-size:18px;">New Order Alert!</h3>
-      <div id="incomingModalDetails" style="font-size:13px;line-height:1.5;background:#fff8f9;border:1px solid #fecdd3;border-radius:10px;padding:10px;margin-bottom:12px;"></div>
-      <div class="modal-actions" style="justify-content:space-between;">
-        <button id="incomingModalPrimaryBtn" type="button" class="btn-green" onclick="acceptOrderFromPopup()">Accept &amp; Send for Payment</button>
-        <button type="button" class="btn-primary" style="width:auto;padding:8px 14px;" onclick="acknowledgeIncomingModal()">Acknowledge &amp; Open Orders</button>
-      </div>
+      <span id="billTokenBadge" class="token-pill">TOKEN</span>
+    </div>
+    <div id="itemizedBillBody" style="margin:10px 0;font-size:12.5px;"></div>
+    <div class="order-actions" style="justify-content:flex-end;">
+      <button type="button" class="btn-primary" onclick="printItemizedBill()">Print Bill</button>
+      <button type="button" class="btn-small" onclick="closeItemizedBillModal()">Close</button>
     </div>
   </div>
+</div>
 
-  <!-- GOOGLE REVIEW MODAL -->
-  <div id="reviewModalBackdrop" class="modal-backdrop">
-    <div class="modal-card">
-      <h3>Thank You! Order <span id="reviewOrderId"></span> Confirmed</h3>
-      <p class="muted-note">Your 5-minute pickup countdown has started! Enjoyed shopping at Satvik Dairy? Leave us a quick Google Review.</p>
-      <div id="reviewQrBox" class="review-qr-box">
-        <img id="reviewQrImg" src="" alt="Google Review QR" onerror="handleQrLoadError(this, 'reviewQrFallback')" />
-        <div id="reviewQrFallback" style="display:none;font-size:11px;font-weight:700;color:var(--muted);line-height:1.4;">QR unavailable offline. Use Google Review button below.</div>
-      </div>
-      <div class="modal-actions">
-        <a class="btn-green" href="https://www.google.com/maps/search/?api=1&query=Satvik+Dairy+Om+Vihar+Uttam+Nagar+New+Delhi" target="_blank" rel="noopener noreferrer">Open Google Review</a>
-        <button type="button" class="btn-wa" onclick="openModalOrderWhatsApp()">WhatsApp Summary</button>
-        <button type="button" class="btn-small" onclick="closeReviewModal()">Close</button>
-      </div>
+<!-- PHOTO LIGHTBOX MODAL -->
+<div id="photoLightboxBackdrop" class="modal-backdrop" onclick="if(event.target===this) closePhotoLightbox()">
+  <div class="modal-card" style="max-width:540px;text-align:center;">
+    <img id="lightboxImg" src="" alt="Shop Photo Preview" style="width:100%;max-height:360px;object-fit:contain;border-radius:10px;background:#fff8f8;border:1px solid var(--border);" />
+    <div id="lightboxCaption" style="margin-top:10px;font-weight:800;font-size:13.5px;color:var(--red-dark);"></div>
+    <div class="order-actions" style="justify-content:center;margin-top:12px;">
+      <button type="button" class="btn-small" onclick="closePhotoLightbox()">Close Preview</button>
     </div>
   </div>
+</div>
 
-  <script src="app.js"></script>
+<!-- MODIFY ORDER MODAL -->
+<div id="modifyOrderModalBackdrop" class="modal-backdrop">
+  <div class="modal-card">
+    <h3 style="margin:0 0 4px;color:var(--red-dark);">Modify Order <span id="modifyOrderModalId"></span></h3>
+    <div id="modifyOrderItemsList" style="margin:8px 0;"></div>
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <select id="modifyAddItemSelect" class="select-field" style="margin-bottom:0;flex:2;"></select>
+      <input id="modifyAddItemQty" class="input-field" style="margin-bottom:0;width:72px;" type="number" min="1" value="1" />
+      <button type="button" class="btn-small" onclick="addProductToModifyDraft()">+ Add</button>
+    </div>
+    <div id="modifyOrderSummaryBox" class="breakdown-box"></div>
+    <div class="order-actions">
+      <button type="button" class="btn-secondary" onclick="saveModifiedOrderOnly()">Save Changes</button>
+      <button type="button" class="btn-green" onclick="saveAndAcceptModifiedOrder()">Save &amp; Accept</button>
+      <button type="button" class="btn-small" onclick="closeModifyOrderModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- INCOMING ORDER ALERT MODAL -->
+<div id="incomingOrderModalBackdrop" class="modal-backdrop">
+  <div class="modal-card">
+    <span id="incomingModalBadge" class="status-badge s-pending">NEW ORDER</span>
+    <h3 id="incomingModalTitle" style="margin:6px 0 8px;color:var(--red-dark);">New Order</h3>
+    <div id="incomingModalDetails" style="font-size:12.5px;line-height:1.5;"></div>
+    <div class="order-actions">
+      <button id="incomingModalPrimaryBtn" type="button" class="btn-green" onclick="acceptOrderFromPopup()">Accept &amp; Send for Payment</button>
+      <button type="button" class="btn-primary" onclick="acknowledgeIncomingModal()">Acknowledge &amp; Stop Sound</button>
+      <button type="button" class="btn-small" onclick="closeIncomingModal(true)">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- GOOGLE REVIEW MODAL -->
+<div id="reviewModalBackdrop" class="modal-backdrop">
+  <div class="modal-card" style="text-align:center;">
+    <h3 style="margin:0 0 6px;color:var(--red-dark);">Order Confirmed • <span id="reviewOrderId"></span></h3>
+    <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">Scan or tap below to rate Satvik Dairy on Google.</p>
+    <div style="display:flex;justify-content:center;margin:8px 0;">
+      <img id="reviewQrImg" alt="Google Review QR" onerror="handleQrLoadError(this, 'reviewQrFallback')" style="width:150px;height:150px;border:1px solid #fecdd3;border-radius:10px;padding:5px;" />
+    </div>
+    <div id="reviewQrFallback" style="display:none;font-size:12px;margin-bottom:8px;">Google Review QR unavailable</div>
+    <div class="order-actions" style="justify-content:center;">
+      <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=Satvik+Dairy+Om+Vihar+Uttam+Nagar+New+Delhi" target="_blank">Rate on Google</a>
+      <button type="button" class="btn-wa" onclick="openModalOrderWhatsApp()">WhatsApp Summary</button>
+      <button type="button" class="btn-small" onclick="closeReviewModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div id="cartFooter" class="cart-footer" style="display:none;">
+  <div style="font-size:13px;font-weight:800;">
+    <span id="footerItems">0</span> item(s) • ₹<span id="footerAmount">0</span>
+  </div>
+  <div style="display:flex;gap:7px;align-items:center;">
+    <button id="footerInstantBtn" type="button" class="btn-green" style="padding:8px 11px;display:none;" onclick="instantQuickOrder()">⚡ Quick Book</button>
+    <button id="footerActionBtn" class="btn-primary" style="padding:8px 15px;" onclick="showPage('cart')">Cart &amp; Book →</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>
