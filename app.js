@@ -11,6 +11,28 @@ const GOOGLE_REVIEW_URL = "https://www.google.com/maps/search/?api=1&query=Satvi
 const DEFAULT_NOTICE = "Amul Franchise Store • 100% Real Amul Products • Open: 7:00 AM – 10:30 PM. Regular online orders accepted 7:30 AM – 10:00 PM.";
 const DEFAULT_VISIT_SHOP_MSG = "Online regular booking is currently disabled as the owner is unavailable due to urgent work. Please visit our Amul Franchise Store directly.";
 
+/* Firebase Realtime Database Config (Satvik Dairy — Singapore asia-southeast1) */
+const FIREBASE_RTDB_CONFIG = {
+  projectId: "satvik-dairy",
+  databaseURL: "https://satvik-dairy-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+
+let rtdb = null;
+let rtdbInitialized = false;
+const suppressNextRemoteAlert = new Set();
+
+(function initFirebaseRealtimeDb() {
+  try {
+    if (!window.firebase || !FIREBASE_RTDB_CONFIG.databaseURL) return;
+    if (!firebase.apps || !firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_RTDB_CONFIG);
+    }
+    rtdb = firebase.database();
+  } catch (err) {
+    console.warn("Firebase RTDB init warning:", err);
+  }
+})();
+
 const DEFAULT_ABOUT_DATA = {
   heading: "About Satvik Dairy",
   tagline: "Shudhta ka vaada Amul ke saath • 100% Real Amul Products • Fast 5-Min Counter Pickup",
@@ -48,6 +70,17 @@ function escapeHtml(value) {
 
 function escapeAttr(value) {
   return escapeHtml(value).replace(/`/g, "&#96;");
+}
+
+function getLocalDateISO(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getOrderDateISO(order) {
+  return (order && order.createdDate) || getLocalDateISO();
 }
 
 function buildQrUrl(data, size = 150) {
@@ -111,9 +144,8 @@ const PICS = {
   snacks: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="18" fill="#fff1f2" stroke="#c8102e" stroke-width="2.2"/><circle cx="27" cy="28" r="2.2" fill="#c8102e"/><circle cx="37" cy="30" r="2.2" fill="#c8102e"/><circle cx="31" cy="38" r="2.2" fill="#c8102e"/></svg>`
 };
 
-/* Updated Catalog: Latest Bill MRP Priority across all uploaded invoices (28/11/26 > 23/11/26 > 27/10/26 > 26/10/26 > 19/09/26 > 04/09/26 > 01/09/26 > 22/06/26) */
+/* Clean Catalog without any bill dates */
 const CATALOG = [
-  // Milk
   { id: 1, cat: "Milk", subcat: "Gold & Diamond", name: "Amul Gold Full Cream Milk", pack: "500 ml Pouch", price: 38, stockStatus: "IN_STOCK", picKey: "milk" },
   { id: 2, cat: "Milk", subcat: "Gold & Diamond", name: "Amul Gold Full Cream Milk", pack: "1 Ltr Pouch", price: 76, stockStatus: "IN_STOCK", picKey: "milk" },
   { id: 3, cat: "Milk", subcat: "Gold & Diamond", name: "Amul Diamond Milk", pack: "500 ml Pouch", price: 44, stockStatus: "IN_STOCK", picKey: "milk" },
@@ -131,7 +163,6 @@ const CATALOG = [
   { id: 84, cat: "Milk", subcat: "Taaza, DTM & Cow", name: "Amul Gold Standardised Milk", pack: "1 Ltr TP", price: 83, stockStatus: "IN_STOCK", picKey: "milk" },
   { id: 85, cat: "Milk", subcat: "Taaza, DTM & Cow", name: "Amul Lactose Free Milk", pack: "250 ml TB", price: 26, stockStatus: "IN_STOCK", picKey: "milk" },
 
-  // Dahi
   { id: 12, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Masti Dahi Pouch", pack: "380 gm Pouch", price: 37, stockStatus: "IN_STOCK", picKey: "dahi" },
   { id: 13, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Masti Dahi Pouch", pack: "1 Kg Pouch", price: 85, stockStatus: "IN_STOCK", picKey: "dahi" },
   { id: 14, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Kadhi Dahi Pouch", pack: "400 gm Pouch", price: 33, stockStatus: "IN_STOCK", picKey: "dahi" },
@@ -140,17 +171,16 @@ const CATALOG = [
   { id: 17, cat: "Dahi", subcat: "Cups & Buckets", name: "Amul Masti Dahi Bucket", pack: "1 Kg Bucket", price: 120, stockStatus: "IN_STOCK", picKey: "dahi" },
   { id: 18, cat: "Dahi", subcat: "Matka Dahi", name: "Amul Masti Dahi Matka", pack: "5 Kg Matka", price: 410, stockStatus: "IN_STOCK", picKey: "dahi" },
   { id: 19, cat: "Dahi", subcat: "Matka Dahi", name: "Amul Lite Dahi Matka", pack: "5 Kg Matka", price: 340, stockStatus: "IN_STOCK", picKey: "dahi" },
-  { id: 47, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Masti Dahi Pouch", pack: "1 Ltr Pouch (Bill 26/10/26)", price: 70, stockStatus: "IN_STOCK", picKey: "dahi" },
+  { id: 47, cat: "Dahi", subcat: "Dahi Pouches", name: "Amul Masti Dahi Pouch", pack: "1 Ltr Pouch", price: 70, stockStatus: "IN_STOCK", picKey: "dahi" },
 
-  // Butter, Cheese & Paneer
   { id: 20, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Pasteurised Butter", pack: "100 gm Pack", price: 66, stockStatus: "IN_STOCK", picKey: "butter" },
-  { id: 21, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter Tub", pack: "200 gm Tub (Bill 23/11/26)", price: 135, stockStatus: "IN_STOCK", picKey: "butter" },
-  { id: 29, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter School Pack", pack: "60×10 gm Pack (Bill 23/11/26)", price: 80, stockStatus: "IN_STOCK", picKey: "butter" },
+  { id: 21, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter Tub", pack: "200 gm Tub", price: 135, stockStatus: "IN_STOCK", picKey: "butter" },
+  { id: 29, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter School Pack", pack: "60×10 gm Pack", price: 80, stockStatus: "IN_STOCK", picKey: "butter" },
   { id: 30, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Buttery Spread (Garlic & Herb)", pack: "100 gm Pack", price: 75, stockStatus: "IN_STOCK", picKey: "butter" },
   { id: 86, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Lite Milk Fat Spread", pack: "200 gm Pack", price: 94, stockStatus: "IN_STOCK", picKey: "butter" },
-  { id: 87, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter", pack: "500 gm Pack (Bill 19/09/26)", price: 635, stockStatus: "IN_STOCK", picKey: "butter" },
-  { id: 22, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Slices", pack: "120×5×20 gm (Bill 23/11/26)", price: 82, stockStatus: "IN_STOCK", picKey: "cheese" },
-  { id: 88, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Slices", pack: "60×10×20 Gm (Bill 19/09/26)", price: 145, stockStatus: "IN_STOCK", picKey: "cheese" },
+  { id: 87, cat: "Butter, Cheese & Paneer", subcat: "Butter & Spread", name: "Amul Butter", pack: "500 gm Pack", price: 635, stockStatus: "IN_STOCK", picKey: "butter" },
+  { id: 22, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Slices", pack: "120×5×20 gm", price: 82, stockStatus: "IN_STOCK", picKey: "cheese" },
+  { id: 88, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Slices", pack: "60×10×20 Gm", price: 145, stockStatus: "IN_STOCK", picKey: "cheese" },
   { id: 31, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Cheese Easy-Open Chiplet", pack: "60×25 gm Pack", price: 133, stockStatus: "IN_STOCK", picKey: "cheese" },
   { id: 32, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Processed Cheese Chiplets", pack: "12×60×25 gm Case", price: 610, stockStatus: "IN_STOCK", picKey: "cheese" },
   { id: 48, cat: "Butter, Cheese & Paneer", subcat: "Cheese", name: "Amul Cheese Spread Plain", pack: "200 gm Pack", price: 115, stockStatus: "IN_STOCK", picKey: "cheese" },
@@ -159,2103 +189,423 @@ const CATALOG = [
   { id: 25, cat: "Butter, Cheese & Paneer", subcat: "Paneer & Cream", name: "Amul Fresh Malai Paneer", pack: "500 gm Pack", price: 215, stockStatus: "IN_STOCK", picKey: "paneer" },
   { id: 33, cat: "Butter, Cheese & Paneer", subcat: "Paneer & Cream", name: "Amul Fresh Cream", pack: "250 ml TP", price: 75, stockStatus: "IN_STOCK", picKey: "paneer" },
 
-  // Ghee (Latest 23/11/2026 Bill MRP)
-  { id: 26, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Pure Ghee", pack: "500 ml Pouch / Jar (Bill 23/11/26)", price: 360, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 27, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Pure Ghee", pack: "1 Ltr Jar (Bill 23/11/26)", price: 700, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 26, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Pure Ghee", pack: "500 ml Pouch / Jar", price: 360, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 27, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Pure Ghee", pack: "1 Ltr Jar", price: 700, stockStatus: "IN_STOCK", picKey: "ghee" },
   { id: 34, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "200 ml Jar", price: 160, stockStatus: "IN_STOCK", picKey: "ghee" },
   { id: 35, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "500 ml TP", price: 366, stockStatus: "IN_STOCK", picKey: "ghee" },
   { id: 36, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Desi Cow Ghee", pack: "500 ml Jar", price: 375, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 37, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Cow Ghee", pack: "1 Ltr TP (Bill 23/11/26)", price: 740, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 38, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Cow Ghee", pack: "1 Ltr Tin (Bill 23/11/26)", price: 745, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 50, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Ghee Pet Jar", pack: "500 ml Jar (Bill 23/11/26)", price: 375, stockStatus: "IN_STOCK", picKey: "ghee" },
-  { id: 51, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Ghee Tin", pack: "1 Ltr Tin (Bill 23/11/26)", price: 710, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 37, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Cow Ghee", pack: "1 Ltr TP", price: 740, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 38, cat: "Ghee", subcat: "Desi Cow Ghee", name: "Amul Cow Ghee", pack: "1 Ltr Tin", price: 745, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 50, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Ghee Pet Jar", pack: "500 ml Jar", price: 375, stockStatus: "IN_STOCK", picKey: "ghee" },
+  { id: 51, cat: "Ghee", subcat: "Pure Ghee", name: "Amul Ghee Tin", pack: "1 Ltr Tin", price: 710, stockStatus: "IN_STOCK", picKey: "ghee" },
 
-  // Ice Cream & Frozen (Latest 28/11/2026 Bill Priority + 27/10/26, 13/10/26, 19/09/26, 01/09/26, 22/06/26)
-  { id: 52, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Butterscotch", pack: "120 ml (Bill 28/11/26)", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 53, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Cookies N Cr", pack: "120 ml (Bill 28/11/26)", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 52, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Butterscotch", pack: "120 ml", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 53, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Cookies N Cr", pack: "120 ml", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 54, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Choco Tricone Vanilla", pack: "70 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 55, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Vanilla (Rural)", pack: "40 ml", price: 10, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 56, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Double Choc", pack: "120 ml", price: 40, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 89, cat: "Ice Cream & Frozen", subcat: "Tricones", name: "Amul IC Tricone Kulfi", pack: "70 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 57, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC STK Dark Chocobar", pack: "60 ml (Bill 28/11/26)", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 58, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Frostik", pack: "70 ml (Bill 28/11/26)", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 59, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Kulfi Kashmiri", pack: "60 ml (Bill 28/11/26)", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 57, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC STK Dark Chocobar", pack: "60 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 58, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Frostik", pack: "70 ml", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 59, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Kulfi Kashmiri", pack: "60 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 60, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Asli Aam", pack: "80 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 61, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Kulfi Punjabi", pack: "60 ml", price: 25, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 62, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Kulfi Raj Bhog", pack: "60 ml", price: 30, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 90, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Duetz Mango", pack: "60 ml", price: 15, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 91, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC STK Prob Chocobar", pack: "30 ml", price: 10, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 92, cat: "Ice Cream & Frozen", subcat: "Sticks & Kulfi", name: "Amul IC Stk Prob Chocobar", pack: "60 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 63, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Pp Vanilla Royale", pack: "1 Ltr (Bill 28/11/26)", price: 125, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 63, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Pp Vanilla Royale", pack: "1 Ltr", price: 125, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 93, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Pp Vanilla Royale", pack: "2 Ltr", price: 199, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 64, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Fp American Nuts", pack: "750 ml (Bill 28/11/26)", price: 180, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 65, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Combo Strawberry", pack: "750 ml (Bill 28/11/26)", price: 240, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 64, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Fp American Nuts", pack: "750 ml", price: 180, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 65, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Combo Strawberry", pack: "750 ml", price: 240, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 66, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Cup Vanilla", pack: "55 ml", price: 10, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 94, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Cup Strawberry", pack: "55 ml", price: 10, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 95, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Jumbo Cup Fr N Nut", pack: "125 ml", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
   { id: 96, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Jumbo Cup Rajbhog", pack: "125 ml", price: 40, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 97, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Jumbo Cup Bsc Bliss", pack: "125 ml", price: 35, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 67, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Fundoo Curly B Str", pack: "60 ml", price: 20, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 68, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Pp Butter Scotch", pack: "2 Ltr", price: 225, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 69, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC FP Tutti Fruity", pack: "750 ml", price: 130, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 98, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul FP Kaju Rabdi Kulfi", pack: "750 ml", price: 175, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 99, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul FP Kesar Pista", pack: "750 ml", price: 195, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 100, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Combo Chocochips", pack: "750 ml", price: 290, stockStatus: "IN_STOCK", picKey: "icecream" },
-  { id: 70, cat: "Ice Cream & Frozen", subcat: "Frozen Snacks", name: "Amul Cheese Onion Samosa Pocket", pack: "24×360 gm", price: 160, stockStatus: "IN_STOCK", picKey: "icecream" },
+  { id: 97, cat: "Ice Cream & Frozen", subcat: "Cups & Tubs", name: "Amul IC Cassata", pack: "100 ml", price: 45, stockStatus: "IN_STOCK", picKey: "icecream" },
 
-  // Sweets & Mithai (26/10/2026 Bill)
-  { id: 71, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Kaju Katri", pack: "200 Gm", price: 250, stockStatus: "IN_STOCK", picKey: "sweets" },
-  { id: 72, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Kaju Katri", pack: "500 Gm", price: 570, stockStatus: "IN_STOCK", picKey: "sweets" },
-  { id: 73, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Mawa Burfi", pack: "200 Gm", price: 130, stockStatus: "IN_STOCK", picKey: "sweets" },
-  { id: 74, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Motichoor Laddoo", pack: "200 gm", price: 120, stockStatus: "IN_STOCK", picKey: "sweets" },
-  { id: 75, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Rejoice 2-in-1 Mithai", pack: "2×500 gm", price: 270, stockStatus: "IN_STOCK", picKey: "sweets" },
-  { id: 76, cat: "Sweets & Mithai", subcat: "Mithai & Burfi", name: "Amul Dry Fruit Burfi", pack: "200 Gm", price: 250, stockStatus: "IN_STOCK", picKey: "sweets" },
-  { id: 77, cat: "Sweets & Mithai", subcat: "Rasogolla", name: "Amul Rasogolla", pack: "500 gm Tin", price: 115, stockStatus: "IN_STOCK", picKey: "sweets" },
-  { id: 78, cat: "Sweets & Mithai", subcat: "Rasogolla", name: "Amul Rasogolla", pack: "1 Kg Tin", price: 230, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 67, cat: "Sweets & Mithai", subcat: "Gulab Jamun & Rasgulla", name: "Amul Gulab Jamun Tin", pack: "1 Kg Tin", price: 230, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 68, cat: "Sweets & Mithai", subcat: "Gulab Jamun & Rasgulla", name: "Amul Rasgulla Tin", pack: "1 Kg Tin", price: 210, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 98, cat: "Sweets & Mithai", subcat: "Mithai Boxes", name: "Amul Besan Laddu Box", pack: "400 gm Box", price: 150, stockStatus: "IN_STOCK", picKey: "sweets" },
+  { id: 99, cat: "Sweets & Mithai", subcat: "Mithai Boxes", name: "Amul Milk Cake Box", pack: "400 gm Box", price: 165, stockStatus: "IN_STOCK", picKey: "sweets" },
 
-  // Beverages & Cookies
-  { id: 40, cat: "Beverages & Cookies", subcat: "Lassi & Drinks", name: "Amul Mango Lassi", pack: "200 ml TP", price: 22, stockStatus: "IN_STOCK", picKey: "drinks" },
-  { id: 79, cat: "Beverages & Cookies", subcat: "Lassi & Drinks", name: "Amul Masti Buttermilk", pack: "1 Ltr TP", price: 70, stockStatus: "IN_STOCK", picKey: "drinks" },
-  { id: 80, cat: "Beverages & Cookies", subcat: "Lassi & Drinks", name: "Amul Velvet Choc Drink", pack: "180 ML TP", price: 50, stockStatus: "IN_STOCK", picKey: "drinks" },
-  { id: 81, cat: "Beverages & Cookies", subcat: "Lassi & Drinks", name: "Amul TRU Orange", pack: "150 ML TP", price: 10, stockStatus: "IN_STOCK", picKey: "drinks" },
-  { id: 101, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Chocolate Syrup", pack: "30 gm Pack", price: 10, stockStatus: "IN_STOCK", picKey: "drinks" },
-  { id: 102, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Chocomini Tub", pack: "250g Tub", price: 140, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 103, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Almondbar Chocolate", pack: "35 Gm", price: 30, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 104, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Dark Chocolate", pack: "12×20×35 Gm", price: 45, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 105, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul SugarFree Dark Chocolate", pack: "150g Pack", price: 180, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 106, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul PRO Pouch", pack: "240×50g Pouch", price: 18, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 107, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Cashew Cookies", pack: "108×50gm", price: 20, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 41, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Butter Cookies", pack: "40 Gm", price: 14, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 42, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Coconut Cookies", pack: "50 gm", price: 20, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 82, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Butter Cookies", pack: "200 GM", price: 85, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 43, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Bitter 90% Chocolate", pack: "150 Gm (Bill 23/11/26)", price: 180, stockStatus: "IN_STOCK", picKey: "snacks" },
-  { id: 83, cat: "Beverages & Cookies", subcat: "Cookies & Chocolates", name: "Amul Belgian Chocolate", pack: "35 g", price: 50, stockStatus: "IN_STOCK", picKey: "snacks" }
+  { id: 69, cat: "Beverages & Cookies", subcat: "Lassi & Chaas", name: "Amul Masti Lassi", pack: "200 ml Pouch", price: 15, stockStatus: "IN_STOCK", picKey: "drinks" },
+  { id: 70, cat: "Beverages & Cookies", subcat: "Lassi & Chaas", name: "Amul Masti Spiced Chaas", pack: "450 ml Pouch", price: 18, stockStatus: "IN_STOCK", picKey: "drinks" },
+  { id: 100, cat: "Beverages & Cookies", subcat: "Cookies & Bakery", name: "Amul Butter Cookies", pack: "300 gm Pack", price: 65, stockStatus: "IN_STOCK", picKey: "snacks" },
+  { id: 101, cat: "Beverages & Cookies", subcat: "Cookies & Bakery", name: "Amul Jeera Cookies", pack: "300 gm Pack", price: 65, stockStatus: "IN_STOCK", picKey: "snacks" }
 ];
 
-function normalizeStockStatus(item) {
-  if (item.stockStatus) return item.stockStatus;
-  return item.inStock === false ? "OUT_OF_STOCK" : "IN_STOCK";
+function stripLegacyBillDatesFromItems(list) {
+  return (Array.isArray(list) ? list : []).map(it => ({
+    ...it,
+    name: String(it.name || "").replace(/\s*\(Bill\s+[^)]+\)/gi, "").trim(),
+    pack: String(it.pack || "").replace(/\s*\(Bill\s+[^)]+\)/gi, "").trim()
+  }));
 }
 
-function getStockBadgeHtml(item) {
-  const st = normalizeStockStatus(item);
-  if (st === "LOW_STOCK") return `<span class="stock-badge st-low">Low Stock</span>`;
-  if (st === "OUT_OF_STOCK") return `<span class="stock-badge st-out">Out of Stock</span>`;
-  return `<span class="stock-badge st-in">In Stock</span>`;
+function stripLegacyBillDatesFromOrders(orderList) {
+  return (Array.isArray(orderList) ? orderList : []).map(o => ({
+    ...o,
+    items: (o.items || []).map(it => ({
+      ...it,
+      name: String(it.name || "").replace(/\s*\(Bill\s+[^)]+\)/gi, "").trim(),
+      pack: String(it.pack || "").replace(/\s*\(Bill\s+[^)]+\)/gi, "").trim()
+    }))
+  }));
 }
 
-function defaultPicForCat(cat) {
-  if (cat === "Milk") return "milk";
-  if (cat === "Dahi") return "dahi";
-  if (cat === "Ghee") return "ghee";
-  if (cat === "Ice Cream & Frozen") return "icecream";
-  if (cat === "Sweets & Mithai") return "sweets";
-  if (cat === "Beverages & Cookies") return "drinks";
-  return "butter";
-}
-
-function renderItemPic(item) {
-  if (item.customPic) return `<img src="${escapeAttr(item.customPic)}" alt="${escapeAttr(item.name)}" />`;
-  const key = item.picKey || defaultPicForCat(item.cat);
-  return PICS[key] || PICS.milk;
-}
-
-function loadAboutData() {
-  const saved = JSON.parse(localStorage.getItem("satvik_apo_v22_about") || "null");
-  if (!saved) {
-    return {
-      heading: DEFAULT_ABOUT_DATA.heading,
-      tagline: DEFAULT_ABOUT_DATA.tagline,
-      description: DEFAULT_ABOUT_DATA.description,
-      highlights: [...DEFAULT_ABOUT_DATA.highlights],
-      photos: DEFAULT_ABOUT_DATA.photos.map(p => ({ ...p }))
-    };
-  }
-  return {
-    heading: saved.heading || DEFAULT_ABOUT_DATA.heading,
-    tagline: saved.tagline || DEFAULT_ABOUT_DATA.tagline,
-    description: saved.description || DEFAULT_ABOUT_DATA.description,
-    highlights: Array.isArray(saved.highlights) ? saved.highlights : [...DEFAULT_ABOUT_DATA.highlights],
-    photos: Array.isArray(saved.photos) ? saved.photos : []
-  };
-}
-
-function saveAboutDataToStorage() {
-  localStorage.setItem("satvik_apo_v22_about", JSON.stringify(aboutData));
-}
-
-let items = JSON.parse(localStorage.getItem("satvik_apo_v22_items") || "null") || CATALOG;
-let orders = JSON.parse(localStorage.getItem("satvik_apo_v22_orders") || "[]");
+let items = stripLegacyBillDatesFromItems(
+  JSON.parse(localStorage.getItem("satvik_apo_v22_items") || "null") || CATALOG
+);
+let orders = stripLegacyBillDatesFromOrders(JSON.parse(localStorage.getItem("satvik_apo_v22_orders") || "[]"));
 let subscriptions = JSON.parse(localStorage.getItem("satvik_apo_v22_subs") || "[]");
-let customerProfile = JSON.parse(localStorage.getItem("satvik_apo_v22_profile") || "null");
-let storeNotice = localStorage.getItem("satvik_apo_v22_notice") || DEFAULT_NOTICE;
-let bookingManuallyDisabled = localStorage.getItem("satvik_apo_v22_booking_disabled") === "true";
-let visitShopMessage = localStorage.getItem("satvik_apo_v22_visit_msg") || DEFAULT_VISIT_SHOP_MSG;
-let storeComments = JSON.parse(localStorage.getItem("satvik_apo_v22_comments") || "[]");
-let soundAlertEnabled = localStorage.getItem("satvik_apo_v22_sound_alert") !== "false";
-let popupAlertEnabled = localStorage.getItem("satvik_apo_v22_popup_alert") !== "false";
-let unackedOrderIds = JSON.parse(localStorage.getItem("satvik_apo_v22_unacked_orders") || "[]");
-let counterWebsiteUrl = localStorage.getItem("satvik_apo_v22_counter_url") || (window.location.href.startsWith("http") ? window.location.href : "https://satvikdairy.example.com");
-let aboutData = loadAboutData();
-let favouriteItemIds = JSON.parse(localStorage.getItem("satvik_apo_v22_favs") || "[]");
+let comments = JSON.parse(localStorage.getItem("satvik_apo_v22_comments") || "[]");
+let aboutData = JSON.parse(localStorage.getItem("satvik_apo_v22_about") || "null") || DEFAULT_ABOUT_DATA;
+let customerFavourites = JSON.parse(localStorage.getItem("satvik_apo_v22_favs") || "[]");
+let staffRequests = JSON.parse(localStorage.getItem("satvik_apo_v22_staff_reqs") || "[]");
+let loggedInStaff = JSON.parse(localStorage.getItem("satvik_apo_v22_staff_session") || "null");
 
-let staffAccounts = JSON.parse(localStorage.getItem("satvik_apo_v22_staff") || "[]");
-let activeStaffSession = JSON.parse(localStorage.getItem("satvik_apo_v22_active_staff") || "null");
-
+let cart = {};
+let bulkBasket = {};
 let activeCat = "All";
 let activeSubcat = "All";
 let activeBulkCat = "All";
+let activeCustomerCategory = "All";
 let customerOrderFilter = "ALL";
-let customerCategoryFilter = "ALL";
 let ownerOrderFilter = "ALL";
 let ownerStockQuickFilter = "ALL";
-let cart = {};
-let bulkBasket = {};
 let ownerUnlocked = false;
-let pendingUploadItemId = null;
 let lastReviewedOrderId = null;
-let activePopupOrderId = null;
-let activePopupMode = "NEW_ORDER";
-let ringIntervalId = null;
 let modifyingOrderId = null;
 let modifyDraftItems = [];
-let pendingQrOrderId = null;
+let uploadTargetProdId = null;
+let lastOrderToastState = {};
+let customerToastTimer = null;
 
-let OWNER_PIN_HASH = "";
-let failedPinAttempts = 0;
-let pinLockedUntil = 0;
+let storeNotice = localStorage.getItem("satvik_apo_v22_notice") || DEFAULT_NOTICE;
+let bookingManuallyDisabled = localStorage.getItem("satvik_apo_v22_booking_disabled") === "1";
+let visitShopMessage = localStorage.getItem("satvik_apo_v22_visit_shop_msg") || DEFAULT_VISIT_SHOP_MSG;
+let counterPosterUrl = localStorage.getItem("satvik_apo_v22_counter_url") || window.location.href;
+let popupAlertEnabled = localStorage.getItem("satvik_apo_v22_popup_alert") !== "0";
+let soundAlertEnabled = localStorage.getItem("satvik_apo_v22_sound_alert") !== "0";
+let customerProfile = JSON.parse(localStorage.getItem("satvik_apo_v22_profile") || "null");
 
-/* Customer Order Status Sound & Toast */
+let activeAlertQueue = [];
+let currentPopupOrder = null;
+let ringingInterval = null;
 let audioCtx = null;
-function playCustomerStatusTone(kind = "ACCEPTED") {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const notes = kind === "REJECTED" ? [440, 349.23] : [523.25, 659.25, 783.99];
-    notes.forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-      gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.25);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now + idx * 0.11);
-      osc.stop(now + idx * 0.11 + 0.26);
+
+/* ---------------- FIREBASE REALTIME DB SYNC ---------------- */
+function syncOrderToFirebase(order) {
+  if (!rtdb || !order || !order.id) return;
+  suppressNextRemoteAlert.add(`${order.id}:${order.status}:${order.paymentMode || ""}`);
+  rtdb.ref(`orders/${order.id}`).set(order).catch(err => console.warn("Firebase order write failed:", err));
+}
+
+function syncSubToFirebase(sub) {
+  if (!rtdb || !sub || !sub.id) return;
+  rtdb.ref(`subscriptions/${sub.id}`).set(sub).catch(err => console.warn("Firebase sub write failed:", err));
+}
+
+function clearOrdersInFirebase() {
+  if (!rtdb) return;
+  rtdb.ref("orders").remove().catch(err => console.warn("Firebase orders clear failed:", err));
+}
+
+function startFirebaseListeners() {
+  if (!rtdb) return;
+
+  rtdb.ref("orders").on("value", snap => {
+    const val = snap.val();
+    const remoteOrders = val && typeof val === "object"
+      ? Object.values(val).filter(o => o && o.id)
+      : [];
+
+    if (!rtdbInitialized && remoteOrders.length === 0 && orders.length > 0) {
+      orders.forEach(o => syncOrderToFirebase(o));
+      rtdbInitialized = true;
+      return;
+    }
+
+    const prevMap = new Map(orders.map(o => [o.id, o]));
+    const cleaned = stripLegacyBillDatesFromOrders(remoteOrders).sort((a, b) => {
+      const ta = a.updatedAt || a.createdAt || 0;
+      const tb = b.updatedAt || b.createdAt || 0;
+      return tb - ta;
     });
-  } catch {}
-}
 
-function showCustomerStatusNotification(order, statusText) {
-  const toast = document.getElementById("customerStatusToast");
-  const textEl = document.getElementById("customerStatusToastText");
-  if (!toast || !textEl || !order) return;
-  textEl.textContent = `Order #${order.id} (${getCounterToken(order)}) — ${statusText}`;
-  toast.style.display = "flex";
-  playCustomerStatusTone(statusText === "REJECTED" ? "REJECTED" : "ACCEPTED");
-}
-
-function dismissCustomerStatusToast() {
-  const toast = document.getElementById("customerStatusToast");
-  if (toast) toast.style.display = "none";
-}
-
-/* Instant Quick Order */
-function renderInstantQuickOrderBar() {
-  const bar = document.getElementById("instantQuickOrderBar");
-  const summaryEl = document.getElementById("instantQuickOrderSummary");
-  const footerBtn = document.getElementById("footerInstantBtn");
-  const list = getCart();
-  const cnt = list.reduce((s, x) => s + x.qty, 0);
-  const tot = list.reduce((s, x) => s + x.sub, 0);
-
-  const canQuick = cnt > 0 && !bookingManuallyDisabled && isRegularOrderWindowOpen();
-  if (footerBtn) footerBtn.style.display = canQuick ? "inline-block" : "none";
-
-  if (!bar || !summaryEl) return;
-  if (!cnt || bookingManuallyDisabled) {
-    bar.style.display = "none";
-    return;
-  }
-
-  bar.style.display = "flex";
-  const savedName = ((document.getElementById("custName") || {}).value || (customerProfile && customerProfile.name) || "").trim();
-  const savedPhone = ((document.getElementById("custPhone") || {}).value || (customerProfile && customerProfile.phone) || "").trim();
-  const profileHint = savedName && savedPhone.length >= 10
-    ? `Saved: ${savedName} (${savedPhone})`
-    : "Enter/save name & 10-digit mobile below for 1-tap booking";
-
-  summaryEl.textContent = `${cnt} item(s) • ₹${tot} • ${profileHint}`;
-}
-
-function instantQuickOrder() {
-  if (bookingManuallyDisabled) return alert("Visit Our Shop — Regular booking is currently disabled by the owner.");
-  if (!isRegularOrderWindowOpen()) return alert("Regular day-to-day orders are accepted only between 7:30 AM and 10:00 PM.");
-
-  const list = getCart();
-  if (!list.length) {
-    showPage("menu");
-    return alert("Please add items to your cart first.");
-  }
-
-  const nameInput = document.getElementById("custName");
-  const phoneInput = document.getElementById("custPhone");
-  const name = ((nameInput && nameInput.value) || (customerProfile && customerProfile.name) || "").trim();
-  const phone = ((phoneInput && phoneInput.value) || (customerProfile && customerProfile.phone) || "").trim();
-
-  if (!name || phone.length < 10) {
-    showPage("cart");
-    if (nameInput && !nameInput.value) nameInput.focus();
-    return alert("Enter your Name and 10-digit Mobile Number once for Instant Quick Order.");
-  }
-
-  if (nameInput && !nameInput.value) nameInput.value = name;
-  if (phoneInput && !phoneInput.value) phoneInput.value = phone;
-
-  const slotInfo = getSmartPickupRecommendation();
-  const slotEl = document.getElementById("pickupSlot");
-  const slot = (slotEl && slotEl.value) || slotInfo.recommendedSlot;
-
-  saveCustomerProfile(name, phone, phone);
-  const tot = list.reduce((s, x) => s + x.sub, 0);
-  const randNum = Math.floor(1000 + Math.random() * 9000);
-  const newOrder = {
-    id: "APO" + randNum,
-    counterToken: "PK-" + String(randNum).slice(-3),
-    type: "REGULAR",
-    createdDate: getLocalDateISO(),
-    name,
-    phone,
-    slot,
-    items: list,
-    gross: tot,
-    discount: 0,
-    total: tot,
-    status: "PENDING"
-  };
-
-  orders.unshift(newOrder);
-  cart = {};
-  save();
-  syncToGoogleSheet({ action: "saveOrder", order: newOrder });
-  triggerIncomingOrderAlert(newOrder, "NEW_ORDER");
-  showPage("cart");
-}
-
-/* Daily Milk & Dahi Subscription */
-function populateSubscriptionItemOptions() {
-  const sel = document.getElementById("subItemSelect");
-  if (!sel) return;
-  const currentVal = sel.value;
-  const dairyItems = items.filter(i => i.cat === "Milk" || i.cat === "Dahi");
-  const pool = dairyItems.length ? dairyItems : items;
-  sel.innerHTML = pool.map(i =>
-    `<option value="${Number(i.id)}">${escapeHtml(i.name)} (${escapeHtml(i.pack)}) — ₹${Number(i.price || 0)}</option>`
-  ).join("");
-  if (currentVal && pool.some(i => String(i.id) === String(currentVal))) {
-    sel.value = currentVal;
-  }
-}
-
-function submitMilkDahiSubscription() {
-  const prodId = Number((document.getElementById("subItemSelect") || {}).value);
-  const qty = Math.max(1, Number((document.getElementById("subQtyInput") || {}).value) || 1);
-  const frequency = (document.getElementById("subFreqSelect") || {}).value || "Daily";
-  const slot = (document.getElementById("subSlotSelect") || {}).value || "Morning Pickup (7:00 AM – 12:00 PM)";
-  const nameInput = document.getElementById("subNameInput");
-  const phoneInput = document.getElementById("subPhoneInput");
-
-  const name = ((nameInput && nameInput.value) || (customerProfile && customerProfile.name) || "").trim();
-  const phone = ((phoneInput && phoneInput.value) || (customerProfile && customerProfile.phone) || "").trim();
-  const prod = items.find(i => Number(i.id) === prodId);
-
-  if (!prod) return alert("Please select a Milk or Dahi product.");
-  if (!name || phone.length < 10) return alert("Please enter your Name and 10-digit Mobile Number.");
-
-  saveCustomerProfile(name, phone, phone);
-  const subRecord = {
-    id: "SUB" + Math.floor(1000 + Math.random() * 9000),
-    createdDate: getLocalDateISO(),
-    name,
-    phone,
-    itemId: prod.id,
-    itemName: prod.name,
-    pack: prod.pack,
-    price: prod.price,
-    qty,
-    frequency,
-    slot,
-    status: "ACTIVE_REQUEST"
-  };
-
-  subscriptions.unshift(subRecord);
-  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
-  renderSubscriptions();
-  alert(`Subscription request #${subRecord.id} submitted for ${prod.name} (${qty} × ${frequency}).`);
-}
-
-function updateSubscriptionStatus(subId, nextStatus) {
-  if (!canAcceptOrManageOrders()) return alert("Only Owner or Approved Staff can update subscriptions.");
-  subscriptions = subscriptions.map(s => s.id === subId ? { ...s, status: nextStatus } : s);
-  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
-  renderSubscriptions();
-}
-
-function deleteSubscriptionRecord(subId) {
-  const target = subscriptions.find(s => s.id === subId);
-  if (!target) return;
-  if (!confirm(`Delete subscription #${target.id}?`)) return;
-  subscriptions = subscriptions.filter(s => s.id !== subId);
-  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
-  renderSubscriptions();
-}
-
-function renderSubscriptions() {
-  const custEl = document.getElementById("customerSubscriptionsList");
-  const ownerEl = document.getElementById("ownerSubscriptionsList");
-  const ownerBadge = document.getElementById("ownerSubCountBadge");
-
-  if (ownerBadge) ownerBadge.textContent = String(subscriptions.length);
-
-  const lookupPhone = ((document.getElementById("customerMobileLookup") || {}).value || "").replace(/\D/g, "");
-  const activePhone = lookupPhone || ((customerProfile && customerProfile.phone) || "").replace(/\D/g, "");
-
-  if (custEl) {
-    const mySubs = activePhone
-      ? subscriptions.filter(s => String(s.phone || "").replace(/\D/g, "").includes(activePhone))
-      : subscriptions.slice(0, 3);
-
-    custEl.innerHTML = mySubs.length ? mySubs.map(s => `
-      <div class="order-card" style="margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <strong>#${escapeHtml(s.id)} • ${escapeHtml(s.itemName)} (${escapeHtml(s.pack)}) × ${Number(s.qty)}</strong>
-          <span class="status-badge ${s.status === "ACTIVE" ? "s-paid" : "s-pending"}">${escapeHtml(s.status)}</span>
-        </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-          ${escapeHtml(s.frequency)} • ${escapeHtml(s.slot)} • ₹${Number(s.price) * Number(s.qty)}/delivery • ${escapeHtml(s.name)} (${escapeHtml(s.phone)})
-        </div>
-      </div>
-    `).join("") : `<div style="font-size:12px;color:var(--muted);">No active milk/dahi subscription requests yet.</div>`;
-  }
-
-  if (ownerEl) {
-    ownerEl.innerHTML = subscriptions.length ? subscriptions.map(s => {
-      const safeId = escapeAttr(s.id);
-      return `
-        <div class="owner-stock-row">
-          <div>
-            <strong style="font-size:13px;">#${escapeHtml(s.id)} • ${escapeHtml(s.name)} (${escapeHtml(s.phone)})</strong>
-            <span class="status-badge ${s.status === "ACTIVE" ? "s-paid" : "s-pending"}" style="margin-left:6px;">${escapeHtml(s.status)}</span><br>
-            <small style="color:var(--muted);">${escapeHtml(s.itemName)} (${escapeHtml(s.pack)}) × ${Number(s.qty)} • ${escapeHtml(s.frequency)} • ${escapeHtml(s.slot)} • ₹${Number(s.price) * Number(s.qty)}/delivery</small>
-          </div>
-          <div class="order-actions" style="margin-top:0;">
-            ${s.status !== "ACTIVE" ? `<button type="button" class="btn-green" onclick="updateSubscriptionStatus('${safeId}', 'ACTIVE')">Activate</button>` : ""}
-            <button type="button" class="btn-danger" onclick="deleteSubscriptionRecord('${safeId}')">Remove</button>
-          </div>
-        </div>
-      `;
-    }).join("") : `<p style="color:var(--muted);font-size:12.5px;">No milk/dahi subscription requests yet.</p>`;
-  }
-}
-
-/* 1-Click Low Stock & Out of Stock Filter */
-function setOwnerStockQuickFilter(mode) {
-  ownerStockQuickFilter = mode;
-  ["ALL", "LOW_STOCK", "OUT_OF_STOCK"].forEach(k => {
-    const idMap = { ALL: "stockQuickAllBtn", LOW_STOCK: "stockQuickLowBtn", OUT_OF_STOCK: "stockQuickOutBtn" };
-    const btn = document.getElementById(idMap[k]);
-    if (btn) btn.classList.toggle("active", k === mode);
-  });
-  renderOwnerStockList();
-}
-
-/* Local SEO & Store Share Card */
-function getShareableStoreUrl() {
-  const saved = (counterWebsiteUrl || "").trim();
-  if (saved && saved.startsWith("http")) return saved;
-  return window.location.href.startsWith("http") ? window.location.href : "https://satvikdairy.example.com";
-}
-
-async function shareStoreCard() {
-  const url = getShareableStoreUrl();
-  const shareText = `Satvik Dairy — Amul Franchise Store\n“Shudhta ka vaada Amul ke saath” • 100% Real Amul Products\nAddress: ${SHOP_ADDRESS}\nTimings: 7:00 AM – 10:30 PM\nMaps: ${MAPS_LINK}`;
-
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: "Satvik Dairy — Amul Franchise Store (Uttam Nagar West)",
-        text: shareText,
-        url
-      });
-      return;
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
-    }
-  }
-
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(`${shareText}\nWebsite: ${url}`);
-      alert("Satvik Dairy Store Card & Link copied! Paste on WhatsApp to share.");
-      return;
-    }
-  } catch {}
-
-  prompt("Copy Satvik Dairy Store Card details:", `${shareText}\nWebsite: ${url}`);
-}
-
-/* Favourite Items & Quick Reorder */
-function isFavouriteItem(itemId) {
-  return favouriteItemIds.includes(Number(itemId));
-}
-
-function toggleFavouriteItem(itemId) {
-  const numId = Number(itemId);
-  if (favouriteItemIds.includes(numId)) {
-    favouriteItemIds = favouriteItemIds.filter(x => x !== numId);
-  } else {
-    favouriteItemIds.unshift(numId);
-  }
-  localStorage.setItem("satvik_apo_v22_favs", JSON.stringify(favouriteItemIds));
-  renderQuickReorderAndFavourites();
-  renderMenu();
-}
-
-function renderQuickReorderAndFavourites() {
-  const badgeEl = document.getElementById("favCountBadge");
-  const listEl = document.getElementById("quickReorderFavList");
-  if (!listEl) return;
-
-  if (badgeEl) badgeEl.textContent = `${favouriteItemIds.length} Favourite${favouriteItemIds.length === 1 ? "" : "s"}`;
-
-  const favItems = favouriteItemIds
-    .map(id => items.find(x => Number(x.id) === Number(id)))
-    .filter(Boolean);
-
-  const lastReg = getLastRegularOrder();
-  const recentIds = lastReg ? (lastReg.items || []).map(x => Number(x.id)) : [];
-  const recentItems = recentIds
-    .filter(id => !favouriteItemIds.includes(id))
-    .map(id => items.find(x => Number(x.id) === id))
-    .filter(Boolean);
-
-  const combined = [...favItems, ...recentItems].slice(0, 6);
-
-  if (!combined.length) {
-    listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">Tap <strong>♡</strong> on any product below to save it as a Favourite, or place an order to see Quick Reorder items here.</div>`;
-    return;
-  }
-
-  listEl.innerHTML = combined.map(it => {
-    const idNum = Number(it.id);
-    const isFav = isFavouriteItem(idNum);
-    const st = normalizeStockStatus(it);
-    const inCartQty = cart[idNum] || 0;
-    const tagText = isFav ? "Favourite" : "Recent Order";
-
-    return `
-      <div class="quick-fav-item">
-        <div style="min-width:0;flex:1;">
-          <div style="font-size:11px;font-weight:800;color:var(--red-dark);">${escapeHtml(tagText)} • ₹${Number(it.price || 0)}</div>
-          <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
-          <div style="font-size:11px;color:var(--muted);">${escapeHtml(it.pack)}</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-          <button type="button" class="fav-heart-btn ${isFav ? "active" : ""}" onclick="toggleFavouriteItem(${idNum})" title="Toggle Favourite">${isFav ? "♥" : "♡"}</button>
-          ${st === "OUT_OF_STOCK" || bookingManuallyDisabled
-            ? `<span style="font-size:10.5px;font-weight:800;color:var(--danger);">Unavailable</span>`
-            : `<button type="button" class="add-btn" onclick="changeQty(${idNum}, 1)">${inCartQty > 0 ? `+1 (${inCartQty})` : "+ Add"}</button>`
+    if (rtdbInitialized) {
+      cleaned.forEach(ro => {
+        const prev = prevMap.get(ro.id);
+        const key = `${ro.id}:${ro.status}:${ro.paymentMode || ""}`;
+        if (suppressNextRemoteAlert.has(key)) {
+          suppressNextRemoteAlert.delete(key);
+          return;
+        }
+        if (!prev) {
+          if (hasAnyOperatorAccess()) {
+            triggerIncomingOrderAlert(ro, "NEW_ORDER");
           }
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-/* Smart Pickup Slot Indicator */
-function getSmartPickupRecommendation() {
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-
-  if (bookingManuallyDisabled) {
-    return {
-      label: "Shop Counter Only",
-      recommendedSlot: "Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)",
-      message: "Online booking disabled — visit counter directly during 7:00 AM – 10:30 PM."
-    };
-  }
-
-  if (mins >= 7 * 60 + 30 && mins < 12 * 60) {
-    return {
-      label: "Morning Slot Active",
-      recommendedSlot: "Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)",
-      message: "Morning rush window: Fresh milk & dahi ready for 5-min pickup (shop open 7:00 AM – 10:30 PM)."
-    };
-  }
-  if (mins >= 12 * 60 && mins < 17 * 60) {
-    return {
-      label: "Afternoon Slot Active",
-      recommendedSlot: "Afternoon Pickup (12:00 PM – 5:00 PM)",
-      message: "Afternoon window: Fast counter pickup with low crowd wait time."
-    };
-  }
-  if (mins >= 17 * 60 && mins <= 22 * 60) {
-    const closingSoon = mins >= 21 * 60 + 30;
-    return {
-      label: closingSoon ? "Closing Soon (< 1 Hr)" : "Evening Slot Active",
-      recommendedSlot: "Evening Pickup (5:00 PM – 10:30 PM)",
-      message: closingSoon
-        ? "Online order cut-off is 10:00 PM (Shop closes 10:30 PM) — place order quickly for 5-min pickup."
-        : "Evening window: Peak dairy & snack pickup active until 10:30 PM."
-    };
-  }
-  return {
-    label: "Outside Online Window",
-    recommendedSlot: "Morning Pickup (7:00 AM – 12:00 PM)",
-    message: "Regular online ordering runs 7:30 AM – 10:00 PM (Shop open 7:00 AM – 10:30 PM). Bulk orders stay open 24×7."
-  };
-}
-
-function renderSmartPickupSlotBanner() {
-  const banner = document.getElementById("smartSlotBanner");
-  const slotSelect = document.getElementById("pickupSlot");
-  const info = getSmartPickupRecommendation();
-
-  if (slotSelect && !slotSelect.dataset.userPicked) {
-    const hasOpt = Array.from(slotSelect.options).some(o => o.value === info.recommendedSlot);
-    if (hasOpt) slotSelect.value = info.recommendedSlot;
-  }
-
-  if (banner) {
-    banner.innerHTML = `
-      <div>
-        <span class="status-badge s-paid" style="margin-right:6px;">${escapeHtml(info.label)}</span>
-        <span>${escapeHtml(info.message)}</span>
-      </div>
-      <small style="font-weight:800;">Suggested: ${escapeHtml(info.recommendedSlot)}</small>
-    `;
-  }
-}
-
-/* Counter Token Generator */
-function getCounterToken(order) {
-  if (!order) return "PK-000";
-  if (order.counterToken) return order.counterToken;
-  const digits = String(order.id || "000").replace(/\D/g, "").slice(-3).padStart(3, "0");
-  return `PK-${digits}`;
-}
-
-/* Itemized Bill Preview & Print */
-function openItemizedBillModal(orderId) {
-  const order = orders.find(o => o.id === orderId);
-  if (!order) return;
-
-  const token = getCounterToken(order);
-  const badgeEl = document.getElementById("billTokenBadge");
-  const bodyEl = document.getElementById("itemizedBillBody");
-  const backdrop = document.getElementById("itemizedBillModalBackdrop");
-  if (!bodyEl || !backdrop) return;
-
-  if (badgeEl) badgeEl.textContent = `TOKEN: ${token}`;
-
-  const gross = Number(order.gross ?? order.total ?? 0);
-  const discount = Number(order.discount || 0);
-  const net = Number(order.total ?? 0);
-
-  const rowsHtml = (order.items || []).map(it => {
-    const qty = Number(it.qty || 0);
-    const rate = Number(it.price || 0);
-    const amt = Number(it.sub ?? (qty * rate));
-    return `
-      <tr>
-        <td>
-          <strong>${escapeHtml(it.name)}</strong><br>
-          <span style="color:var(--muted);font-size:11px;">${escapeHtml(it.pack || "")} • ₹${rate} each</span>
-        </td>
-        <td>${qty}</td>
-        <td><strong>₹${amt}</strong></td>
-      </tr>
-    `;
-  }).join("");
-
-  bodyEl.innerHTML = `
-    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-      <div>
-        <strong>Order ID:</strong> #${escapeHtml(order.id)} (${escapeHtml(order.type || "REGULAR")})<br>
-        <strong>Customer:</strong> ${escapeHtml(order.name)} (${escapeHtml(order.phone)})
-      </div>
-      <div style="text-align:right;">
-        <strong>Date:</strong> ${escapeHtml(getOrderDateISO(order))}<br>
-        <strong>Status:</strong> ${escapeHtml(order.status)}${order.paymentMode ? ` (${escapeHtml(order.paymentMode)})` : ""}
-      </div>
-    </div>
-    ${order.slot ? `<div style="margin-bottom:6px;"><strong>Pickup Slot:</strong> ${escapeHtml(order.slot)}</div>` : ""}
-    ${order.scheduledDate ? `<div style="margin-bottom:6px;"><strong>Bulk Scheduled Date:</strong> ${escapeHtml(order.scheduledDate)}</div>` : ""}
-
-    <table class="bill-table">
-      <thead>
-        <tr>
-          <th>Item</th>
-          <th>Qty</th>
-          <th>Amount</th>
-        </tr>
-      </thead>
-      <tbody>${rowsHtml}</tbody>
-    </table>
-
-    <div class="breakdown-box" style="margin-top:8px;">
-      <div class="breakdown-line"><span>Gross MRP</span><strong>₹${gross}</strong></div>
-      ${discount > 0 ? `<div class="breakdown-line"><span>Bulk Slab Discount</span><strong style="color:var(--green);">−₹${discount}</strong></div>` : ""}
-      <div class="breakdown-line breakdown-total"><span>Net Payable</span><span>₹${net}</span></div>
-    </div>
-  `;
-
-  backdrop.classList.add("show");
-}
-
-function closeItemizedBillModal() {
-  document.body.classList.remove("printing-bill");
-  const backdrop = document.getElementById("itemizedBillModalBackdrop");
-  if (backdrop) backdrop.classList.remove("show");
-}
-
-function printItemizedBill() {
-  document.body.classList.add("printing-bill");
-  window.print();
-  setTimeout(() => {
-    document.body.classList.remove("printing-bill");
-  }, 400);
-}
-
-/* About Us Render & Strict Owner-Only Controls */
-function openPhotoLightboxById(photoId) {
-  const p = (aboutData.photos || []).find(item => item.id === photoId);
-  if (!p) return;
-  const imgEl = document.getElementById("lightboxImg");
-  const capEl = document.getElementById("lightboxCaption");
-  const backdrop = document.getElementById("photoLightboxBackdrop");
-  if (!imgEl || !capEl || !backdrop) return;
-  imgEl.dataset.fallbackDone = "0";
-  imgEl.onerror = () => handleAboutImgError(imgEl, p.fallbackKind || "front");
-  imgEl.src = p.src;
-  capEl.textContent = p.caption || "Satvik Dairy Photo";
-  backdrop.classList.add("show");
-}
-
-function closePhotoLightbox() {
-  const backdrop = document.getElementById("photoLightboxBackdrop");
-  if (backdrop) backdrop.classList.remove("show");
-}
-
-function renderAboutSection() {
-  const headingEl = document.getElementById("aboutHeadingDisplay");
-  const taglineEl = document.getElementById("aboutTaglineDisplay");
-  const descEl = document.getElementById("aboutDescriptionDisplay");
-  const highlightsEl = document.getElementById("aboutHighlightsList");
-  const galleryEl = document.getElementById("aboutPhotoGallery");
-  const badgeEl = document.getElementById("aboutPhotoCountBadge");
-  const ownerCardEl = document.getElementById("aboutOwnerEditorCard");
-
-  if (headingEl) headingEl.textContent = aboutData.heading || DEFAULT_ABOUT_DATA.heading;
-  if (taglineEl) taglineEl.textContent = aboutData.tagline || DEFAULT_ABOUT_DATA.tagline;
-  if (descEl) descEl.textContent = aboutData.description || DEFAULT_ABOUT_DATA.description;
-
-  if (highlightsEl) {
-    highlightsEl.innerHTML = (aboutData.highlights || [])
-      .map(h => `<span class="about-pill">✓ ${escapeHtml(h)}</span>`)
-      .join("");
-  }
-
-  const photos = aboutData.photos || [];
-  if (badgeEl) badgeEl.textContent = `${photos.length} Photo${photos.length === 1 ? "" : "s"}`;
-
-  if (galleryEl) {
-    galleryEl.innerHTML = photos.length ? photos.map(p => {
-      const fbKind = escapeAttr(p.fallbackKind || "front");
-      const safeId = escapeAttr(p.id);
-      return `
-        <div class="shop-photo-card" onclick="openPhotoLightboxById('${safeId}')">
-          <img src="${escapeAttr(p.src)}" alt="${escapeAttr(p.caption || "Shop Photo")}" onerror="handleAboutImgError(this, '${fbKind}')" />
-          <div class="shop-photo-caption">${escapeHtml(p.caption || "Satvik Dairy")}</div>
-        </div>
-      `;
-    }).join("") : `<p style="color:var(--muted);font-size:13px;">No shop photos added yet.</p>`;
-  }
-
-  if (!ownerUnlocked) {
-    if (ownerCardEl) ownerCardEl.style.display = "none";
-    return;
-  }
-
-  if (ownerCardEl) ownerCardEl.style.display = "block";
-
-  const hInput = document.getElementById("editAboutHeadingInput");
-  const tInput = document.getElementById("editAboutTaglineInput");
-  const dInput = document.getElementById("editAboutDescInput");
-  const hlInput = document.getElementById("editAboutHighlightsInput");
-
-  if (hInput && document.activeElement !== hInput) hInput.value = aboutData.heading || "";
-  if (tInput && document.activeElement !== tInput) tInput.value = aboutData.tagline || "";
-  if (dInput && document.activeElement !== dInput) dInput.value = aboutData.description || "";
-  if (hlInput && document.activeElement !== hlInput) hlInput.value = (aboutData.highlights || []).join(", ");
-
-  const mgrListEl = document.getElementById("ownerAboutPhotosManagerList");
-  if (mgrListEl) {
-    mgrListEl.innerHTML = photos.length ? photos.map(p => {
-      const safeId = escapeAttr(p.id);
-      const fbKind = escapeAttr(p.fallbackKind || "front");
-      return `
-        <div class="owner-photo-manage-row">
-          <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:220px;">
-            <img class="owner-photo-thumb" src="${escapeAttr(p.src)}" alt="${escapeAttr(p.caption || "")}" onerror="handleAboutImgError(this, '${fbKind}')" />
-            <input id="photoCapInput_${safeId}" class="input-field" style="margin-bottom:0;flex:1;" type="text" value="${escapeAttr(p.caption || "")}" placeholder="Photo caption..." />
-          </div>
-          <div class="order-actions" style="margin-top:0;">
-            <button type="button" class="btn-small" onclick="updateAboutPhotoCaptionByOwner('${safeId}')">Update Caption</button>
-            <button type="button" class="btn-danger" onclick="deleteAboutPhotoByOwner('${safeId}')">Delete Photo</button>
-          </div>
-        </div>
-      `;
-    }).join("") : `<p style="color:var(--muted);font-size:12.5px;">No photos in gallery. Upload new photos above.</p>`;
-  }
-}
-
-function saveAboutContentByOwner() {
-  if (!ownerUnlocked) return alert("Only the Shop Owner can update About Us details.");
-  const heading = (document.getElementById("editAboutHeadingInput").value || "").trim();
-  const tagline = (document.getElementById("editAboutTaglineInput").value || "").trim();
-  const description = (document.getElementById("editAboutDescInput").value || "").trim();
-  const highlightsRaw = (document.getElementById("editAboutHighlightsInput").value || "").trim();
-
-  if (!heading || !description) {
-    return alert("Please enter both About Heading and Shop Description.");
-  }
-
-  const highlights = highlightsRaw
-    ? highlightsRaw.split(",").map(x => x.trim()).filter(Boolean)
-    : [...DEFAULT_ABOUT_DATA.highlights];
-
-  aboutData = {
-    ...aboutData,
-    heading,
-    tagline: tagline || DEFAULT_ABOUT_DATA.tagline,
-    description,
-    highlights
-  };
-
-  saveAboutDataToStorage();
-  renderAboutSection();
-  alert("About Us details updated!");
-}
-
-async function addAboutPhotosByOwner() {
-  if (!ownerUnlocked) return alert("Only the Shop Owner can add photos.");
-  const fileInput = document.getElementById("newAboutPhotoFiles");
-  const capInput = document.getElementById("newAboutPhotoCaption");
-  const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
-  const baseCaption = (capInput ? capInput.value : "").trim();
-
-  if (!files.length) {
-    return alert("Please select at least one image file to upload.");
-  }
-
-  let addedCount = 0;
-  for (let i = 0; i < files.length; i++) {
-    try {
-      const dataUrl = await compressImageFile(files[i], 720, 0.8);
-      const caption = files.length > 1
-        ? `${baseCaption || "Satvik Dairy Shop Photo"} (${i + 1})`
-        : (baseCaption || files[i].name.replace(/\.[^/.]+$/, "") || "Satvik Dairy Shop Photo");
-
-      aboutData.photos.push({
-        id: "photo_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 1000),
-        caption,
-        src: dataUrl,
-        fallbackKind: "front"
+        } else if (prev.status !== ro.status || prev.paymentMode !== ro.paymentMode) {
+          if (hasAnyOperatorAccess() && (ro.status === "PAID" || ro.status === "CASH_ON_PICKUP")) {
+            triggerIncomingOrderAlert(ro, "PAYMENT_RECEIVED");
+          }
+          showCustomerStatusNotification(ro, ro.paymentMode ? `${ro.status} (${ro.paymentMode})` : ro.status);
+        }
       });
-      addedCount += 1;
-    } catch {
-      console.warn("Skipped unreadable image file");
     }
-  }
 
-  if (!addedCount) return alert("Could not process selected image(s).");
+    orders = cleaned;
+    localStorage.setItem("satvik_apo_v22_orders", JSON.stringify(orders));
+    rtdbInitialized = true;
+    renderAll();
+  });
 
-  if (fileInput) fileInput.value = "";
-  if (capInput) capInput.value = "";
-  saveAboutDataToStorage();
-  renderAboutSection();
-  alert(`${addedCount} photo(s) added to About Us.`);
-}
-
-function updateAboutPhotoCaptionByOwner(photoId) {
-  if (!ownerUnlocked) return alert("Only the Shop Owner can update photo captions.");
-  const inputEl = document.getElementById(`photoCapInput_${photoId}`);
-  const nextCap = (inputEl ? inputEl.value : "").trim();
-  if (!nextCap) return alert("Caption cannot be empty.");
-
-  aboutData.photos = (aboutData.photos || []).map(p =>
-    p.id === photoId ? { ...p, caption: nextCap } : p
-  );
-  saveAboutDataToStorage();
-  renderAboutSection();
-  alert("Photo caption updated.");
-}
-
-function deleteAboutPhotoByOwner(photoId) {
-  if (!ownerUnlocked) return alert("Only the Shop Owner can delete photos.");
-  const target = (aboutData.photos || []).find(p => p.id === photoId);
-  if (!target) return;
-  if (!confirm(`Delete photo "${target.caption || "Shop Photo"}"?`)) return;
-
-  aboutData.photos = (aboutData.photos || []).filter(p => p.id !== photoId);
-  saveAboutDataToStorage();
-  renderAboutSection();
-}
-
-function restoreDefaultAboutData() {
-  if (!ownerUnlocked) return alert("Only the Shop Owner can reset About Us data.");
-  if (!confirm("Reset About Us text and photos back to default?")) return;
-  aboutData = {
-    heading: DEFAULT_ABOUT_DATA.heading,
-    tagline: DEFAULT_ABOUT_DATA.tagline,
-    description: DEFAULT_ABOUT_DATA.description,
-    highlights: [...DEFAULT_ABOUT_DATA.highlights],
-    photos: DEFAULT_ABOUT_DATA.photos.map(p => ({ ...p }))
-  };
-  saveAboutDataToStorage();
-  renderAboutSection();
-}
-
-/* Shop QR Popup Handler for "1. Pay Online via UPI App" */
-function openShopQrModal(orderId) {
-  const order = orders.find(o => o.id === orderId);
-  if (!order) return;
-  pendingQrOrderId = orderId;
-
-  const upiUri = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent("Satvik Dairy")}&am=${Number(order.total || 0)}&cu=INR&tn=${encodeURIComponent(order.id)}`;
-  const fallbackQr = buildQrUrl(upiUri, 200);
-
-  let modal = document.getElementById("satvikShopQrModal");
-  if (!modal) {
-    modal = document.createElement("div");
-    modal.id = "satvikShopQrModal";
-    modal.className = "modal-backdrop show";
-    document.body.appendChild(modal);
-  }
-
-  modal.innerHTML = `
-    <div class="modal-card" style="max-width:350px;text-align:center;">
-      <h3 style="margin:0 0 6px;color:var(--red-dark);">Scan QR to Pay • #${escapeHtml(order.id)}</h3>
-      <p style="margin:4px 0 10px;color:var(--muted);font-size:12.5px;">
-        Satvik Dairy • Payable Amount: <strong>₹${Number(order.total || 0)}</strong>
-      </p>
-      <div style="display:flex;justify-content:center;margin:10px 0;">
-        <img id="satvikShopQrImg" src="${escapeAttr(SHOP_QR_IMAGE_PATH)}" alt="Shop QR Code"
-             onerror="handleQrLoadError(this, 'satvikShopQrFallback')"
-             style="width:190px;height:190px;object-fit:contain;border:1px solid #fecdd3;border-radius:10px;padding:6px;background:#fff;" />
-      </div>
-      <div id="satvikShopQrFallback" style="display:none;margin:8px 0;">
-        <img src="${escapeAttr(fallbackQr)}" alt="UPI QR" style="width:170px;height:170px;border:1px solid #fecdd3;border-radius:10px;padding:6px;background:#fff;" />
-      </div>
-      <div style="font-size:12px;font-weight:700;margin-bottom:12px;">UPI ID: ${escapeHtml(SHOP_UPI_ID)}</div>
-      <div class="order-actions" style="justify-content:center;">
-        <button type="button" class="btn-green" onclick="completeQrPaymentAndStartTimer()">I Paid Online (Notify Shop &amp; Start 5-Min Timer)</button>
-        <button type="button" class="btn-secondary" onclick="closeShopQrModal()">Cancel</button>
-      </div>
-    </div>
-  `;
-  modal.classList.add("show");
-}
-
-function closeShopQrModal() {
-  pendingQrOrderId = null;
-  const modal = document.getElementById("satvikShopQrModal");
-  if (modal) modal.classList.remove("show");
-}
-
-function completeQrPaymentAndStartTimer() {
-  const targetId = pendingQrOrderId;
-  closeShopQrModal();
-  if (targetId) confirmPayment(targetId, "UPI");
-}
-
-/* Live 5-minute countdown updater every second */
-setInterval(() => {
-  const els = document.querySelectorAll("[data-countdown-end]");
-  if (!els.length) return;
-  const now = Date.now();
-  els.forEach(el => {
-    const endMs = Number(el.dataset.countdownEnd || "0");
-    const remSec = Math.max(0, Math.floor((endMs - now) / 1000));
-    if (remSec <= 0) {
-      el.textContent = "READY FOR PICKUP!";
-      el.style.background = "#15803d";
-    } else {
-      const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
-      const ss = String(remSec % 60).padStart(2, "0");
-      el.textContent = `${mm}:${ss} mins left`;
+  rtdb.ref("subscriptions").on("value", snap => {
+    const val = snap.val();
+    const remoteSubs = val && typeof val === "object"
+      ? Object.values(val).filter(s => s && s.id)
+      : [];
+    if (remoteSubs.length > 0 || rtdbInitialized) {
+      subscriptions = remoteSubs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
+      renderSubscriptions();
     }
   });
-}, 1000);
-
-function formatRemainingCountdown(endMs) {
-  const remSec = Math.max(0, Math.floor((Number(endMs || 0) - Date.now()) / 1000));
-  if (remSec <= 0) return "READY FOR PICKUP!";
-  const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
-  const ss = String(remSec % 60).padStart(2, "0");
-  return `${mm}:${ss} mins left`;
 }
 
-async function syncToGoogleSheet(payload) {
-  if (!SHEET_WEB_APP_URL || !SHEET_WEB_APP_URL.startsWith("http")) return;
+function syncToGoogleSheet(payload) {
+  if (payload && payload.action === "saveOrder" && payload.order) {
+    syncOrderToFirebase(payload.order);
+  } else if (payload && payload.action === "saveSubscription" && payload.subscription) {
+    syncSubToFirebase(payload.subscription);
+  } else if (payload && payload.action === "clearOrders") {
+    clearOrdersInFirebase();
+  }
+  if (!SHEET_WEB_APP_URL) return;
+  fetch(SHEET_WEB_APP_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+}
+
+function pullFromGoogleSheet() {
+  if (rtdb) return;
+  if (!SHEET_WEB_APP_URL) return;
+  fetch(`${SHEET_WEB_APP_URL}?action=getState`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data) return;
+      let changed = false;
+      if (Array.isArray(data.orders) && data.orders.length) {
+        orders = stripLegacyBillDatesFromOrders(data.orders);
+        localStorage.setItem("satvik_apo_v22_orders", JSON.stringify(orders));
+        changed = true;
+      }
+      if (Array.isArray(data.subscriptions)) {
+        subscriptions = data.subscriptions;
+        localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
+        changed = true;
+      }
+      if (changed) renderAll();
+    })
+    .catch(() => {});
+}
+
+/* ---------------- OWNER & STAFF ACCESS ---------------- */
+function hasOwnerAccessParam() {
   try {
-    await fetch(SHEET_WEB_APP_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-  } catch (err) {
-    console.warn("Sheet sync failed:", err);
+    const params = new URLSearchParams(window.location.search);
+    return params.get("access") === OWNER_ACCESS_KEY || params.get("owner") === "1";
+  } catch (_) {
+    return false;
   }
 }
 
-async function pullFromGoogleSheet() {
-  if (!SHEET_WEB_APP_URL || !SHEET_WEB_APP_URL.startsWith("http")) return;
-  try {
-    const res = await fetch(`${SHEET_WEB_APP_URL}?action=getAll`);
-    const data = await res.json();
-    if (!data || !data.ok) return;
-
-    if (Array.isArray(data.orders) && data.orders.length) {
-      const sheetOrders = data.orders.map(row => {
-        let parsedItems = [];
-        try { parsedItems = JSON.parse(row.itemsJson || "[]"); } catch {}
-        return {
-          id: String(row.id),
-          type: row.type || "REGULAR",
-          createdDate: row.createdDate || getLocalDateISO(),
-          scheduledDate: row.scheduledDate || "",
-          name: row.name || "",
-          phone: String(row.phone || ""),
-          slot: row.slot || "",
-          items: parsedItems,
-          gross: Number(row.gross ?? row.total ?? 0),
-          discount: Number(row.discount || 0),
-          total: Number(row.total || 0),
-          paymentMode: row.paymentMode || "",
-          status: row.status || "PENDING",
-          modifiedByOwner: Boolean(row.modifiedByOwner),
-          pickupReadyAt: Number(row.pickupReadyAt || 0),
-          counterToken: row.counterToken || ""
-        };
-      });
-      const map = new Map();
-      sheetOrders.forEach(o => map.set(o.id, o));
-      orders.forEach(o => { if (!map.has(o.id)) map.set(o.id, o); });
-      orders = Array.from(map.values());
-      localStorage.setItem("satvik_apo_v22_orders", JSON.stringify(orders));
-      renderOrders();
-    }
-  } catch (err) {
-    console.warn("Could not pull data from Google Sheet:", err);
-  }
+function isApprovedStaffSession() {
+  if (!loggedInStaff || !loggedInStaff.id) return false;
+  return staffRequests.some(r =>
+    String(r.id).toUpperCase() === String(loggedInStaff.id).toUpperCase() &&
+    r.status === "APPROVED"
+  );
 }
 
 function hasAnyOperatorAccess() {
-  return Boolean(ownerUnlocked || (activeStaffSession && activeStaffSession.approved));
+  return Boolean(ownerUnlocked || isApprovedStaffSession());
 }
 
 function canAcceptOrManageOrders() {
-  return Boolean(ownerUnlocked || (activeStaffSession && activeStaffSession.approved));
-}
-
-function hasOwnerAccessParam() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("owner") === "1" || window.location.hash === `#${OWNER_ACCESS_KEY}`;
+  return Boolean(ownerUnlocked || isApprovedStaffSession());
 }
 
 function updateOwnerTabVisibility() {
   const tabOwner = document.getElementById("tabOwner");
   if (!tabOwner) return;
-  const showTab = hasOwnerAccessParam() || hasAnyOperatorAccess();
-  tabOwner.style.display = showTab ? "" : "none";
+  const show = hasOwnerAccessParam() || hasAnyOperatorAccess();
+  tabOwner.style.display = show ? "inline-block" : "none";
+  const pendingCount = orders.filter(o => o.status === "PENDING").length;
+  const badge = document.getElementById("ownerPendingBadge");
+  if (badge) badge.textContent = pendingCount;
 }
 
-function saveStaffState() {
-  localStorage.setItem("satvik_apo_v22_staff", JSON.stringify(staffAccounts));
-  if (activeStaffSession) {
-    localStorage.setItem("satvik_apo_v22_active_staff", JSON.stringify(activeStaffSession));
-  } else {
-    localStorage.removeItem("satvik_apo_v22_active_staff");
-  }
-}
-
-function requestStaffAccess() {
-  const staffId = (document.getElementById("staffLoginIdInput").value || "").trim().toUpperCase();
-  const name = (document.getElementById("staffLoginNameInput").value || "").trim();
-  const phone = (document.getElementById("staffLoginPhoneInput").value || "").trim();
-
-  if (!staffId || !name || phone.length < 10) {
-    return alert("Please enter Staff ID, Name, and 10-digit Mobile Number.");
-  }
-
-  const existingIdx = staffAccounts.findIndex(s => s.staffId === staffId || s.phone === phone);
-  let record;
-  if (existingIdx >= 0) {
-    record = {
-      ...staffAccounts[existingIdx],
-      staffId,
-      name,
-      phone,
-      status: staffAccounts[existingIdx].status === "APPROVED" ? "APPROVED" : "PENDING",
-      requestedAt: new Date().toLocaleString()
-    };
-    staffAccounts[existingIdx] = record;
-  } else {
-    record = {
-      staffId,
-      name,
-      phone,
-      status: "PENDING",
-      requestedAt: new Date().toLocaleString()
-    };
-    staffAccounts.unshift(record);
-  }
-
-  activeStaffSession = {
-    staffId: record.staffId,
-    name: record.name,
-    phone: record.phone,
-    approved: record.status === "APPROVED"
-  };
-
-  saveStaffState();
-  renderStaffLoginStatus();
-  renderOwner();
-
-  if (record.status === "APPROVED") {
-    alert("Your Staff ID is already approved! You can now manage orders.");
-  } else {
-    alert("Access request sent to Owner! Owner approval ke baad aap order accept kar sakenge.");
+function handleOwnerPinAutoInput() {
+  const inp = document.getElementById("ownerPinInput");
+  if (!inp) return;
+  if (inp.value.trim() === OWNER_PIN_PLAIN) {
+    ownerUnlocked = true;
+    inp.value = "";
+    renderOwner();
+    alert("Owner Mode Unlocked!");
   }
 }
 
-function loginApprovedStaff() {
-  const staffId = (document.getElementById("staffLoginIdInput").value || "").trim().toUpperCase();
-  const phone = (document.getElementById("staffLoginPhoneInput").value || "").trim();
-
-  if (!staffId && !phone) {
-    return alert("Enter your Staff ID or Mobile Number to login.");
-  }
-
-  const found = staffAccounts.find(s =>
-    (staffId && s.staffId === staffId) || (phone && s.phone === phone)
-  );
-
-  if (!found) {
-    return alert("No request found for this ID/Mobile. Click 'Request Access from Owner' first.");
-  }
-
-  if (found.status !== "APPROVED") {
-    activeStaffSession = {
-      staffId: found.staffId,
-      name: found.name,
-      phone: found.phone,
-      approved: false
-    };
-    saveStaffState();
-    renderStaffLoginStatus();
-    return alert(`Request status: ${found.status}. Waiting for Owner approval.`);
-  }
-
-  activeStaffSession = {
-    staffId: found.staffId,
-    name: found.name,
-    phone: found.phone,
-    approved: true
-  };
-  saveStaffState();
-  updateOwnerTabVisibility();
-  renderStaffLoginStatus();
-  renderOwner();
-}
-
-function approveStaffAccess(staffId) {
-  staffAccounts = staffAccounts.map(s => s.staffId === staffId ? { ...s, status: "APPROVED" } : s);
-  if (activeStaffSession && activeStaffSession.staffId === staffId) {
-    activeStaffSession.approved = true;
-  }
-  saveStaffState();
-  renderStaffLoginStatus();
-  renderOwner();
-}
-
-function removeStaffAccess(staffId) {
-  const target = staffAccounts.find(s => s.staffId === staffId);
-  if (!target) return;
-  if (!confirm(`Remove order acceptance access for ${target.name} (${target.staffId})?`)) return;
-
-  staffAccounts = staffAccounts.filter(s => s.staffId !== staffId);
-  if (activeStaffSession && activeStaffSession.staffId === staffId) {
-    activeStaffSession = null;
-  }
-  saveStaffState();
-  renderStaffLoginStatus();
+function lockOperatorSession() {
+  ownerUnlocked = false;
+  loggedInStaff = null;
+  localStorage.removeItem("satvik_apo_v22_staff_session");
+  stopRingingLoop();
   renderOwner();
 }
 
 function renderStaffLoginStatus() {
   const box = document.getElementById("staffLoginStatusBox");
   if (!box) return;
-  if (!activeStaffSession) {
-    box.textContent = "";
-    return;
-  }
-  if (activeStaffSession.approved) {
-    box.innerHTML = `Logged in as <strong>${escapeHtml(activeStaffSession.name)}</strong> (${escapeHtml(activeStaffSession.staffId)}) — <span style="color:var(--green);font-weight:800;">APPROVED</span>`;
+  if (isApprovedStaffSession()) {
+    box.innerHTML = `<span class="status-badge s-paid">APPROVED STAFF: ${escapeHtml(loggedInStaff.name)} (${escapeHtml(loggedInStaff.id)})</span>`;
+  } else if (loggedInStaff) {
+    box.innerHTML = `<span class="status-badge s-pending">PENDING APPROVAL: ${escapeHtml(loggedInStaff.name)} (${escapeHtml(loggedInStaff.id)})</span>`;
   } else {
-    box.innerHTML = `Staff <strong>${escapeHtml(activeStaffSession.name)}</strong> (${escapeHtml(activeStaffSession.staffId)}) — <span style="color:var(--amber);font-weight:800;">PENDING OWNER APPROVAL</span>`;
+    box.innerHTML = `<span style="color:var(--muted);">No active staff session.</span>`;
   }
+}
+
+function loginApprovedStaff() {
+  const id = (document.getElementById("staffLoginIdInput").value || "").trim().toUpperCase();
+  const name = (document.getElementById("staffLoginNameInput").value || "").trim();
+  const phone = (document.getElementById("staffLoginPhoneInput").value || "").trim();
+  if (!id) return alert("Enter Staff ID.");
+  const req = staffRequests.find(r => String(r.id).toUpperCase() === id);
+  if (!req || req.status !== "APPROVED") {
+    return alert("This Staff ID is not yet approved by the Owner.");
+  }
+  loggedInStaff = {
+    id: req.id,
+    name: name || req.name,
+    phone: phone || req.phone
+  };
+  localStorage.setItem("satvik_apo_v22_staff_session", JSON.stringify(loggedInStaff));
+  renderOwner();
+}
+
+function requestStaffAccess() {
+  const id = (document.getElementById("staffLoginIdInput").value || "").trim().toUpperCase() || ("STF" + Math.floor(10 + Math.random() * 89));
+  const name = (document.getElementById("staffLoginNameInput").value || "").trim();
+  const phone = (document.getElementById("staffLoginPhoneInput").value || "").trim();
+  if (!name || phone.length < 10) return alert("Enter Staff Name and 10-digit Mobile Number.");
+
+  const existingIdx = staffRequests.findIndex(r => String(r.id).toUpperCase() === id);
+  const reqObj = {
+    id,
+    name,
+    phone,
+    status: existingIdx >= 0 && staffRequests[existingIdx].status === "APPROVED" ? "APPROVED" : "PENDING",
+    requestedAt: new Date().toLocaleString()
+  };
+  if (existingIdx >= 0) staffRequests[existingIdx] = reqObj;
+  else staffRequests.unshift(reqObj);
+
+  loggedInStaff = { id, name, phone };
+  localStorage.setItem("satvik_apo_v22_staff_reqs", JSON.stringify(staffRequests));
+  localStorage.setItem("satvik_apo_v22_staff_session", JSON.stringify(loggedInStaff));
+  renderStaffLoginStatus();
+  renderOwnerStaffList();
+  alert(`Access request sent for ${name} (${id}). Owner will approve from Owner Dashboard.`);
+}
+
+function approveStaffRequest(id) {
+  if (!ownerUnlocked) return alert("Only Owner can approve staff.");
+  staffRequests = staffRequests.map(r => r.id === id ? { ...r, status: "APPROVED" } : r);
+  localStorage.setItem("satvik_apo_v22_staff_reqs", JSON.stringify(staffRequests));
+  renderOwnerStaffList();
+  renderStaffLoginStatus();
+}
+
+function rejectStaffRequest(id) {
+  if (!ownerUnlocked) return alert("Only Owner can reject staff.");
+  staffRequests = staffRequests.map(r => r.id === id ? { ...r, status: "REJECTED" } : r);
+  localStorage.setItem("satvik_apo_v22_staff_reqs", JSON.stringify(staffRequests));
+  renderOwnerStaffList();
+  renderStaffLoginStatus();
 }
 
 function renderOwnerStaffList() {
   const listEl = document.getElementById("ownerStaffRequestsList");
   const badgeEl = document.getElementById("ownerStaffPendingBadge");
-  const pendingCnt = staffAccounts.filter(s => s.status !== "APPROVED").length;
-  if (badgeEl) badgeEl.textContent = `${pendingCnt} Pending`;
   if (!listEl) return;
+  const pending = staffRequests.filter(r => r.status === "PENDING").length;
+  if (badgeEl) badgeEl.textContent = `${pending} Pending`;
 
-  listEl.innerHTML = staffAccounts.length ? staffAccounts.map(s => {
-    const isApproved = s.status === "APPROVED";
-    const safeId = escapeAttr(s.staffId);
-    return `
-      <div class="owner-stock-row">
-        <div>
-          <strong style="font-size:13px;">${escapeHtml(s.name)}</strong> (${escapeHtml(s.staffId)}) • <small>${escapeHtml(s.phone)}</small><br>
-          <span class="status-badge ${isApproved ? "s-paid" : "s-pending"}">${isApproved ? "APPROVED (CAN ACCEPT ORDERS)" : "PENDING REQUEST"}</span>
-          <small style="color:var(--muted);margin-left:6px;">${escapeHtml(s.requestedAt || "")}</small>
-        </div>
-        <div class="order-actions" style="margin-top:0;">
-          ${!isApproved ? `<button type="button" class="btn-green" onclick="approveStaffAccess('${safeId}')">Approve Access</button>` : ""}
-          <button type="button" class="btn-danger" onclick="removeStaffAccess('${safeId}')">Remove Access</button>
-        </div>
-      </div>
-    `;
-  }).join("") : `<p style="color:var(--muted);font-size:12.5px;">No staff access requests yet.</p>`;
-}
-
-async function sha256Hex(text) {
-  const buf = new TextEncoder().encode(text);
-  const hashBuf = await crypto.subtle.digest("SHA-256", buf);
-  return Array.from(new Uint8Array(hashBuf))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-(async function initOwnerHash() {
-  OWNER_PIN_HASH = await sha256Hex(OWNER_PIN_PLAIN);
-})();
-
-async function handleOwnerPinAutoInput() {
-  const pinInput = document.getElementById("ownerPinInput");
-  if (!pinInput) return;
-  const entered = (pinInput.value || "").trim();
-  if (entered.length < OWNER_PIN_PLAIN.length) return;
-
-  if (!OWNER_PIN_HASH) {
-    OWNER_PIN_HASH = await sha256Hex(OWNER_PIN_PLAIN);
-  }
-
-  const now = Date.now();
-  if (now < pinLockedUntil) {
-    const secs = Math.ceil((pinLockedUntil - now) / 1000);
-    pinInput.value = "";
-    return alert(`Too many wrong attempts. Try again in ${secs}s.`);
-  }
-
-  const enteredHash = await sha256Hex(entered);
-  if (enteredHash === OWNER_PIN_HASH) {
-    failedPinAttempts = 0;
-    pinLockedUntil = 0;
-    pinInput.value = "";
-    ownerUnlocked = true;
-    updateOwnerTabVisibility();
-    renderAboutSection();
-    renderOwner();
-    pullFromGoogleSheet();
-  } else {
-    failedPinAttempts += 1;
-    pinInput.value = "";
-    if (failedPinAttempts >= 3) {
-      pinLockedUntil = Date.now() + 30000;
-      failedPinAttempts = 0;
-      alert("Wrong PIN 3 times. Locked for 30 seconds.");
-    }
-  }
-}
-
-function lockOperatorSession() {
-  ownerUnlocked = false;
-  activeStaffSession = null;
-  saveStaffState();
-  updateOwnerTabVisibility();
-  renderStaffLoginStatus();
-  renderAboutSection();
-  if (!hasOwnerAccessParam()) {
-    showPage("home");
-  }
-  renderOwner();
-}
-
-/* OWNER ORDER MODIFY FUNCTIONS */
-function openModifyOrderModal(orderId) {
-  if (!canAcceptOrManageOrders()) {
-    return alert("Only Owner or Approved Staff can modify orders.");
-  }
-  const order = orders.find(o => o.id === orderId);
-  if (!order) return;
-
-  modifyingOrderId = orderId;
-  modifyDraftItems = (order.items || []).map(it => ({ ...it }));
-
-  document.getElementById("modifyOrderModalId").textContent = `#${order.id} (${order.name})`;
-  const sel = document.getElementById("modifyAddItemSelect");
-  if (sel) {
-    sel.innerHTML = items.map(m =>
-      `<option value="${Number(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.pack)}) — ₹${Number(m.price || 0)}</option>`
-    ).join("");
-  }
-  renderModifyOrderDraft();
-  document.getElementById("modifyOrderModalBackdrop").classList.add("show");
-}
-
-function closeModifyOrderModal() {
-  modifyingOrderId = null;
-  modifyDraftItems = [];
-  document.getElementById("modifyOrderModalBackdrop").classList.remove("show");
-}
-
-function changeModifyDraftQty(idx, delta) {
-  if (!modifyDraftItems[idx]) return;
-  const nextQty = (Number(modifyDraftItems[idx].qty) || 0) + delta;
-  if (nextQty <= 0) {
-    modifyDraftItems.splice(idx, 1);
-  } else {
-    modifyDraftItems[idx].qty = nextQty;
-    modifyDraftItems[idx].sub = modifyDraftItems[idx].price * nextQty;
-  }
-  renderModifyOrderDraft();
-}
-
-function addProductToModifyDraft() {
-  const sel = document.getElementById("modifyAddItemSelect");
-  const qtyEl = document.getElementById("modifyAddItemQty");
-  const prodId = Number(sel && sel.value);
-  const addQty = Math.max(1, Number(qtyEl && qtyEl.value) || 1);
-  const prod = items.find(m => m.id === prodId);
-  if (!prod) return;
-
-  const existingIdx = modifyDraftItems.findIndex(x => Number(x.id) === prodId);
-  if (existingIdx >= 0) {
-    modifyDraftItems[existingIdx].qty += addQty;
-    modifyDraftItems[existingIdx].sub = modifyDraftItems[existingIdx].price * modifyDraftItems[existingIdx].qty;
-  } else {
-    modifyDraftItems.push({
-      id: prod.id,
-      name: prod.name,
-      pack: prod.pack,
-      cat: prod.cat,
-      price: prod.price,
-      qty: addQty,
-      sub: prod.price * addQty
-    });
-  }
-  if (qtyEl) qtyEl.value = "1";
-  renderModifyOrderDraft();
-}
-
-function calculateModifiedTotals(order, draftList) {
-  const gross = draftList.reduce((s, x) => s + (Number(x.price) * Number(x.qty)), 0);
-  if ((order.type || "REGULAR") === "BULK") {
-    const nonMilkGross = draftList
-      .filter(x => (x.cat || "").toLowerCase() !== "milk")
-      .reduce((s, x) => s + (Number(x.price) * Number(x.qty)), 0);
-    const slabs = nonMilkGross > 1000 ? Math.floor(nonMilkGross / 1000) : 0;
-    const discount = slabs * 10;
-    const total = Math.max(0, gross - discount);
-    return { gross, discount, total };
-  }
-  return { gross, discount: 0, total: gross };
-}
-
-function renderModifyOrderDraft() {
-  const listEl = document.getElementById("modifyOrderItemsList");
-  const sumEl = document.getElementById("modifyOrderSummaryBox");
-  const order = orders.find(o => o.id === modifyingOrderId);
-  if (!listEl || !sumEl || !order) return;
-
-  listEl.innerHTML = modifyDraftItems.length ? modifyDraftItems.map((it, idx) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #fce7ea;gap:8px;">
-      <div>
-        <strong style="font-size:12.5px;">${escapeHtml(it.name)}</strong><br>
-        <small style="color:var(--muted);">${escapeHtml(it.pack)} • MRP ₹${Number(it.price)}</small>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <div class="qty-ctrl" style="padding:2px 6px;">
-          <button type="button" onclick="changeModifyDraftQty(${idx}, -1)">-</button>
-          <span>${Number(it.qty)}</span>
-          <button type="button" onclick="changeModifyDraftQty(${idx}, 1)">+</button>
-        </div>
-        <strong style="min-width:54px;text-align:right;font-size:12.5px;">₹${Number(it.price) * Number(it.qty)}</strong>
+  listEl.innerHTML = staffRequests.length ? staffRequests.map(r => `
+    <div class="order-card">
+      <div><strong>${escapeHtml(r.name)}</strong> (${escapeHtml(r.id)}) • ${escapeHtml(r.phone)}</div>
+      <div style="font-size:12px;color:var(--muted);">Status: <strong>${escapeHtml(r.status)}</strong> • ${escapeHtml(r.requestedAt || "")}</div>
+      <div class="order-actions">
+        ${r.status !== "APPROVED" ? `<button type="button" class="btn-green" onclick="approveStaffRequest('${escapeAttr(r.id)}')">Approve</button>` : ""}
+        ${r.status !== "REJECTED" ? `<button type="button" class="btn-danger" onclick="rejectStaffRequest('${escapeAttr(r.id)}')">Reject</button>` : ""}
       </div>
     </div>
-  `).join("") : `<p style="color:var(--muted);font-size:12.5px;margin:6px 0;">No items in order. Add at least one item below.</p>`;
-
-  const { gross, discount, total } = calculateModifiedTotals(order, modifyDraftItems);
-  sumEl.innerHTML = `
-    <div class="breakdown-line"><span>Updated Gross MRP</span><strong>₹${gross}</strong></div>
-    ${discount > 0 ? `<div class="breakdown-line"><span>Bulk Discount</span><strong style="color:var(--green);">−₹${discount}</strong></div>` : ""}
-    <div class="breakdown-line breakdown-total"><span>Updated Payable Amount</span><span>₹${total}</span></div>
-  `;
+  `).join("") : `<p style="color:var(--muted);font-size:12.5px;">No staff access requests yet.</p>`;
 }
 
-function applyModifiedDraftToOrder(andAccept = false) {
-  if (!modifyingOrderId) return;
-  if (!modifyDraftItems.length) return alert("Order must have at least 1 item.");
-  const order = orders.find(o => o.id === modifyingOrderId);
-  if (!order) return;
-
-  const { gross, discount, total } = calculateModifiedTotals(order, modifyDraftItems);
-  let updatedOrder = null;
-
-  orders = orders.map(o => {
-    if (o.id !== modifyingOrderId) return o;
-    updatedOrder = {
-      ...o,
-      items: modifyDraftItems.map(x => ({ ...x, sub: x.price * x.qty })),
-      gross,
-      discount,
-      total,
-      modifiedByOwner: true,
-      status: andAccept ? "ACCEPTED" : o.status
-    };
-    return updatedOrder;
-  });
-
-  closeModifyOrderModal();
-  save();
-  if (updatedOrder) {
-    syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
-    if (andAccept) showCustomerStatusNotification(updatedOrder, "ACCEPTED & UPDATED");
-  }
-}
-
-function saveModifiedOrderOnly() {
-  applyModifiedDraftToOrder(false);
-}
-
-function saveAndAcceptModifiedOrder() {
-  applyModifiedDraftToOrder(true);
-}
-
-function getEffectiveCounterUrl() {
-  const val = (counterWebsiteUrl || "").trim();
-  if (val) return val;
-  return window.location.href.startsWith("http") ? window.location.href : "https://satvikdairy.example.com";
-}
-
-function renderCounterPoster() {
-  const targetUrl = getEffectiveCounterUrl();
-  const inputEl = document.getElementById("counterWebsiteUrlInput");
-  const imgEl = document.getElementById("counterWebsiteQrImg");
-  const dispEl = document.getElementById("counterPosterUrlDisplay");
-
-  if (inputEl && document.activeElement !== inputEl) inputEl.value = targetUrl;
-  if (imgEl) resetQrImg(imgEl, "counterQrFallback", buildQrUrl(targetUrl, 180));
-  if (dispEl) dispEl.textContent = targetUrl;
-}
-
-function updateCounterPosterUrl() {
-  const inputEl = document.getElementById("counterWebsiteUrlInput");
-  const raw = (inputEl ? inputEl.value : "").trim();
-  if (!raw) return alert("Please enter a valid website URL.");
-  counterWebsiteUrl = /^https?:\/\//i.test(raw) ? raw : "https://" + raw;
-  localStorage.setItem("satvik_apo_v22_counter_url", counterWebsiteUrl);
-  renderCounterPoster();
-  alert("Counter QR Poster updated with website link.");
-}
-
-function printCounterPoster() {
-  renderCounterPoster();
-  window.print();
-}
-
-function playAlertChime() {
-  if (!soundAlertEnabled) return;
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const now = audioCtx.currentTime;
-    [659.25, 880, 1046.5, 1318.5].forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-      gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.11 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.28);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now + idx * 0.11);
-      osc.stop(now + idx * 0.11 + 0.29);
-    });
-  } catch {}
-}
-
-function stopAlertSoundOnly() {
-  if (ringIntervalId) {
-    clearInterval(ringIntervalId);
-    ringIntervalId = null;
-  }
-}
-
-function startContinuousOrderRing() {
-  if (!soundAlertEnabled) return;
-  playAlertChime();
-  if (ringIntervalId) clearInterval(ringIntervalId);
-  ringIntervalId = setInterval(() => {
-    if (!soundAlertEnabled || !activePopupOrderId) {
-      stopAlertSoundOnly();
-      return;
-    }
-    playAlertChime();
-  }, 2400);
-}
-
-function toggleSoundAlert() {
-  soundAlertEnabled = !soundAlertEnabled;
-  localStorage.setItem("satvik_apo_v22_sound_alert", String(soundAlertEnabled));
-  if (!soundAlertEnabled) stopAlertSoundOnly();
-  updateAlertSettingsUI();
-  if (soundAlertEnabled) playAlertChime();
-}
-
-function togglePopupAlertSetting() {
-  popupAlertEnabled = !popupAlertEnabled;
-  localStorage.setItem("satvik_apo_v22_popup_alert", String(popupAlertEnabled));
-  if (!popupAlertEnabled) closeIncomingModal(false);
-  updateAlertSettingsUI();
-}
-
-function updateAlertSettingsUI() {
-  const pStatus = document.getElementById("popupSettingStatus");
-  const pBtn = document.getElementById("popupSettingToggleBtn");
-  if (pStatus && pBtn) {
-    pStatus.className = `status-badge ${popupAlertEnabled ? "s-paid" : "s-rejected"}`;
-    pStatus.textContent = popupAlertEnabled ? "ENABLED" : "DISABLED";
-    pBtn.textContent = popupAlertEnabled ? "Turn OFF Pop-Up" : "Turn ON Pop-Up";
-  }
-
-  const sStatus = document.getElementById("soundSettingStatus");
-  const sBtn = document.getElementById("soundSettingToggleBtn");
-  if (sStatus && sBtn) {
-    sStatus.className = `status-badge ${soundAlertEnabled ? "s-paid" : "s-rejected"}`;
-    sStatus.textContent = soundAlertEnabled ? "ENABLED" : "DISABLED";
-    sBtn.textContent = soundAlertEnabled ? "Turn OFF Sound" : "Turn ON Sound";
-  }
-}
-
-function openIncomingOrderPopup(order, mode = "NEW_ORDER") {
-  if (!popupAlertEnabled || !order) return;
-  activePopupOrderId = order.id;
-  activePopupMode = mode;
-
-  const backdrop = document.getElementById("incomingOrderModalBackdrop");
-  const badgeEl = document.getElementById("incomingModalBadge");
-  const titleEl = document.getElementById("incomingModalTitle");
-  const detailsEl = document.getElementById("incomingModalDetails");
-  const primaryBtn = document.getElementById("incomingModalPrimaryBtn");
-  if (!backdrop || !titleEl || !detailsEl) return;
-
-  if (mode === "PAYMENT_RECEIVED") {
-    if (badgeEl) {
-      badgeEl.className = "status-badge s-paid";
-      badgeEl.textContent = order.paymentMode === "CASH_ON_PICKUP" ? "CASH ON PICKUP SELECTED" : "PAYMENT RECEIVED";
-    }
-    titleEl.textContent = order.paymentMode === "CASH_ON_PICKUP"
-      ? `Cash on Pickup Confirmed #${order.id} (${getCounterToken(order)})`
-      : `Online Payment Received #${order.id} (${getCounterToken(order)})!`;
-    if (primaryBtn) primaryBtn.style.display = "none";
-  } else {
-    if (badgeEl) {
-      badgeEl.className = "status-badge s-pending";
-      badgeEl.textContent = "NEW ORDER RECEIVED";
-    }
-    titleEl.textContent = `New ${order.type || "REGULAR"} Order #${order.id}`;
-    if (primaryBtn) {
-      primaryBtn.style.display = "inline-block";
-      primaryBtn.textContent = "Accept & Send for Payment";
-    }
-  }
-
-  detailsEl.innerHTML = `
-    <strong>Customer:</strong> ${escapeHtml(order.name)} (${escapeHtml(order.phone)})<br>
-    ${order.slot ? `<strong>Slot:</strong> ${escapeHtml(order.slot)}<br>` : ""}
-    ${order.scheduledDate ? `<strong>Scheduled Date:</strong> ${escapeHtml(order.scheduledDate)}<br>` : ""}
-    <strong>Items:</strong> ${escapeHtml(order.items.map(i => `${i.name} (${i.pack}) x${i.qty}`).join(", "))}<br>
-    <strong>Total Amount:</strong> ₹${Number(order.total || 0)}
-    ${order.paymentMode ? `<br><strong>Payment Mode:</strong> ${escapeHtml(order.paymentMode)}` : ""}
-  `;
-  backdrop.classList.add("show");
-  startContinuousOrderRing();
-}
-
-function closeIncomingModal(stopSound = true) {
-  if (stopSound) stopAlertSoundOnly();
-  activePopupOrderId = null;
-  const backdrop = document.getElementById("incomingOrderModalBackdrop");
-  if (backdrop) backdrop.classList.remove("show");
-}
-
-function acceptOrderFromPopup() {
-  if (!activePopupOrderId) return;
-  if (!canAcceptOrManageOrders()) {
-    return alert("Only Owner or Approved Staff can accept orders.");
-  }
-  const targetId = activePopupOrderId;
-  closeIncomingModal(true);
-  setStatus(targetId, "ACCEPTED");
-}
-
-function acknowledgeIncomingModal() {
-  closeIncomingModal(true);
-  acknowledgeNewOrderAlert();
-  if (hasAnyOperatorAccess()) {
-    showPage("owner");
-  }
-}
-
-function triggerIncomingOrderAlert(order, mode = "NEW_ORDER") {
-  if (!unackedOrderIds.includes(order.id)) {
-    unackedOrderIds.unshift(order.id);
-    localStorage.setItem("satvik_apo_v22_unacked_orders", JSON.stringify(unackedOrderIds));
-  }
-  renderIncomingOrderAlert();
-  if (popupAlertEnabled) {
-    openIncomingOrderPopup(order, mode);
-  } else {
-    playAlertChime();
-  }
-}
-
-function acknowledgeNewOrderAlert() {
-  stopAlertSoundOnly();
-  activePopupOrderId = null;
-  unackedOrderIds = [];
-  localStorage.setItem("satvik_apo_v22_unacked_orders", "[]");
-  renderIncomingOrderAlert();
-  renderOrders();
-}
-
-function renderIncomingOrderAlert() {
-  const banner = document.getElementById("incomingOrderAlertBanner");
-  const textEl = document.getElementById("incomingOrderAlertText");
-  const tabOwner = document.getElementById("tabOwner");
-  const hasAlert = unackedOrderIds.length > 0;
-
-  if (tabOwner) tabOwner.classList.toggle("alert-tab", hasAlert);
-  if (banner && textEl) {
-    banner.classList.toggle("active", hasAlert);
-    if (hasAlert) {
-      const latest = orders.find(o => o.id === unackedOrderIds[0]);
-      if (latest && (latest.status === "PAID" || latest.status === "CASH_ON_PICKUP")) {
-        textEl.textContent = `Payment update on #${escapeHtml(latest.id)} [${escapeHtml(getCounterToken(latest))}] (${escapeHtml(latest.name)}) — ${escapeHtml(latest.paymentMode || latest.status)} • ₹${Number(latest.total || 0)}`;
-      } else {
-        textEl.textContent = latest
-          ? `${unackedOrderIds.length} new alert(s) • Latest: #${escapeHtml(latest.id)} (${escapeHtml(latest.name)}) — ₹${Number(latest.total || 0)}`
-          : `${unackedOrderIds.length} new order alert(s)!`;
-      }
-    }
-  }
-}
-
-function renderOrderStepper(status) {
-  if (status === "REJECTED") {
-    return `
-      <div class="stepper-wrap">
-        <div class="step-node done">1. Booked</div>
-        <div class="step-node rejected-step">2. Rejected</div>
-        <div class="step-node">3. Payment</div>
-        <div class="step-node">4. 5-Min Pickup</div>
-      </div>
-    `;
-  }
-  const isAccepted = status === "ACCEPTED" || status === "PAID" || status === "CASH_ON_PICKUP";
-  const isConfirmedForPickup = status === "PAID" || status === "CASH_ON_PICKUP";
-  return `
-    <div class="stepper-wrap">
-      <div class="step-node done">1. Booked</div>
-      <div class="step-node ${isAccepted ? "done" : "current"}">2. Accepted</div>
-      <div class="step-node ${isConfirmedForPickup ? "done" : (isAccepted ? "current" : "")}">3. Payment</div>
-      <div class="step-node ${isConfirmedForPickup ? "done" : ""}">4. 5-Min Ready</div>
-    </div>
-  `;
-}
-
-function starsText(n) {
-  const count = Math.max(0, Math.min(5, Number(n) || 0));
-  return "★".repeat(count) + "☆".repeat(5 - count);
-}
-
-function renderRatingAndComments() {
-  const listEl = document.getElementById("customerCommentsList");
-  const avgNumEl = document.getElementById("liveAvgRatingNum");
-  const starsEl = document.getElementById("liveRatingStars");
-  const metaEl = document.getElementById("liveRatingMeta");
-  const ownerCntEl = document.getElementById("ownerCommentCount");
-  const modListEl = document.getElementById("ownerCommentsModList");
-
-  const totalCount = storeComments.length;
-  const sumStars = storeComments.reduce((s, c) => s + (Number(c.stars) || 0), 0);
-  const avg = totalCount ? (sumStars / totalCount).toFixed(1) : "0.0";
-  const roundedStars = totalCount ? Math.round(sumStars / totalCount) : 0;
-
-  if (avgNumEl) avgNumEl.textContent = avg;
-  if (starsEl) starsEl.textContent = starsText(roundedStars);
-  if (metaEl) {
-    metaEl.textContent = totalCount
-      ? `${avg} / 5.0 average • ${totalCount} website review${totalCount === 1 ? "" : "s"}`
-      : "No website ratings yet • Be the first to rate!";
-  }
-  if (ownerCntEl) ownerCntEl.textContent = totalCount;
-
-  if (listEl) {
-    listEl.innerHTML = storeComments.length ? storeComments.map(c => `
-      <div class="comment-card">
-        <div class="comment-head">
-          <span class="comment-author">${escapeHtml(c.name)}</span>
-          <span class="comment-stars">${starsText(c.stars)}</span>
-        </div>
-        <p class="comment-text">${escapeHtml(c.text)}</p>
-        <div class="comment-date">${escapeHtml(c.date)}</div>
-      </div>
-    `).join("") : `<p style="color:var(--muted);font-size:12.5px;margin:4px 0;">No website reviews yet. Share your feedback to leave the first rating.</p>`;
-  }
-
-  if (modListEl) {
-    modListEl.innerHTML = storeComments.length ? storeComments.map(c => `
-      <div class="owner-stock-row">
-        <div style="flex:1;min-width:200px;">
-          <strong style="font-size:13px;">${escapeHtml(c.name)}</strong> <span class="comment-stars">${starsText(c.stars)}</span><br>
-          <span style="font-size:12px;color:var(--muted);">${escapeHtml(c.text)}</span><br>
-          <small style="color:#64748b;">${escapeHtml(c.date)}</small>
-        </div>
-        <button type="button" class="btn-danger" onclick="deleteCustomerComment(${Number(c.id)})">Delete Comment</button>
-      </div>
-    `).join("") : `<p style="color:var(--muted);font-size:12.5px;">No website comments yet.</p>`;
-  }
-}
-
-function addCustomerComment() {
-  const nameInput = document.getElementById("reviewerNameInput");
-  const starsSelect = document.getElementById("reviewerStarsSelect");
-  const commentInput = document.getElementById("reviewerCommentInput");
-
-  const name = (nameInput.value || "").trim();
-  const stars = Number(starsSelect.value) || 5;
-  const text = (commentInput.value || "").trim();
-
-  if (!name) return alert("Please enter your name.");
-  if (!text) return alert("Please write your comment.");
-
-  const newReview = {
-    id: Date.now(), name, stars, text,
-    date: `Website Review • ${getLocalDateISO()}`
-  };
-  storeComments.unshift(newReview);
-  localStorage.setItem("satvik_apo_v22_comments", JSON.stringify(storeComments));
-  syncToGoogleSheet({ action: "saveReview", review: newReview });
-
-  nameInput.value = "";
-  commentInput.value = "";
-  starsSelect.value = "5";
-  renderRatingAndComments();
-}
-
-function deleteCustomerComment(commentId) {
-  const target = storeComments.find(c => c.id === commentId);
-  if (!target) return;
-  if (!confirm(`Delete comment by "${target.name}"?`)) return;
-  storeComments = storeComments.filter(c => c.id !== commentId);
-  localStorage.setItem("satvik_apo_v22_comments", JSON.stringify(storeComments));
-  renderRatingAndComments();
-}
-
+/* ---------------- VISIT SHOP & STORE NOTICE ---------------- */
 function renderVisitShopBanners() {
-  const html = `
-    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;">
-      <span>Visit Our Amul Franchise Store</span>
-      <span class="status-badge s-rejected">BOOKING DISABLED</span>
-    </div>
-    <div style="font-size:12.5px;margin:6px 0;">
-      ${escapeHtml(visitShopMessage)}<br>
-      <strong>Address:</strong> ${escapeHtml(SHOP_ADDRESS)}
-    </div>
-    <a class="btn-secondary-link" href="${escapeAttr(MAPS_LINK)}" target="_blank">Visit Our Shop — Open Google Maps →</a>
-  `;
-
   ["homeVisitShopBanner", "menuVisitShopBanner", "cartVisitShopBanner"].forEach(id => {
     const el = document.getElementById(id);
-    if (el) {
-      el.innerHTML = html;
-      el.style.display = bookingManuallyDisabled ? "block" : "none";
+    if (!el) return;
+    if (!bookingManuallyDisabled) {
+      el.style.display = "none";
+      return;
     }
+    el.style.display = "flex";
+    el.innerHTML = `
+      <div>
+        <strong>Visit Our Amul Franchise Store</strong><br>
+        <span>${escapeHtml(visitShopMessage)}</span>
+      </div>
+      <a class="btn-secondary-link" href="${escapeAttr(MAPS_LINK)}" target="_blank" rel="noopener noreferrer">Google Maps →</a>
+    `;
   });
 
-  const homeCta = document.getElementById("homeCtaBtn");
-  if (homeCta) homeCta.textContent = bookingManuallyDisabled ? "Visit Our Shop — View Address & Menu →" : "Order Now — 5-Min Pickup Menu →";
-
-  const placeBtn = document.getElementById("placeRegularOrderBtn");
-  if (placeBtn) {
-    placeBtn.disabled = bookingManuallyDisabled;
-    placeBtn.textContent = bookingManuallyDisabled ? "Booking Disabled — Visit Our Shop" : "Book Regular Order (7:30 AM – 10:00 PM)";
-  }
-
-  const footerBtn = document.getElementById("footerActionBtn");
-  if (footerBtn) footerBtn.textContent = bookingManuallyDisabled ? "Visit Our Shop →" : "Cart & Book →";
-
-  const statusLabel = document.getElementById("ownerBookingStatusLabel");
+  const statusLbl = document.getElementById("ownerBookingStatusLabel");
   const toggleBtn = document.getElementById("toggleBookingBtn");
-  if (statusLabel && toggleBtn) {
-    if (bookingManuallyDisabled) {
-      statusLabel.className = "status-badge s-rejected";
-      statusLabel.textContent = "DISABLED (SHOWING \"VISIT OUR SHOP\")";
-      toggleBtn.className = "btn-green";
-      toggleBtn.textContent = "Enable Booking Again";
-    } else {
-      statusLabel.className = "status-badge s-paid";
-      statusLabel.textContent = "BOOKING ENABLED";
-      toggleBtn.className = "btn-danger";
-      toggleBtn.textContent = "Disable Booking (Show \"Visit Our Shop\")";
-    }
-  }
-
   const msgInput = document.getElementById("ownerVisitShopMsgInput");
   if (msgInput && document.activeElement !== msgInput) msgInput.value = visitShopMessage;
+  if (statusLbl) {
+    statusLbl.className = "status-badge " + (bookingManuallyDisabled ? "s-rejected" : "s-paid");
+    statusLbl.textContent = bookingManuallyDisabled ? 'BOOKING DISABLED ("VISIT OUR SHOP")' : "BOOKING ENABLED";
+  }
+  if (toggleBtn) {
+    toggleBtn.className = bookingManuallyDisabled ? "btn-green" : "btn-danger";
+    toggleBtn.textContent = bookingManuallyDisabled ? "Enable Online Booking" : 'Disable Booking (Show "Visit Our Shop")';
+  }
+}
+
+function saveVisitShopMessage() {
+  if (!ownerUnlocked) return alert("Only Owner can edit this message.");
+  const val = (document.getElementById("ownerVisitShopMsgInput").value || "").trim();
+  visitShopMessage = val || DEFAULT_VISIT_SHOP_MSG;
+  localStorage.setItem("satvik_apo_v22_visit_shop_msg", visitShopMessage);
+  renderVisitShopBanners();
+  alert("Visit Our Shop message updated.");
 }
 
 function toggleManualBookingDisabled() {
   if (!ownerUnlocked) return alert("Only Owner can change booking status.");
   bookingManuallyDisabled = !bookingManuallyDisabled;
-  localStorage.setItem("satvik_apo_v22_booking_disabled", String(bookingManuallyDisabled));
+  localStorage.setItem("satvik_apo_v22_booking_disabled", bookingManuallyDisabled ? "1" : "0");
   renderAll();
-}
-
-function saveVisitShopMessage() {
-  if (!ownerUnlocked) return alert("Only Owner can edit this message.");
-  const val = document.getElementById("ownerVisitShopMsgInput").value.trim();
-  visitShopMessage = val || DEFAULT_VISIT_SHOP_MSG;
-  localStorage.setItem("satvik_apo_v22_visit_msg", visitShopMessage);
-  renderVisitShopBanners();
-  alert("\"Visit Our Shop\" message saved.");
-}
-
-function compressImageFile(file, maxSize = 260, quality = 0.78) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        let w = img.width, h = img.height;
-        if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
-        else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
-        canvas.width = w || maxSize;
-        canvas.height = h || maxSize;
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = ev.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-async function addNewProductFromOwner() {
-  if (!ownerUnlocked) return alert("Only Owner can add products.");
-  const name = document.getElementById("newProdName").value.trim();
-  const pack = document.getElementById("newProdPack").value.trim() || "Standard Pack";
-  const cat = document.getElementById("newProdCat").value;
-  const subcat = document.getElementById("newProdSubcat").value.trim() || "General";
-  const price = Number(document.getElementById("newProdPrice").value);
-  const fileInput = document.getElementById("newProdPicFile");
-
-  if (!name) return alert("Please enter product name.");
-  if (!price || price <= 0) return alert("Please enter valid MRP amount greater than 0.");
-
-  let customPic = null;
-  if (fileInput && fileInput.files && fileInput.files[0]) {
-    try { customPic = await compressImageFile(fileInput.files[0]); }
-    catch { return alert("Could not read uploaded photo."); }
-  }
-
-  const nextId = items.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
-  items.unshift({
-    id: nextId, cat, subcat, name, pack, price,
-    stockStatus: "IN_STOCK", picKey: defaultPicForCat(cat), customPic
-  });
-
-  document.getElementById("newProdName").value = "";
-  document.getElementById("newProdPack").value = "";
-  document.getElementById("newProdSubcat").value = "";
-  document.getElementById("newProdPrice").value = "";
-  if (fileInput) fileInput.value = "";
-  save();
-}
-
-function updateItemPrice(id) {
-  if (!ownerUnlocked) return alert("Only Owner can update MRP.");
-  const input = document.getElementById(`mrpInput_${id}`);
-  if (!input) return;
-  const newPrice = Number(input.value);
-  if (!newPrice || newPrice <= 0) return alert("Please enter a valid MRP greater than 0.");
-  items = items.map(x => x.id === id ? { ...x, price: newPrice } : x);
-  save();
-}
-
-function setItemStockStatus(id, stockStatus) {
-  if (!ownerUnlocked) return alert("Only Owner can update stock status.");
-  items = items.map(x => x.id === id ? { ...x, stockStatus, inStock: stockStatus !== "OUT_OF_STOCK" } : x);
-  save();
-}
-
-function triggerItemPicUpload(id) {
-  if (!ownerUnlocked) return alert("Only Owner can upload item photo.");
-  pendingUploadItemId = id;
-  const fileEl = document.getElementById("ownerPicFileInput");
-  if (fileEl) { fileEl.value = ""; fileEl.click(); }
-}
-
-async function handleOwnerPicUpload(event) {
-  const file = event.target.files && event.target.files[0];
-  const itemId = pendingUploadItemId;
-  pendingUploadItemId = null;
-  if (!file || !itemId) return;
-  try {
-    const dataUrl = await compressImageFile(file);
-    items = items.map(x => x.id === itemId ? { ...x, customPic: dataUrl } : x);
-    save();
-  } catch {
-    alert("Unable to upload image.");
-  }
-}
-
-function resetItemPic(id) {
-  if (!ownerUnlocked) return alert("Only Owner can reset photo.");
-  items = items.map(x => x.id === id ? { ...x, customPic: null } : x);
-  save();
-}
-
-function removeItem(id) {
-  if (!ownerUnlocked) return alert("Only Owner can remove items.");
-  const target = items.find(x => x.id === id);
-  if (!target) return;
-  if (!confirm(`Remove "${target.name} (${target.pack})" from store?`)) return;
-  items = items.filter(x => x.id !== id);
-  delete cart[id];
-  delete bulkBasket[id];
-  favouriteItemIds = favouriteItemIds.filter(x => Number(x) !== Number(id));
-  localStorage.setItem("satvik_apo_v22_favs", JSON.stringify(favouriteItemIds));
-  save();
-}
-
-function getLocalDateISO(d = new Date()) {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
-
-function getOrderDateISO(o) {
-  if (o.createdDate) return o.createdDate;
-  if (o.scheduledDate) return o.scheduledDate;
-  return getLocalDateISO(new Date());
-}
-
-function toggleCustomDateAndRender() {
-  const period = (document.getElementById("ownerPeriodSelect") || {}).value || "ALL_TIME";
-  const box = document.getElementById("customDateRangeBox");
-  if (box) box.style.display = period === "CUSTOM" ? "grid" : "none";
-  const today = getLocalDateISO();
-  const fromEl = document.getElementById("ownerFromDate");
-  const toEl = document.getElementById("ownerToDate");
-  if (fromEl && !fromEl.value) fromEl.value = today;
-  if (toEl && !toEl.value) toEl.value = today;
-  renderOrders();
-}
-
-function getOwnerFilteredOrders() {
-  const typeSel = (document.getElementById("ownerTypeSelect") || {}).value || "ALL";
-  const periodSel = (document.getElementById("ownerPeriodSelect") || {}).value || "ALL_TIME";
-  const fromDate = (document.getElementById("ownerFromDate") || {}).value || "";
-  const toDate = (document.getElementById("ownerToDate") || {}).value || "";
-  const ownerQuery = (document.getElementById("ownerOrderSearch") || {}).value || "";
-
-  const todayStr = getLocalDateISO(new Date());
-  const monthPrefix = todayStr.slice(0, 7);
-  const yearPrefix = todayStr.slice(0, 4);
-
-  const periodAndTypeMatched = orders.filter(o => {
-    const orderDate = getOrderDateISO(o);
-    let matchesPeriod = true;
-    if (periodSel === "TODAY") matchesPeriod = orderDate === todayStr;
-    else if (periodSel === "THIS_MONTH") matchesPeriod = orderDate.startsWith(monthPrefix);
-    else if (periodSel === "THIS_YEAR") matchesPeriod = orderDate.startsWith(yearPrefix);
-    else if (periodSel === "CUSTOM") {
-      if (fromDate && orderDate < fromDate) matchesPeriod = false;
-      if (toDate && orderDate > toDate) matchesPeriod = false;
-    }
-
-    const effectiveTypeFilter = typeSel !== "ALL" ? typeSel : ownerOrderFilter;
-    const matchesType =
-      effectiveTypeFilter === "ALL" ||
-      (effectiveTypeFilter === "PAID" && o.status === "PAID") ||
-      ((o.type || "REGULAR") === effectiveTypeFilter);
-
-    return matchesPeriod && matchesType;
-  });
-
-  return filterOrdersList(periodAndTypeMatched, ownerQuery, "ALL", "ALL", "");
-}
-
-function renderOwnerReportSummary(filteredList) {
-  const box = document.getElementById("ownerReportSummary");
-  const hisabEl = document.getElementById("ownerCashUpiHisab");
-  const itemSoldEl = document.getElementById("ownerItemSoldSummary");
-
-  const count = filteredList.length;
-  const grossSum = filteredList.reduce((s, o) => s + (o.gross ?? o.total ?? 0), 0);
-  const discountSum = filteredList.reduce((s, o) => s + (o.discount || 0), 0);
-  const netSum = filteredList.reduce((s, o) => s + (o.total ?? 0), 0);
-
-  if (box) {
-    box.innerHTML = `
-      <div class="summary-cell"><span>Filtered Orders</span><strong>${count}</strong></div>
-      <div class="summary-cell"><span>Gross MRP</span><strong>₹${grossSum}</strong></div>
-      <div class="summary-cell"><span>Total Discount</span><strong>−₹${discountSum}</strong></div>
-      <div class="summary-cell"><span>Net Order Value</span><strong>₹${netSum}</strong></div>
-    `;
-  }
-
-  const paidList = filteredList.filter(o => o.status === "PAID");
-  const upiPaidList = paidList.filter(o => (o.paymentMode || "UPI") === "UPI");
-  const cashPaidList = paidList.filter(o => o.paymentMode === "CASH");
-  const activeUnpaidList = filteredList.filter(o => o.status !== "PAID" && o.status !== "REJECTED");
-
-  const upiSum = upiPaidList.reduce((s, o) => s + (o.total ?? 0), 0);
-  const cashSum = cashPaidList.reduce((s, o) => s + (o.total ?? 0), 0);
-  const totalCollectedSum = upiSum + cashSum;
-  const pendingDueSum = activeUnpaidList.reduce((s, o) => s + (o.total ?? 0), 0);
-
-  if (hisabEl) {
-    hisabEl.innerHTML = `
-      <div class="hisab-box">
-        <span>Cash Collected (${cashPaidList.length})</span>
-        <strong style="color:#991b1b;">₹${cashSum}</strong>
-      </div>
-      <div class="hisab-box">
-        <span>UPI / Online (${upiPaidList.length})</span>
-        <strong style="color:var(--green);">₹${upiSum}</strong>
-      </div>
-      <div class="hisab-box">
-        <span>Total Cash + UPI</span>
-        <strong style="color:var(--red-dark);">₹${totalCollectedSum}</strong>
-      </div>
-      <div class="hisab-box">
-        <span>Pending / Due (${activeUnpaidList.length})</span>
-        <strong style="color:var(--amber);">₹${pendingDueSum}</strong>
-      </div>
-    `;
-  }
-
-  if (itemSoldEl) {
-    const qtyMap = {};
-    filteredList.filter(o => o.status !== "REJECTED").forEach(o => {
-      (o.items || []).forEach(it => {
-        const key = `${it.name} (${it.pack})`;
-        if (!qtyMap[key]) qtyMap[key] = { qty: 0, amount: 0 };
-        qtyMap[key].qty += Number(it.qty) || 0;
-        qtyMap[key].amount += (Number(it.price) || 0) * (Number(it.qty) || 0);
-      });
-    });
-    const entries = Object.entries(qtyMap);
-    itemSoldEl.innerHTML = `<div style="font-weight:900;color:var(--red-dark);margin-bottom:6px;">Item-Wise Quantity Hisab (Non-Rejected Orders)</div>` + (
-      entries.length
-        ? entries.map(([label, info]) => `
-            <div style="display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;">
-              <span><strong>${escapeHtml(label)}</strong></span>
-              <span>Qty: <strong>${info.qty}</strong> • ₹${info.amount}</span>
-            </div>
-          `).join("")
-        : `<div style="color:var(--muted);font-size:12.5px;">No active item quantities in selected filter.</div>`
-    );
-  }
-}
-
-function csvEscape(val) {
-  return `"${String(val ?? "").replace(/"/g, '""')}"`;
-}
-
-function exportOrdersCSV(useFiltered = true) {
-  const listToExport = useFiltered ? getOwnerFilteredOrders() : orders;
-  if (!listToExport.length) return alert("No orders available to export.");
-  const headers = [
-    "Order ID", "Token", "Type", "Order Date", "Scheduled Date", "Customer Name", "Phone",
-    "Items", "Gross MRP (INR)", "Discount (INR)", "Net Payable (INR)", "Payment Mode", "Status"
-  ];
-  const rows = listToExport.map(o => [
-    o.id, getCounterToken(o), o.type || "REGULAR", getOrderDateISO(o), o.scheduledDate || "", o.name || "", o.phone || "",
-    (o.items || []).map(i => `${i.name} (${i.pack}) x${i.qty}`).join("; "),
-    o.gross ?? o.total ?? 0, o.discount || 0, o.total ?? 0, o.paymentMode || "-", o.status || ""
-  ]);
-  const csvContent = "\uFEFF" + [headers, ...rows].map(r => r.map(csvEscape).join(",")).join("\n");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Satvik_Dairy_${useFiltered ? "Filtered" : "All"}_Orders_${getLocalDateISO()}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
-function exportOrdersJSON() {
-  const payload = {
-    exportedAt: new Date().toISOString(),
-    store: "Satvik Dairy (Amul Franchise Store)",
-    storeNotice, bookingManuallyDisabled, visitShopMessage, orders, subscriptions
-  };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Satvik_Dairy_Backup_${getLocalDateISO()}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 }
 
 function renderStoreNotice() {
@@ -2269,91 +619,58 @@ function renderStoreNotice() {
 
 function saveStoreNotice() {
   if (!ownerUnlocked) return alert("Only Owner can edit store notice.");
-  const val = document.getElementById("ownerNoticeInput").value.trim();
+  const val = (document.getElementById("ownerNoticeInput").value || "").trim();
   storeNotice = val || DEFAULT_NOTICE;
   localStorage.setItem("satvik_apo_v22_notice", storeNotice);
   renderStoreNotice();
   alert("Store Notice updated.");
 }
 
-function showBulkFeedback(msg) {
-  const el = document.getElementById("bulkAddFeedback");
-  if (!el) return;
-  el.textContent = msg;
-  el.style.display = "block";
+/* ---------------- SHARE STORE CARD ---------------- */
+function shareStoreCard() {
+  const shareText = `Satvik Dairy — Amul Franchise Store\n“Shudhta ka vaada Amul ke saath”\n100% Real & Fresh Amul Products • Open: 7:00 AM – 10:30 PM\nAddress: ${SHOP_ADDRESS}\nMaps: ${MAPS_LINK}`;
+  if (navigator.share) {
+    navigator.share({
+      title: "Satvik Dairy — Amul Franchise Store",
+      text: shareText,
+      url: window.location.href
+    }).catch(() => {});
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(`${shareText}\nLink: ${window.location.href}`).then(() => {
+      alert("Store card details & link copied!");
+    }).catch(() => {
+      alert(shareText);
+    });
+  } else {
+    alert(shareText);
+  }
 }
 
-function saveCustomerProfile(name, phone, waPhone) {
-  if (!name && !phone) return;
-  customerProfile = {
-    name: name || (customerProfile && customerProfile.name) || "",
-    phone: phone || (customerProfile && customerProfile.phone) || "",
-    waPhone: waPhone || phone || (customerProfile && customerProfile.waPhone) || ""
-  };
-  localStorage.setItem("satvik_apo_v22_profile", JSON.stringify(customerProfile));
-  applySavedProfileToInputs(false);
+/* ---------------- CUSTOMER TOAST & TIMINGS ---------------- */
+function dismissCustomerStatusToast() {
+  const el = document.getElementById("customerStatusToast");
+  if (el) el.style.display = "none";
+  if (customerToastTimer) clearTimeout(customerToastTimer);
 }
 
-function clearSavedProfile() {
-  customerProfile = null;
-  localStorage.removeItem("satvik_apo_v22_profile");
-  ["custName", "custPhone", "bulkCustName", "bulkCustPhone", "subNameInput", "subPhoneInput"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = "";
-  });
-  renderProfileBars();
-  renderInstantQuickOrderBar();
-}
+function showCustomerStatusNotification(order, statusLabel) {
+  if (!order) return;
+  const key = `${order.id}:${statusLabel}`;
+  if (lastOrderToastState[order.id] === key) return;
+  lastOrderToastState[order.id] = key;
 
-function applySavedProfileToInputs(overwriteIfEmptyOnly = true) {
-  if (!customerProfile) return;
-  const cn = document.getElementById("custName");
-  const cp = document.getElementById("custPhone");
-  const bn = document.getElementById("bulkCustName");
-  const bp = document.getElementById("bulkCustPhone");
-  const sn = document.getElementById("subNameInput");
-  const sp = document.getElementById("subPhoneInput");
-  const lk = document.getElementById("customerMobileLookup");
-
-  if (cn && (!overwriteIfEmptyOnly || !cn.value) && customerProfile.name) cn.value = customerProfile.name;
-  if (cp && (!overwriteIfEmptyOnly || !cp.value) && customerProfile.phone) cp.value = customerProfile.phone;
-  if (bn && (!overwriteIfEmptyOnly || !bn.value) && customerProfile.name) bn.value = customerProfile.name;
-  if (bp && (!overwriteIfEmptyOnly || !bp.value) && customerProfile.phone) bp.value = customerProfile.phone;
-  if (sn && (!overwriteIfEmptyOnly || !sn.value) && customerProfile.name) sn.value = customerProfile.name;
-  if (sp && (!overwriteIfEmptyOnly || !sp.value) && customerProfile.phone) sp.value = customerProfile.phone;
-  if (lk && (!overwriteIfEmptyOnly || !lk.value) && customerProfile.phone) lk.value = customerProfile.phone;
-}
-
-function renderProfileBars() {
-  const html = customerProfile && (customerProfile.name || customerProfile.phone)
-    ? `<span>Saved Profile: <strong>${escapeHtml(customerProfile.name || "Customer")}</strong> • ${escapeHtml(customerProfile.phone || "")}</span><button type="button" class="btn-small" onclick="clearSavedProfile()">Clear Saved</button>`
-    : "";
-  ["cartProfileBar", "bulkProfileBar"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) { el.innerHTML = html; el.style.display = html ? "flex" : "none"; }
-  });
-}
-
-function getLastRegularOrder() {
-  return orders.find(o => (o.type || "REGULAR") !== "BULK" && o.status !== "REJECTED");
-}
-
-function renderLastOrderBanners() {
-  const lastReg = getLastRegularOrder();
-  const html = lastReg ? `
-    <div>
-      <strong>Quick Repeat Last Order (#${escapeHtml(lastReg.id)} • ₹${Number(lastReg.total || 0)})</strong><br>
-      <small>${lastReg.items.map(i => `${escapeHtml(i.name)} x${Number(i.qty || 0)}`).join(", ")}</small>
-    </div>
-    <button type="button" class="btn-primary" style="width:auto;padding:8px 13px;font-size:12px;" onclick="oneTapRepeat('${escapeAttr(lastReg.id)}')">
-      Repeat Last Order →
-    </button>
-  ` : "";
-
-  ["menuLastOrderBanner", "cartLastOrderBanner"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) { el.innerHTML = html; el.style.display = lastReg && !bookingManuallyDisabled ? "flex" : "none"; }
-  });
+  const el = document.getElementById("customerStatusToast");
+  const txt = document.getElementById("customerStatusToastText");
+  if (el && txt) {
+    txt.textContent = `Order #${order.id} (${order.name}): Status → ${statusLabel}`;
+    el.style.display = "flex";
+    if (customerToastTimer) clearTimeout(customerToastTimer);
+    customerToastTimer = setTimeout(() => {
+      el.style.display = "none";
+    }, 7000);
+  }
 }
 
 function isRegularOrderWindowOpen() {
@@ -2361,6 +678,30 @@ function isRegularOrderWindowOpen() {
   const now = new Date();
   const mins = now.getHours() * 60 + now.getMinutes();
   return mins >= (7 * 60 + 30) && mins <= (22 * 60);
+}
+
+function renderSmartPickupSlotBanner() {
+  const banner = document.getElementById("smartSlotBanner");
+  const slotSel = document.getElementById("pickupSlot");
+  if (!banner) return;
+  const now = new Date();
+  const h = now.getHours();
+  let rec = "Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)";
+  let note = "Express 5-Min Counter Pickup is ready during shop hours (7:00 AM – 10:30 PM).";
+  if (h < 12) {
+    rec = "Morning Pickup (7:00 AM – 12:00 PM)";
+    note = "Morning slot active — fresh milk & dahi available for quick pickup.";
+  } else if (h < 17) {
+    rec = "Afternoon Pickup (12:00 PM – 5:00 PM)";
+    note = "Afternoon slot active — chilled dairy, ice cream & sweets ready at counter.";
+  } else {
+    rec = "Evening Pickup (5:00 PM – 10:30 PM)";
+    note = "Evening slot active — shop open till 10:30 PM (regular online orders till 10:00 PM).";
+  }
+  banner.textContent = `Smart Slot Tip: ${note}`;
+  if (slotSel && !slotSel.dataset.userPicked) {
+    slotSel.value = rec;
+  }
 }
 
 function renderTimingBanners() {
@@ -2391,6 +732,1261 @@ function renderTimingBanners() {
   renderInstantQuickOrderBar();
 }
 
+/* ---------------- PROFILE, FAVOURITES & QUICK REORDER ---------------- */
+function saveCustomerProfile(name, phone, waPhone) {
+  if (!name && !phone) return;
+  customerProfile = {
+    name: name || (customerProfile && customerProfile.name) || "",
+    phone: phone || (customerProfile && customerProfile.phone) || "",
+    waPhone: waPhone || phone || (customerProfile && customerProfile.waPhone) || ""
+  };
+  localStorage.setItem("satvik_apo_v22_profile", JSON.stringify(customerProfile));
+  applySavedProfileToInputs(false);
+}
+
+function clearSavedProfile() {
+  customerProfile = null;
+  localStorage.removeItem("satvik_apo_v22_profile");
+  ["custName", "custPhone", "bulkCustName", "bulkCustPhone", "subNameInput", "subPhoneInput"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  renderProfileBars();
+  renderInstantQuickOrderBar();
+}
+
+function applySavedProfileToInputs(overwriteIfEmptyOnly = true) {
+  if (!customerProfile) return;
+  const map = [
+    ["custName", customerProfile.name],
+    ["custPhone", customerProfile.phone],
+    ["bulkCustName", customerProfile.name],
+    ["bulkCustPhone", customerProfile.phone],
+    ["subNameInput", customerProfile.name],
+    ["subPhoneInput", customerProfile.phone],
+    ["customerMobileLookup", customerProfile.phone]
+  ];
+  map.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && val && (!overwriteIfEmptyOnly || !el.value)) el.value = val;
+  });
+}
+
+function renderProfileBars() {
+  const html = customerProfile && (customerProfile.name || customerProfile.phone)
+    ? `<span>Saved Profile: <strong>${escapeHtml(customerProfile.name || "Customer")}</strong> • ${escapeHtml(customerProfile.phone || "")}</span><button type="button" class="btn-small" onclick="clearSavedProfile()">Clear Saved</button>`
+    : "";
+  ["cartProfileBar", "bulkProfileBar"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.innerHTML = html; el.style.display = html ? "flex" : "none"; }
+  });
+}
+
+function getLastRegularOrder() {
+  return orders.find(o => (o.type || "REGULAR") !== "BULK" && o.status !== "REJECTED");
+}
+
+function renderLastOrderBanners() {
+  const lastReg = getLastRegularOrder();
+  const html = lastReg ? `
+    <div>
+      <strong>Quick Repeat Last Order (#${escapeHtml(lastReg.id)} • ₹${Number(lastReg.total || 0)})</strong><br>
+      <small>${(lastReg.items || []).map(i => `${escapeHtml(i.name)} x${Number(i.qty || 0)}`).join(", ")}</small>
+    </div>
+    <button type="button" class="btn-primary" style="width:auto;padding:8px 13px;font-size:12px;" onclick="oneTapRepeat('${escapeAttr(lastReg.id)}')">
+      Repeat Last Order →
+    </button>
+  ` : "";
+
+  ["menuLastOrderBanner", "cartLastOrderBanner"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.innerHTML = html; el.style.display = lastReg && !bookingManuallyDisabled ? "flex" : "none"; }
+  });
+}
+
+function isFavouriteItem(id) {
+  return customerFavourites.includes(Number(id));
+}
+
+function toggleFavouriteItem(id) {
+  const numId = Number(id);
+  if (customerFavourites.includes(numId)) {
+    customerFavourites = customerFavourites.filter(x => x !== numId);
+  } else {
+    customerFavourites.push(numId);
+  }
+  localStorage.setItem("satvik_apo_v22_favs", JSON.stringify(customerFavourites));
+  renderQuickReorderAndFavourites();
+  renderMenu();
+}
+
+function renderQuickReorderAndFavourites() {
+  const listEl = document.getElementById("quickReorderFavList");
+  const badgeEl = document.getElementById("favCountBadge");
+  if (!listEl) return;
+  if (badgeEl) badgeEl.textContent = `${customerFavourites.length} Favourite${customerFavourites.length === 1 ? "" : "s"}`;
+
+  const recentIds = [];
+  orders.slice(0, 5).forEach(o => {
+    (o.items || []).forEach(it => {
+      const nId = Number(it.id);
+      if (!recentIds.includes(nId)) recentIds.push(nId);
+    });
+  });
+
+  const combinedIds = [...new Set([...customerFavourites.map(Number), ...recentIds])].slice(0, 6);
+  const picked = combinedIds.map(id => items.find(m => Number(m.id) === id)).filter(Boolean);
+
+  if (!picked.length) {
+    listEl.innerHTML = `<p style="color:var(--muted);font-size:12.5px;margin:0;">Tap ♡ on any item below to save it as a favourite for 1-tap quick add.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = picked.map(it => {
+    const st = normalizeStockStatus(it);
+    const isFav = isFavouriteItem(it.id);
+    return `
+      <div class="quick-fav-chip">
+        <div>
+          <div style="font-size:12.5px;font-weight:800;">${escapeHtml(it.name)}</div>
+          <div style="font-size:11px;color:var(--muted);">${escapeHtml(it.pack)} • ₹${Number(it.price || 0)}</div>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button type="button" class="fav-heart-btn ${isFav ? "active" : ""}" onclick="toggleFavouriteItem(${Number(it.id)})">${isFav ? "♥" : "♡"}</button>
+          ${st === "OUT_OF_STOCK" || bookingManuallyDisabled
+            ? `<span style="font-size:11px;color:#b91c1c;font-weight:700;">Unavailable</span>`
+            : `<button type="button" class="add-btn" onclick="changeQty(${Number(it.id)}, 1)">+ Add</button>`}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderInstantQuickOrderBar() {
+  const bar = document.getElementById("instantQuickOrderBar");
+  const sumEl = document.getElementById("instantQuickOrderSummary");
+  const footerBtn = document.getElementById("footerInstantBtn");
+  if (!bar) return;
+
+  const cartList = getCart();
+  const lastReg = getLastRegularOrder();
+  const canInstant = !bookingManuallyDisabled && isRegularOrderWindowOpen() && (cartList.length > 0 || Boolean(lastReg));
+
+  if (footerBtn) footerBtn.style.display = canInstant ? "inline-block" : "none";
+  if (!canInstant) {
+    bar.style.display = "none";
+    return;
+  }
+
+  bar.style.display = "flex";
+  if (cartList.length > 0) {
+    const tot = cartList.reduce((s, x) => s + x.sub, 0);
+    sumEl.textContent = `Current Cart: ${cartList.length} item(s) • Total MRP ₹${tot}`;
+  } else if (lastReg) {
+    sumEl.textContent = `Repeat #${lastReg.id}: ${lastReg.items.map(i => `${i.name} x${i.qty}`).join(", ")} (₹${lastReg.total})`;
+  }
+}
+
+function instantQuickOrder() {
+  if (bookingManuallyDisabled) return alert("Visit Our Shop — Online regular booking is currently disabled.");
+  if (!isRegularOrderWindowOpen()) return alert("Regular orders are accepted only between 7:30 AM and 10:00 PM.");
+
+  let list = getCart();
+  if (!list.length) {
+    const lastReg = getLastRegularOrder();
+    if (!lastReg) return alert("Add items to cart or place an order first.");
+    list = (lastReg.items || []).map(it => {
+      const catIt = items.find(m => Number(m.id) === Number(it.id));
+      return catIt && normalizeStockStatus(catIt) !== "OUT_OF_STOCK"
+        ? { id: catIt.id, name: catIt.name, pack: catIt.pack, cat: catIt.cat, price: catIt.price, qty: it.qty, sub: catIt.price * it.qty }
+        : null;
+    }).filter(Boolean);
+  }
+  if (!list.length) return alert("No available items to book.");
+
+  const nameInput = document.getElementById("custName");
+  const phoneInput = document.getElementById("custPhone");
+  const name = (nameInput.value || (customerProfile && customerProfile.name) || "").trim();
+  const phone = (phoneInput.value || (customerProfile && customerProfile.phone) || "").trim();
+  if (!name || phone.length < 10) {
+    showPage("cart");
+    return alert("Please enter your Name and 10-digit Mobile Number for Instant Quick Order.");
+  }
+  nameInput.value = name;
+  phoneInput.value = phone;
+  saveCustomerProfile(name, phone, phone);
+
+  const slot = document.getElementById("pickupSlot").value || "Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)";
+  const tot = list.reduce((s, x) => s + x.sub, 0);
+  const randNum = Math.floor(1000 + Math.random() * 9000);
+  const newOrder = {
+    id: "APO" + randNum,
+    counterToken: "PK-" + String(randNum).slice(-3),
+    type: "REGULAR",
+    createdDate: getLocalDateISO(),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    name,
+    phone,
+    slot,
+    items: list,
+    gross: tot,
+    discount: 0,
+    total: tot,
+    status: "PENDING"
+  };
+  orders.unshift(newOrder);
+  cart = {};
+  save();
+  syncToGoogleSheet({ action: "saveOrder", order: newOrder });
+  if (hasAnyOperatorAccess()) {
+    triggerIncomingOrderAlert(newOrder, "NEW_ORDER");
+  }
+  showPage("cart");
+  alert(`Instant Order #${newOrder.id} sent to Satvik Dairy! Waiting for Owner/Staff acceptance.`);
+}
+
+/* ---------------- STOCK & ITEM HELPERS ---------------- */
+function normalizeStockStatus(item) {
+  const st = (item && item.stockStatus) || "IN_STOCK";
+  if (st === "LOW_STOCK" || st === "OUT_OF_STOCK" || st === "IN_STOCK") return st;
+  return "IN_STOCK";
+}
+
+function getStockBadgeHtml(item) {
+  const st = normalizeStockStatus(item);
+  if (st === "OUT_OF_STOCK") return `<span class="stock-pill st-out">Out of Stock</span>`;
+  if (st === "LOW_STOCK") return `<span class="stock-pill st-low">Low Stock</span>`;
+  return `<span class="stock-pill st-in">In Stock</span>`;
+}
+
+function renderItemPic(item) {
+  if (item && item.customPic) {
+    return `<img src="${escapeAttr(item.customPic)}" alt="${escapeAttr(item.name)}" />`;
+  }
+  return PICS[(item && item.picKey) || "milk"] || PICS.milk;
+}
+
+function getCounterToken(order) {
+  if (order && order.counterToken) return order.counterToken;
+  const digits = String((order && order.id) || "000").replace(/\D/g, "").slice(-3).padStart(3, "0");
+  return `PK-${digits}`;
+}
+
+/* ---------------- REVIEWS & RATINGS ---------------- */
+function addCustomerComment() {
+  const name = (document.getElementById("reviewerNameInput").value || "").trim();
+  const stars = Number(document.getElementById("reviewerStarsSelect").value || 5);
+  const text = (document.getElementById("reviewerCommentInput").value || "").trim();
+  if (!name || !text) return alert("Please enter your name and review.");
+
+  comments.unshift({
+    id: "REV-" + Date.now(),
+    name,
+    stars,
+    text,
+    date: getLocalDateISO()
+  });
+  localStorage.setItem("satvik_apo_v22_comments", JSON.stringify(comments));
+  document.getElementById("reviewerCommentInput").value = "";
+  renderRatingAndComments();
+}
+
+function deleteCustomerComment(id) {
+  if (!ownerUnlocked) return alert("Only Owner can delete reviews.");
+  comments = comments.filter(c => c.id !== id);
+  localStorage.setItem("satvik_apo_v22_comments", JSON.stringify(comments));
+  renderRatingAndComments();
+}
+
+function renderRatingAndComments() {
+  const avgEl = document.getElementById("liveAvgRatingNum");
+  const starsEl = document.getElementById("liveRatingStars");
+  const metaEl = document.getElementById("liveRatingMeta");
+  const listEl = document.getElementById("customerCommentsList");
+  const modEl = document.getElementById("ownerCommentsModList");
+  const modCnt = document.getElementById("ownerCommentCount");
+
+  if (modCnt) modCnt.textContent = comments.length;
+
+  if (!comments.length) {
+    if (avgEl) avgEl.textContent = "0.0";
+    if (starsEl) starsEl.textContent = "☆☆☆☆☆";
+    if (metaEl) metaEl.textContent = "No website ratings yet";
+    if (listEl) listEl.innerHTML = `<p style="font-size:12px;color:var(--muted);">Be the first to review Satvik Dairy!</p>`;
+  } else {
+    const avg = comments.reduce((s, c) => s + Number(c.stars || 5), 0) / comments.length;
+    const rounded = Math.round(avg);
+    if (avgEl) avgEl.textContent = avg.toFixed(1);
+    if (starsEl) starsEl.textContent = "★".repeat(rounded) + "☆".repeat(Math.max(0, 5 - rounded));
+    if (metaEl) metaEl.textContent = `Based on ${comments.length} review${comments.length === 1 ? "" : "s"}`;
+    if (listEl) {
+      listEl.innerHTML = comments.map(c => `
+        <div class="comment-item">
+          <div style="display:flex;justify-content:space-between;gap:6px;">
+            <strong>${escapeHtml(c.name)}</strong>
+            <span class="comment-stars">${"★".repeat(Number(c.stars || 5))}${"☆".repeat(Math.max(0, 5 - Number(c.stars || 5)))}</span>
+          </div>
+          <div style="margin-top:3px;">${escapeHtml(c.text)}</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${escapeHtml(c.date || "")}</div>
+        </div>
+      `).join("");
+    }
+  }
+
+  if (modEl) {
+    modEl.innerHTML = comments.length ? comments.map(c => `
+      <div class="order-card">
+        <div><strong>${escapeHtml(c.name)}</strong> • ${"★".repeat(Number(c.stars || 5))} (${escapeHtml(c.date || "")})</div>
+        <div style="font-size:12.5px;margin:4px 0;">${escapeHtml(c.text)}</div>
+        <button type="button" class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="deleteCustomerComment('${escapeAttr(c.id)}')">Delete Review</button>
+      </div>
+    `).join("") : `<p style="font-size:12.5px;color:var(--muted);">No reviews to moderate.</p>`;
+  }
+}
+
+/* ---------------- ABOUT US & PHOTO MANAGER ---------------- */
+function openPhotoLightbox(src, caption) {
+  const backdrop = document.getElementById("photoLightboxBackdrop");
+  const img = document.getElementById("lightboxImg");
+  const cap = document.getElementById("lightboxCaption");
+  if (!backdrop || !img) return;
+  img.src = src;
+  if (cap) cap.textContent = caption || "";
+  backdrop.style.display = "flex";
+}
+
+function closePhotoLightbox() {
+  const backdrop = document.getElementById("photoLightboxBackdrop");
+  if (backdrop) backdrop.style.display = "none";
+}
+
+function renderAboutSection() {
+  const headingEl = document.getElementById("aboutHeadingDisplay");
+  const taglineEl = document.getElementById("aboutTaglineDisplay");
+  const descEl = document.getElementById("aboutDescriptionDisplay");
+  const hiEl = document.getElementById("aboutHighlightsList");
+  const galEl = document.getElementById("aboutPhotoGallery");
+  const cntBadge = document.getElementById("aboutPhotoCountBadge");
+  const editorCard = document.getElementById("aboutOwnerEditorCard");
+
+  if (headingEl) headingEl.textContent = aboutData.heading || DEFAULT_ABOUT_DATA.heading;
+  if (taglineEl) taglineEl.textContent = aboutData.tagline || DEFAULT_ABOUT_DATA.tagline;
+  if (descEl) descEl.textContent = aboutData.description || DEFAULT_ABOUT_DATA.description;
+
+  const highlights = Array.isArray(aboutData.highlights) && aboutData.highlights.length
+    ? aboutData.highlights
+    : DEFAULT_ABOUT_DATA.highlights;
+  if (hiEl) {
+    hiEl.innerHTML = highlights.map(h => `<span class="about-highlight-pill">✓ ${escapeHtml(h)}</span>`).join("");
+  }
+
+  const photos = Array.isArray(aboutData.photos) ? aboutData.photos : [];
+  if (cntBadge) cntBadge.textContent = `${photos.length} Photo${photos.length === 1 ? "" : "s"}`;
+
+  if (galEl) {
+    galEl.innerHTML = photos.length ? photos.map(p => {
+      const fbKind = p.fallbackKind === "counter" ? "counter" : "front";
+      return `
+        <div class="about-photo-card" onclick="openPhotoLightbox('${escapeAttr(p.src)}', '${escapeAttr(p.caption || "")}')">
+          <img src="${escapeAttr(p.src)}" alt="${escapeAttr(p.caption || "Shop Photo")}" onerror="handleAboutImgError(this, '${fbKind}')" />
+          <div class="about-photo-caption">${escapeHtml(p.caption || "Satvik Dairy Store")}</div>
+        </div>
+      `;
+    }).join("") : `<p style="color:var(--muted);font-size:13px;">No shop photos added yet.</p>`;
+  }
+
+  if (editorCard) {
+    editorCard.style.display = ownerUnlocked ? "block" : "none";
+    if (ownerUnlocked) {
+      const hInp = document.getElementById("editAboutHeadingInput");
+      const tInp = document.getElementById("editAboutTaglineInput");
+      const dInp = document.getElementById("editAboutDescInput");
+      const hiInp = document.getElementById("editAboutHighlightsInput");
+      if (hInp && document.activeElement !== hInp) hInp.value = aboutData.heading || "";
+      if (tInp && document.activeElement !== tInp) tInp.value = aboutData.tagline || "";
+      if (dInp && document.activeElement !== dInp) dInp.value = aboutData.description || "";
+      if (hiInp && document.activeElement !== hiInp) hiInp.value = highlights.join(", ");
+      renderOwnerAboutPhotosManager();
+    }
+  }
+}
+
+function saveAboutContentByOwner() {
+  if (!ownerUnlocked) return alert("Only Owner can edit About Us.");
+  const heading = (document.getElementById("editAboutHeadingInput").value || "").trim() || DEFAULT_ABOUT_DATA.heading;
+  const tagline = (document.getElementById("editAboutTaglineInput").value || "").trim() || DEFAULT_ABOUT_DATA.tagline;
+  const description = (document.getElementById("editAboutDescInput").value || "").trim() || DEFAULT_ABOUT_DATA.description;
+  const rawHi = (document.getElementById("editAboutHighlightsInput").value || "").trim();
+  const highlights = rawHi ? rawHi.split(",").map(s => s.trim()).filter(Boolean) : DEFAULT_ABOUT_DATA.highlights;
+
+  aboutData = { ...aboutData, heading, tagline, description, highlights };
+  localStorage.setItem("satvik_apo_v22_about", JSON.stringify(aboutData));
+  renderAboutSection();
+  alert("About Us details saved!");
+}
+
+function addAboutPhotosByOwner() {
+  if (!ownerUnlocked) return alert("Only Owner can add shop photos.");
+  const fileInput = document.getElementById("newAboutPhotoFiles");
+  const capInput = document.getElementById("newAboutPhotoCaption");
+  const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
+  if (!files.length) return alert("Please select at least one image file.");
+
+  const baseCap = (capInput && capInput.value.trim()) || "Satvik Dairy — Amul Franchise Store";
+  let pending = files.length;
+
+  files.forEach((file, idx) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const dataUrl = ev.target && ev.target.result;
+      if (dataUrl) {
+        const photos = Array.isArray(aboutData.photos) ? [...aboutData.photos] : [];
+        photos.push({
+          id: `photo-${Date.now()}-${idx}`,
+          caption: files.length > 1 ? `${baseCap} (${idx + 1})` : baseCap,
+          src: dataUrl,
+          fallbackKind: "front"
+        });
+        aboutData = { ...aboutData, photos };
+        localStorage.setItem("satvik_apo_v22_about", JSON.stringify(aboutData));
+      }
+      pending -= 1;
+      if (pending === 0) {
+        if (fileInput) fileInput.value = "";
+        if (capInput) capInput.value = "";
+        renderAboutSection();
+        alert("Shop photo(s) added!");
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function updateAboutPhotoCaptionByOwner(photoId) {
+  if (!ownerUnlocked) return alert("Only Owner can edit captions.");
+  const inp = document.getElementById(`aboutCapInput_${photoId}`);
+  const newCap = inp ? inp.value.trim() : "";
+  aboutData.photos = (aboutData.photos || []).map(p => p.id === photoId ? { ...p, caption: newCap || p.caption } : p);
+  localStorage.setItem("satvik_apo_v22_about", JSON.stringify(aboutData));
+  renderAboutSection();
+  alert("Caption updated.");
+}
+
+function deleteAboutPhotoByOwner(photoId) {
+  if (!ownerUnlocked) return alert("Only Owner can delete photos.");
+  if (!confirm("Delete this photo from About Us gallery?")) return;
+  aboutData.photos = (aboutData.photos || []).filter(p => p.id !== photoId);
+  localStorage.setItem("satvik_apo_v22_about", JSON.stringify(aboutData));
+  renderAboutSection();
+}
+
+function restoreDefaultAboutData() {
+  if (!ownerUnlocked) return alert("Only Owner can reset About Us.");
+  if (!confirm("Reset About Us text and photos to default?")) return;
+  aboutData = JSON.parse(JSON.stringify(DEFAULT_ABOUT_DATA));
+  localStorage.setItem("satvik_apo_v22_about", JSON.stringify(aboutData));
+  renderAboutSection();
+}
+
+function renderOwnerAboutPhotosManager() {
+  const listEl = document.getElementById("ownerAboutPhotosManagerList");
+  if (!listEl) return;
+  const photos = Array.isArray(aboutData.photos) ? aboutData.photos : [];
+  listEl.innerHTML = photos.length ? photos.map(p => `
+    <div class="order-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:220px;">
+        <img src="${escapeAttr(p.src)}" alt="${escapeAttr(p.caption || "")}" style="width:60px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" />
+        <input id="aboutCapInput_${escapeAttr(p.id)}" class="input-field" style="margin-bottom:0;" type="text" value="${escapeAttr(p.caption || "")}" />
+      </div>
+      <div class="order-actions" style="margin-top:0;">
+        <button type="button" class="btn-small" onclick="updateAboutPhotoCaptionByOwner('${escapeAttr(p.id)}')">Save Caption</button>
+        <button type="button" class="btn-danger" onclick="deleteAboutPhotoByOwner('${escapeAttr(p.id)}')">Delete</button>
+      </div>
+    </div>
+  `).join("") : `<p style="color:var(--muted);font-size:12.5px;">No photos in gallery.</p>`;
+}
+
+/* ---------------- ALERT SYSTEM (OWNER / APPROVED STAFF ONLY) ---------------- */
+function updateAlertSettingsUI() {
+  const pSt = document.getElementById("popupSettingStatus");
+  const pBtn = document.getElementById("popupSettingToggleBtn");
+  const sSt = document.getElementById("soundSettingStatus");
+  const sBtn = document.getElementById("soundSettingToggleBtn");
+  if (pSt) {
+    pSt.className = "status-badge " + (popupAlertEnabled ? "s-paid" : "s-rejected");
+    pSt.textContent = popupAlertEnabled ? "ENABLED" : "DISABLED";
+  }
+  if (pBtn) pBtn.textContent = popupAlertEnabled ? "Turn OFF Pop-Up" : "Turn ON Pop-Up";
+  if (sSt) {
+    sSt.className = "status-badge " + (soundAlertEnabled ? "s-paid" : "s-rejected");
+    sSt.textContent = soundAlertEnabled ? "ENABLED" : "DISABLED";
+  }
+  if (sBtn) sBtn.textContent = soundAlertEnabled ? "Turn OFF Sound" : "Turn ON Sound";
+}
+
+function togglePopupAlertSetting() {
+  if (!ownerUnlocked) return alert("Only Owner can change alert settings.");
+  popupAlertEnabled = !popupAlertEnabled;
+  localStorage.setItem("satvik_apo_v22_popup_alert", popupAlertEnabled ? "1" : "0");
+  if (!popupAlertEnabled) closeIncomingModal(false);
+  updateAlertSettingsUI();
+}
+
+function toggleSoundAlert() {
+  if (!ownerUnlocked) return alert("Only Owner can change sound settings.");
+  soundAlertEnabled = !soundAlertEnabled;
+  localStorage.setItem("satvik_apo_v22_sound_alert", soundAlertEnabled ? "1" : "0");
+  if (!soundAlertEnabled) stopRingingLoop();
+  updateAlertSettingsUI();
+}
+
+function playRingtoneBeep() {
+  if (!soundAlertEnabled || !hasAnyOperatorAccess()) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    [0, 0.22].forEach(offset => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, now + offset);
+      osc.frequency.setValueAtTime(1174.66, now + offset + 0.09);
+      gain.gain.setValueAtTime(0.16, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.19);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.2);
+    });
+  } catch (_) {}
+}
+
+function triggerDeviceVibration() {
+  if (!hasAnyOperatorAccess()) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+  } catch (_) {}
+}
+
+function startRingingLoop() {
+  if (!hasAnyOperatorAccess()) return;
+  stopRingingLoop();
+  playRingtoneBeep();
+  triggerDeviceVibration();
+  ringingInterval = setInterval(() => {
+    if (!hasAnyOperatorAccess()) {
+      stopRingingLoop();
+      return;
+    }
+    playRingtoneBeep();
+    triggerDeviceVibration();
+  }, 2600);
+}
+
+function stopRingingLoop() {
+  if (ringingInterval) {
+    clearInterval(ringingInterval);
+    ringingInterval = null;
+  }
+}
+
+function triggerIncomingOrderAlert(order, kind = "NEW_ORDER") {
+  /* Strictly ONLY for Owner or Approved Staff — never on customer devices */
+  if (!order || !hasAnyOperatorAccess()) return;
+  const entry = {
+    orderId: order.id,
+    kind,
+    title: kind === "PAYMENT_RECEIVED"
+      ? `Payment Update • Order #${order.id}`
+      : `New ${order.type === "BULK" ? "Bulk " : ""}Order • #${order.id}`,
+    summary: `${order.name} (${order.phone}) • ₹${Number(order.total || 0)} • ${order.status}`
+  };
+  activeAlertQueue = [entry, ...activeAlertQueue.filter(x => !(x.orderId === entry.orderId && x.kind === entry.kind))];
+  renderIncomingOrderAlert();
+  startRingingLoop();
+  if (popupAlertEnabled) openIncomingModal(entry);
+}
+
+function renderIncomingOrderAlert() {
+  const banner = document.getElementById("incomingOrderAlertBanner");
+  const txt = document.getElementById("incomingOrderAlertText");
+  if (!banner) return;
+  if (!hasAnyOperatorAccess() || !activeAlertQueue.length) {
+    banner.style.display = "none";
+    return;
+  }
+  banner.style.display = "flex";
+  if (txt) txt.textContent = `${activeAlertQueue[0].title}: ${activeAlertQueue[0].summary}`;
+}
+
+function openIncomingModal(entry) {
+  if (!hasAnyOperatorAccess()) return;
+  const backdrop = document.getElementById("incomingOrderModalBackdrop");
+  if (!backdrop) return;
+  const ord = orders.find(o => o.id === entry.orderId);
+  currentPopupOrder = ord || null;
+
+  const badge = document.getElementById("incomingModalBadge");
+  const title = document.getElementById("incomingModalTitle");
+  const details = document.getElementById("incomingModalDetails");
+  const primaryBtn = document.getElementById("incomingModalPrimaryBtn");
+
+  if (badge) {
+    badge.className = "status-badge " + (entry.kind === "PAYMENT_RECEIVED" ? "s-paid" : "s-pending");
+    badge.textContent = entry.kind === "PAYMENT_RECEIVED" ? "PAYMENT RECEIVED" : "NEW ORDER RECEIVED";
+  }
+  if (title) title.textContent = entry.title;
+  if (details) {
+    if (ord) {
+      details.innerHTML = `
+        <div><strong>Token:</strong> ${escapeHtml(getCounterToken(ord))} • <strong>Status:</strong> ${escapeHtml(ord.status)}</div>
+        <div><strong>Customer:</strong> ${escapeHtml(ord.name)} (${escapeHtml(ord.phone)})</div>
+        ${ord.slot ? `<div><strong>Slot:</strong> ${escapeHtml(ord.slot)}</div>` : ""}
+        <div><strong>Items:</strong> ${(ord.items || []).map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty)}`).join(", ")}</div>
+        <div style="margin-top:6px;"><strong>Total Amount:</strong> ₹${Number(ord.total || 0)}</div>
+      `;
+    } else {
+      details.textContent = entry.summary;
+    }
+  }
+  if (primaryBtn) {
+    primaryBtn.style.display = ord && ord.status === "PENDING" ? "inline-block" : "none";
+  }
+  backdrop.style.display = "flex";
+}
+
+function acceptOrderFromPopup() {
+  if (!canAcceptOrManageOrders()) return alert("Only Owner or Approved Staff can accept orders.");
+  if (!currentPopupOrder) return;
+  const targetId = currentPopupOrder.id;
+  closeIncomingModal(true);
+  setStatus(targetId, "ACCEPTED");
+}
+
+function acknowledgeIncomingModal() {
+  stopRingingLoop();
+  if (currentPopupOrder) {
+    activeAlertQueue = activeAlertQueue.filter(x => x.orderId !== currentPopupOrder.id);
+  } else {
+    activeAlertQueue = [];
+  }
+  renderIncomingOrderAlert();
+  const backdrop = document.getElementById("incomingOrderModalBackdrop");
+  if (backdrop) backdrop.style.display = "none";
+  currentPopupOrder = null;
+}
+
+function acknowledgeNewOrderAlert() {
+  stopRingingLoop();
+  activeAlertQueue = [];
+  currentPopupOrder = null;
+  renderIncomingOrderAlert();
+  const backdrop = document.getElementById("incomingOrderModalBackdrop");
+  if (backdrop) backdrop.style.display = "none";
+}
+
+function closeIncomingModal(stopRingToo = false) {
+  if (stopRingToo) stopRingingLoop();
+  const backdrop = document.getElementById("incomingOrderModalBackdrop");
+  if (backdrop) backdrop.style.display = "none";
+  currentPopupOrder = null;
+}
+
+/* ---------------- GOOGLE REVIEW & ITEMIZED BILL MODALS ---------------- */
+function openReviewModal(orderId) {
+  lastReviewedOrderId = orderId;
+  const el = document.getElementById("reviewOrderId");
+  if (el) el.textContent = orderId;
+  const qrImg = document.getElementById("reviewQrImg");
+  if (qrImg) resetQrImg(qrImg, "reviewQrFallback", buildQrUrl(GOOGLE_REVIEW_URL, 150));
+  const backdrop = document.getElementById("reviewModalBackdrop");
+  if (backdrop) backdrop.style.display = "flex";
+}
+
+function closeReviewModal() {
+  const backdrop = document.getElementById("reviewModalBackdrop");
+  if (backdrop) backdrop.style.display = "none";
+}
+
+function openItemizedBillModal(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+  const token = getCounterToken(order);
+  const badge = document.getElementById("billTokenBadge");
+  const body = document.getElementById("itemizedBillBody");
+  if (badge) badge.textContent = `TOKEN: ${token}`;
+  if (body) {
+    body.innerHTML = `
+      <div style="margin-bottom:8px;">
+        <strong>Order ID:</strong> #${escapeHtml(order.id)} • <strong>Status:</strong> ${escapeHtml(order.status)}<br>
+        <strong>Customer:</strong> ${escapeHtml(order.name)} (${escapeHtml(order.phone)})<br>
+        <strong>Date:</strong> ${escapeHtml(getOrderDateISO(order))} ${order.slot ? `• <strong>Slot:</strong> ${escapeHtml(order.slot)}` : ""}
+      </div>
+      <table class="bill-table">
+        <thead>
+          <tr><th>Item</th><th>Pack</th><th>Qty</th><th>MRP</th><th>Amt</th></tr>
+        </thead>
+        <tbody>
+          ${(order.items || []).map(it => `
+            <tr>
+              <td>${escapeHtml(it.name)}</td>
+              <td>${escapeHtml(it.pack)}</td>
+              <td>${Number(it.qty || 0)}</td>
+              <td>₹${Number(it.price || 0)}</td>
+              <td>₹${Number(it.price || 0) * Number(it.qty || 0)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+      <div style="margin-top:8px;text-align:right;font-weight:800;">
+        ${order.type === "BULK" ? `<div>MRP: ₹${Number(order.gross ?? order.total ?? 0)} | Discount: −₹${Number(order.discount || 0)}</div>` : ""}
+        <div style="font-size:14px;color:var(--red-dark);">Net Total: ₹${Number(order.total || 0)}</div>
+      </div>
+    `;
+  }
+  const backdrop = document.getElementById("itemizedBillModalBackdrop");
+  if (backdrop) backdrop.style.display = "flex";
+}
+
+function closeItemizedBillModal() {
+  const backdrop = document.getElementById("itemizedBillModalBackdrop");
+  if (backdrop) backdrop.style.display = "none";
+}
+
+function printItemizedBill() {
+  window.print();
+}
+
+/* ---------------- MODIFY ORDER MODAL ---------------- */
+function openModifyOrderModal(orderId) {
+  if (!canAcceptOrManageOrders()) return alert("Only Owner or Approved Staff can modify orders.");
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+  modifyingOrderId = orderId;
+  modifyDraftItems = (order.items || []).map(it => ({ ...it }));
+  const idEl = document.getElementById("modifyOrderModalId");
+  if (idEl) idEl.textContent = `#${orderId}`;
+
+  const sel = document.getElementById("modifyAddItemSelect");
+  if (sel) {
+    sel.innerHTML = items.map(m =>
+      `<option value="${Number(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.pack)}) — ₹${Number(m.price)}</option>`
+    ).join("");
+  }
+  renderModifyDraft();
+  const backdrop = document.getElementById("modifyOrderModalBackdrop");
+  if (backdrop) backdrop.style.display = "flex";
+}
+
+function closeModifyOrderModal() {
+  modifyingOrderId = null;
+  modifyDraftItems = [];
+  const backdrop = document.getElementById("modifyOrderModalBackdrop");
+  if (backdrop) backdrop.style.display = "none";
+}
+
+function changeModifyDraftQty(idx, delta) {
+  if (!modifyDraftItems[idx]) return;
+  modifyDraftItems[idx].qty = Number(modifyDraftItems[idx].qty || 0) + delta;
+  if (modifyDraftItems[idx].qty <= 0) modifyDraftItems.splice(idx, 1);
+  renderModifyDraft();
+}
+
+function addProductToModifyDraft() {
+  const sel = document.getElementById("modifyAddItemSelect");
+  const qtyInp = document.getElementById("modifyAddItemQty");
+  const prodId = Number(sel ? sel.value : 0);
+  const addQty = Math.max(1, Number(qtyInp ? qtyInp.value : 1));
+  const prod = items.find(m => Number(m.id) === prodId);
+  if (!prod) return;
+
+  const existingIdx = modifyDraftItems.findIndex(x => Number(x.id) === prodId);
+  if (existingIdx >= 0) {
+    modifyDraftItems[existingIdx].qty = Number(modifyDraftItems[existingIdx].qty || 0) + addQty;
+  } else {
+    modifyDraftItems.push({
+      id: prod.id,
+      name: prod.name,
+      pack: prod.pack,
+      cat: prod.cat,
+      price: prod.price,
+      qty: addQty
+    });
+  }
+  renderModifyDraft();
+}
+
+function renderModifyDraft() {
+  const listEl = document.getElementById("modifyOrderItemsList");
+  const sumEl = document.getElementById("modifyOrderSummaryBox");
+  const origOrder = orders.find(o => o.id === modifyingOrderId);
+  const isBulk = origOrder && origOrder.type === "BULK";
+
+  const gross = modifyDraftItems.reduce((s, x) => s + Number(x.price || 0) * Number(x.qty || 0), 0);
+  const nonMilkGross = modifyDraftItems
+    .filter(x => String(x.cat || "").toLowerCase() !== "milk")
+    .reduce((s, x) => s + Number(x.price || 0) * Number(x.qty || 0), 0);
+  const discount = isBulk && nonMilkGross > 1000 ? Math.floor(nonMilkGross / 1000) * 10 : 0;
+  const net = Math.max(0, gross - discount);
+
+  if (listEl) {
+    listEl.innerHTML = modifyDraftItems.length ? modifyDraftItems.map((it, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #fce7ea;gap:8px;">
+        <div>
+          <strong style="font-size:13px;">${escapeHtml(it.name)}</strong> <small style="color:var(--muted);">(${escapeHtml(it.pack)})</small><br>
+          <small style="color:var(--muted);">₹${Number(it.price || 0)} × ${Number(it.qty || 0)}</small>
+        </div>
+        <div class="qty-ctrl">
+          <button type="button" onclick="changeModifyDraftQty(${idx}, -1)">-</button>
+          <span>${Number(it.qty || 0)}</span>
+          <button type="button" onclick="changeModifyDraftQty(${idx}, 1)">+</button>
+        </div>
+      </div>
+    `).join("") : `<p style="color:var(--muted);font-size:12.5px;">No items in order.</p>`;
+  }
+
+  if (sumEl) {
+    sumEl.innerHTML = `
+      <div class="breakdown-line"><span>Gross MRP</span><strong>₹${gross}</strong></div>
+      ${isBulk ? `<div class="breakdown-line"><span>Bulk Discount</span><strong style="color:var(--green);">−₹${discount}</strong></div>` : ""}
+      <div class="breakdown-line breakdown-total"><span>Updated Total</span><span>₹${net}</span></div>
+    `;
+  }
+}
+
+function commitModifiedOrder(acceptAfterSave = false) {
+  if (!canAcceptOrManageOrders()) return alert("Only Owner or Approved Staff can modify orders.");
+  if (!modifyingOrderId) return;
+  if (!modifyDraftItems.length) return alert("Order must have at least one item.");
+
+  let updatedOrder = null;
+  orders = orders.map(o => {
+    if (o.id !== modifyingOrderId) return o;
+    const isBulk = o.type === "BULK";
+    const gross = modifyDraftItems.reduce((s, x) => s + Number(x.price || 0) * Number(x.qty || 0), 0);
+    const nonMilkGross = modifyDraftItems
+      .filter(x => String(x.cat || "").toLowerCase() !== "milk")
+      .reduce((s, x) => s + Number(x.price || 0) * Number(x.qty || 0), 0);
+    const discount = isBulk && nonMilkGross > 1000 ? Math.floor(nonMilkGross / 1000) * 10 : 0;
+    const net = Math.max(0, gross - discount);
+
+    updatedOrder = {
+      ...o,
+      items: modifyDraftItems.map(x => ({ ...x })),
+      gross,
+      discount,
+      total: net,
+      status: acceptAfterSave ? "ACCEPTED" : o.status,
+      updatedAt: Date.now()
+    };
+    return updatedOrder;
+  });
+
+  closeModifyOrderModal();
+  save();
+  if (updatedOrder) {
+    syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
+    showCustomerStatusNotification(updatedOrder, updatedOrder.status);
+  }
+}
+
+function saveModifiedOrderOnly() {
+  commitModifiedOrder(false);
+}
+
+function saveAndAcceptModifiedOrder() {
+  commitModifiedOrder(true);
+}
+
+/* ---------------- SUBSCRIPTIONS ---------------- */
+function populateSubscriptionItemOptions() {
+  const sel = document.getElementById("subItemSelect");
+  if (!sel) return;
+  const dairyRoutineItems = items.filter(i => i.cat === "Milk" || i.cat === "Dahi");
+  const prevVal = sel.value;
+  sel.innerHTML = dairyRoutineItems.map(it =>
+    `<option value="${Number(it.id)}">${escapeHtml(it.name)} (${escapeHtml(it.pack)}) — ₹${Number(it.price)}</option>`
+  ).join("");
+  if (prevVal && dairyRoutineItems.some(x => String(x.id) === String(prevVal))) {
+    sel.value = prevVal;
+  }
+}
+
+function submitMilkDahiSubscription() {
+  const prodId = Number(document.getElementById("subItemSelect").value);
+  const qty = Math.max(1, Number(document.getElementById("subQtyInput").value || 1));
+  const freq = document.getElementById("subFreqSelect").value;
+  const slot = document.getElementById("subSlotSelect").value;
+  const name = (document.getElementById("subNameInput").value || "").trim();
+  const phone = (document.getElementById("subPhoneInput").value || "").trim();
+  const prod = items.find(m => Number(m.id) === prodId);
+
+  if (!prod) return alert("Please select a Milk or Dahi item.");
+  if (!name || phone.length < 10) return alert("Please enter your name and 10-digit mobile number.");
+
+  saveCustomerProfile(name, phone, phone);
+  const sub = {
+    id: "SUB" + Math.floor(1000 + Math.random() * 9000),
+    createdDate: getLocalDateISO(),
+    createdAt: Date.now(),
+    itemId: prod.id,
+    itemName: prod.name,
+    pack: prod.pack,
+    price: prod.price,
+    qty,
+    freq,
+    slot,
+    name,
+    phone,
+    status: "ACTIVE"
+  };
+  subscriptions.unshift(sub);
+  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
+  syncToGoogleSheet({ action: "saveSubscription", subscription: sub });
+  renderSubscriptions();
+  alert(`Subscription #${sub.id} started for ${prod.name} (${freq})!`);
+}
+
+function toggleSubscriptionStatus(subId) {
+  subscriptions = subscriptions.map(s => {
+    if (s.id !== subId) return s;
+    const next = { ...s, status: s.status === "ACTIVE" ? "PAUSED" : "ACTIVE" };
+    syncToGoogleSheet({ action: "saveSubscription", subscription: next });
+    return next;
+  });
+  localStorage.setItem("satvik_apo_v22_subs", JSON.stringify(subscriptions));
+  renderSubscriptions();
+}
+
+function renderSubscriptions() {
+  const custEl = document.getElementById("customerSubscriptionsList");
+  const ownEl = document.getElementById("ownerSubscriptionsList");
+  const badgeEl = document.getElementById("ownerSubCountBadge");
+  if (badgeEl) badgeEl.textContent = subscriptions.length;
+
+  const lookupPhone = ((document.getElementById("customerMobileLookup") || {}).value || (customerProfile && customerProfile.phone) || "").replace(/\D/g, "");
+  const custSubs = lookupPhone.length >= 10
+    ? subscriptions.filter(s => String(s.phone || "").replace(/\D/g, "").includes(lookupPhone))
+    : subscriptions.slice(0, 5);
+
+  if (custEl) {
+    custEl.innerHTML = custSubs.length ? custSubs.map(s => `
+      <div class="sub-card">
+        <div><strong>#${escapeHtml(s.id)} • ${escapeHtml(s.itemName)}</strong> (${escapeHtml(s.pack)}) × ${Number(s.qty)} — ${escapeHtml(s.freq)}</div>
+        <div style="font-size:12px;color:var(--muted);">${escapeHtml(s.slot)} • ₹${Number(s.price) * Number(s.qty)}/day • Status: <strong>${escapeHtml(s.status)}</strong></div>
+        <div class="order-actions">
+          <button type="button" class="btn-small" onclick="toggleSubscriptionStatus('${escapeAttr(s.id)}')">${s.status === "ACTIVE" ? "Pause Routine" : "Resume Routine"}</button>
+        </div>
+      </div>
+    `).join("") : `<p style="font-size:12px;color:var(--muted);">No active milk/dahi subscriptions found.</p>`;
+  }
+
+  if (ownEl) {
+    ownEl.innerHTML = subscriptions.length ? subscriptions.map(s => `
+      <div class="sub-card">
+        <div><strong>#${escapeHtml(s.id)} • ${escapeHtml(s.name)}</strong> (${escapeHtml(s.phone)}) — <strong>${escapeHtml(s.status)}</strong></div>
+        <div style="font-size:12px;">${escapeHtml(s.itemName)} (${escapeHtml(s.pack)}) × ${Number(s.qty)} • ${escapeHtml(s.freq)} • ${escapeHtml(s.slot)}</div>
+        ${canAcceptOrManageOrders() ? `
+          <div class="order-actions">
+            <button type="button" class="btn-small" onclick="toggleSubscriptionStatus('${escapeAttr(s.id)}')">${s.status === "ACTIVE" ? "Pause" : "Activate"}</button>
+          </div>
+        ` : ""}
+      </div>
+    `).join("") : `<p style="font-size:12.5px;color:var(--muted);">No subscriptions yet.</p>`;
+  }
+}
+
+/* ---------------- COUNTER QR POSTER ---------------- */
+function renderCounterPoster() {
+  const inp = document.getElementById("counterWebsiteUrlInput");
+  const disp = document.getElementById("counterPosterUrlDisplay");
+  const qrImg = document.getElementById("counterWebsiteQrImg");
+  const url = counterPosterUrl || window.location.href;
+  if (inp && document.activeElement !== inp) inp.value = url;
+  if (disp) disp.textContent = `Poster URL: ${url}`;
+  if (qrImg) resetQrImg(qrImg, "counterQrFallback", buildQrUrl(url, 110));
+}
+
+function updateCounterPosterUrl() {
+  if (!ownerUnlocked) return alert("Only Owner can update Counter QR URL.");
+  const val = (document.getElementById("counterWebsiteUrlInput").value || "").trim();
+  counterPosterUrl = val || window.location.href;
+  localStorage.setItem("satvik_apo_v22_counter_url", counterPosterUrl);
+  renderCounterPoster();
+}
+
+function printCounterPoster() {
+  window.print();
+}
+
+/* ---------------- OWNER STOCK & NEW PRODUCT ---------------- */
+function setOwnerStockQuickFilter(mode) {
+  ownerStockQuickFilter = mode;
+  ["stockQuickAllBtn", "stockQuickLowBtn", "stockQuickOutBtn"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.remove("active");
+  });
+  const activeMap = {
+    ALL: "stockQuickAllBtn",
+    LOW_STOCK: "stockQuickLowBtn",
+    OUT_OF_STOCK: "stockQuickOutBtn"
+  };
+  const target = document.getElementById(activeMap[mode]);
+  if (target) target.classList.add("active");
+  renderOwnerStockList();
+}
+
+function updateOwnerStockStatus(prodId, nextStatus) {
+  if (!ownerUnlocked) return alert("Only Owner can update stock status.");
+  items = items.map(it => Number(it.id) === Number(prodId) ? { ...it, stockStatus: nextStatus } : it);
+  save();
+}
+
+function updateOwnerItemMrp(prodId) {
+  if (!ownerUnlocked) return alert("Only Owner can update MRP.");
+  const inp = document.getElementById(`ownerMrpInput_${prodId}`);
+  const val = Number(inp ? inp.value : 0);
+  if (!val || val <= 0) return alert("Enter a valid MRP.");
+  items = items.map(it => Number(it.id) === Number(prodId) ? { ...it, price: val } : it);
+  save();
+  alert("MRP updated.");
+}
+
+function triggerOwnerPicUpload(prodId) {
+  if (!ownerUnlocked) return alert("Only Owner can upload product photos.");
+  uploadTargetProdId = prodId;
+  const inp = document.getElementById("ownerPicFileInput");
+  if (inp) {
+    inp.value = "";
+    inp.click();
+  }
+}
+
+function handleOwnerPicUpload(ev) {
+  if (!ownerUnlocked || !uploadTargetProdId) return;
+  const file = ev.target && ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target && e.target.result;
+    if (dataUrl) {
+      items = items.map(it => Number(it.id) === Number(uploadTargetProdId) ? { ...it, customPic: dataUrl } : it);
+      save();
+    }
+    uploadTargetProdId = null;
+  };
+  reader.readAsDataURL(file);
+}
+
+function addNewProductFromOwner() {
+  if (!ownerUnlocked) return alert("Only Owner can add products.");
+  const name = (document.getElementById("newProdName").value || "").trim();
+  const pack = (document.getElementById("newProdPack").value || "").trim() || "Standard Pack";
+  const cat = document.getElementById("newProdCat").value;
+  const subcat = (document.getElementById("newProdSubcat").value || "").trim() || "General";
+  const price = Number(document.getElementById("newProdPrice").value || 0);
+  const fileInput = document.getElementById("newProdPicFile");
+  const file = fileInput && fileInput.files && fileInput.files[0];
+
+  if (!name || price <= 0) return alert("Enter product name and valid MRP.");
+
+  const nextId = items.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
+  const picMap = {
+    "Milk": "milk",
+    "Dahi": "dahi",
+    "Butter, Cheese & Paneer": "paneer",
+    "Ghee": "ghee",
+    "Ice Cream & Frozen": "icecream",
+    "Sweets & Mithai": "sweets",
+    "Beverages & Cookies": "drinks"
+  };
+
+  const finishAdd = customPic => {
+    items.push({
+      id: nextId,
+      cat,
+      subcat,
+      name,
+      pack,
+      price,
+      stockStatus: "IN_STOCK",
+      picKey: picMap[cat] || "milk",
+      customPic: customPic || null
+    });
+    document.getElementById("newProdName").value = "";
+    document.getElementById("newProdPack").value = "";
+    document.getElementById("newProdSubcat").value = "";
+    document.getElementById("newProdPrice").value = "";
+    if (fileInput) fileInput.value = "";
+    save();
+    alert(`Added "${name}" to catalog!`);
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = ev => finishAdd(ev.target && ev.target.result);
+    reader.readAsDataURL(file);
+  } else {
+    finishAdd(null);
+  }
+}
+
+function renderOwnerStockList() {
+  const listEl = document.getElementById("ownerStockList");
+  const lowCntEl = document.getElementById("ownerLowStockCount");
+  const outCntEl = document.getElementById("ownerOutStockCount");
+  if (!listEl) return;
+
+  const lowCnt = items.filter(i => normalizeStockStatus(i) === "LOW_STOCK").length;
+  const outCnt = items.filter(i => normalizeStockStatus(i) === "OUT_OF_STOCK").length;
+  if (lowCntEl) lowCntEl.textContent = lowCnt;
+  if (outCntEl) outCntEl.textContent = outCnt;
+
+  const q = ((document.getElementById("ownerStockSearch") || {}).value || "").toLowerCase().trim();
+  const filtered = items.filter(i => {
+    const st = normalizeStockStatus(i);
+    const matchFilter = ownerStockQuickFilter === "ALL" || st === ownerStockQuickFilter;
+    const matchQ = !q || i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q) || i.pack.toLowerCase().includes(q);
+    return matchFilter && matchQ;
+  });
+
+  listEl.innerHTML = filtered.slice(0, 40).map(it => {
+    const st = normalizeStockStatus(it);
+    const idNum = Number(it.id);
+    return `
+      <div class="order-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="prod-pic">${renderItemPic(it)}</div>
+          <div>
+            <strong>${escapeHtml(it.name)}</strong> ${getStockBadgeHtml(it)}<br>
+            <small style="color:var(--muted);">${escapeHtml(it.cat)} • ${escapeHtml(it.pack)}</small>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <input id="ownerMrpInput_${idNum}" class="input-field" style="width:76px;margin-bottom:0;padding:6px 8px;" type="number" step="0.5" value="${Number(it.price || 0)}" />
+          <button type="button" class="btn-small" onclick="updateOwnerItemMrp(${idNum})">Save MRP</button>
+          <button type="button" class="btn-small" onclick="updateOwnerStockStatus(${idNum}, 'IN_STOCK')">In</button>
+          <button type="button" class="btn-small" onclick="updateOwnerStockStatus(${idNum}, 'LOW_STOCK')">Low</button>
+          <button type="button" class="btn-small" onclick="updateOwnerStockStatus(${idNum}, 'OUT_OF_STOCK')">Out</button>
+          <button type="button" class="btn-small" onclick="triggerOwnerPicUpload(${idNum})">Photo</button>
+        </div>
+      </div>
+    `;
+  }).join("") || `<p style="color:var(--muted);font-size:12.5px;">No matching items.</p>`;
+}
+
+/* ---------------- EXPORTS & RESET ---------------- */
+function resetOrders() {
+  if (!ownerUnlocked) return alert("Only Owner can clear orders.");
+  if (!confirm("Delete ALL orders permanently?")) return;
+  orders = [];
+  save();
+  syncToGoogleSheet({ action: "clearOrders" });
+}
+
+function getFilteredOwnerOrders() {
+  const q = ((document.getElementById("ownerOrderSearch") || {}).value || "").toLowerCase().trim();
+  const typeSel = ((document.getElementById("ownerTypeSelect") || {}).value || "ALL");
+  const periodSel = ((document.getElementById("ownerPeriodSelect") || {}).value || "ALL_TIME");
+  const fromDate = ((document.getElementById("ownerFromDate") || {}).value || "");
+  const toDate = ((document.getElementById("ownerToDate") || {}).value || "");
+
+  const todayISO = getLocalDateISO();
+  const curMonthPrefix = todayISO.slice(0, 7);
+  const curYearPrefix = todayISO.slice(0, 4);
+
+  return orders.filter(o => {
+    const dISO = getOrderDateISO(o);
+    if (periodSel === "TODAY" && dISO !== todayISO) return false;
+    if (periodSel === "THIS_MONTH" && !dISO.startsWith(curMonthPrefix)) return false;
+    if (periodSel === "THIS_YEAR" && !dISO.startsWith(curYearPrefix)) return false;
+    if (periodSel === "CUSTOM") {
+      if (fromDate && dISO < fromDate) return false;
+      if (toDate && dISO > toDate) return false;
+    }
+    if (typeSel === "REGULAR" && (o.type || "REGULAR") === "BULK") return false;
+    if (typeSel === "BULK" && o.type !== "BULK") return false;
+    if (typeSel === "PAID" && o.status !== "PAID") return false;
+
+    if (ownerOrderFilter !== "ALL") {
+      if (ownerOrderFilter === "BULK" && o.type !== "BULK") return false;
+      if (ownerOrderFilter !== "BULK" && o.status !== ownerOrderFilter) return false;
+    }
+
+    if (q) {
+      const hay = `${o.id} ${o.name} ${o.phone} ${o.status} ${getCounterToken(o)}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function toggleCustomDateAndRender() {
+  const periodSel = ((document.getElementById("ownerPeriodSelect") || {}).value || "ALL_TIME");
+  const box = document.getElementById("customDateRangeBox");
+  if (box) box.style.display = periodSel === "CUSTOM" ? "grid" : "none";
+  renderOrders();
+}
+
+function exportOrdersCSV(useFiltered = true) {
+  const list = useFiltered ? getFilteredOwnerOrders() : orders;
+  const headers = ["Order ID", "Token", "Type", "Date", "Customer", "Phone", "Status", "Payment Mode", "Items", "Total"];
+  const rows = list.map(o => [
+    o.id,
+    getCounterToken(o),
+    o.type || "REGULAR",
+    getOrderDateISO(o),
+    o.name,
+    o.phone,
+    o.status,
+    o.paymentMode || "",
+    (o.items || []).map(i => `${i.name} (${i.pack}) x${i.qty}`).join(" | "),
+    o.total ?? 0
+  ]);
+  const csv = [headers, ...rows]
+    .map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+    .join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Satvik_Dairy_${useFiltered ? "Filtered" : "All"}_Orders_${getLocalDateISO()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportOrdersJSON() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    store: "Satvik Dairy (Amul Franchise Store)",
+    storeNotice, bookingManuallyDisabled, visitShopMessage, orders, subscriptions
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Satvik_Dairy_Backup_${getLocalDateISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function showBulkFeedback(msg) {
+  const el = document.getElementById("bulkAddFeedback");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+/* ---------------- BULK ORDER ---------------- */
 function toggleBulkTerms() {
   const accepted = document.getElementById("bulkTermsAccept").checked;
   const panel = document.getElementById("bulkTermsPanel");
@@ -2569,9 +2165,9 @@ function renderBulkBasketAndBreakdown() {
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
         <div class="qty-ctrl">
-          <button onclick="changeBulkQty(${Number(x.id)}, -1)">-</button>
+          <button type="button" onclick="changeBulkQty(${Number(x.id)}, -1)">-</button>
           <span>${Number(x.qty || 0)}</span>
-          <button onclick="changeBulkQty(${Number(x.id)}, 1)">+</button>
+          <button type="button" onclick="changeBulkQty(${Number(x.id)}, 1)">+</button>
         </div>
         <strong style="min-width:64px;text-align:right;">₹${Number(x.sub || 0)}</strong>
       </div>
@@ -2596,7 +2192,7 @@ function formatWhatsAppSummary(o) {
     isBulk && o.scheduledDate ? `Scheduled Date: *${o.scheduledDate}*` : "",
     o.slot ? `Pickup Slot: *${o.slot}*` : "",
     `Customer: ${o.name} (${o.phone})`,
-    `Items: ${o.items.map(i => `${i.name} (${i.pack}) x${i.qty}`).join(", ")}`,
+    `Items: ${(o.items || []).map(i => `${i.name} (${i.pack}) x${i.qty}`).join(", ")}`,
     isBulk
       ? `MRP: ₹${o.gross ?? o.total} | Discount: -₹${o.discount || 0} | Payable: *₹${o.total}*`
       : `Total MRP: *₹${o.total}*`,
@@ -2636,67 +2232,36 @@ function submitBulkBasketOrder() {
   const orderId = "BLK" + randNum;
   const counterToken = "PK-" + String(randNum).slice(-3);
   const newOrder = {
-    id: orderId, counterToken, type: "BULK", createdDate: getLocalDateISO(),
-    scheduledDate: selectedDate, name, phone, items: entries,
-    gross, discount, total: net, status: "PENDING"
+    id: orderId,
+    counterToken,
+    type: "BULK",
+    createdDate: getLocalDateISO(),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    scheduledDate: selectedDate,
+    name,
+    phone,
+    items: entries,
+    gross,
+    discount,
+    total: net,
+    status: "PENDING"
   };
   orders.unshift(newOrder);
   bulkBasket = {};
   save();
   syncToGoogleSheet({ action: "saveOrder", order: newOrder });
-  triggerIncomingOrderAlert(newOrder, "NEW_ORDER");
+  if (hasAnyOperatorAccess()) {
+    triggerIncomingOrderAlert(newOrder, "NEW_ORDER");
+  }
 
   document.getElementById("bulkPaymentPanel").innerHTML = `
     <div class="pay-box">
       <div style="font-weight:800;color:var(--red-dark);font-size:14px;">Bulk Order #${escapeHtml(orderId)} Sent to Shop!</div>
-      <p style="font-size:12.5px;margin:6px 0;">Owner will review/accept your order shortly. Once accepted, choose <strong>Online UPI</strong> or <strong>Cash on Pickup</strong> in <strong>Orders &amp; Cart</strong>.</p>
-      <button type="button" class="btn-primary" style="width:auto;padding:8px 14px;" onclick="showPage('cart')">Track Order &amp; Payment Options →</button>
+      <p style="font-size:12.5px;margin:6px 0;">Waiting for Owner / Approved Staff acceptance. Track live status in <strong>Orders &amp; Cart</strong>.</p>
+      <button type="button" class="btn-primary" style="width:auto;padding:8px 14px;" onclick="showPage('cart')">Track Order Status →</button>
     </div>
   `;
-}
-
-function confirmPayment(orderId, paymentMode = "UPI") {
-  let updatedOrder = null;
-  const readyAt = Date.now() + 5 * 60 * 1000;
-  orders = orders.map(o => {
-    if (o.id !== orderId) return o;
-    updatedOrder = {
-      ...o,
-      counterToken: getCounterToken(o),
-      status: "PAID",
-      paymentMode,
-      pickupReadyAt: readyAt
-    };
-    return updatedOrder;
-  });
-  save();
-  if (updatedOrder) {
-    syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
-    triggerIncomingOrderAlert(updatedOrder, "PAYMENT_RECEIVED");
-  }
-  openReviewModal(orderId);
-}
-
-function selectCashOnPickup(orderId) {
-  let updatedOrder = null;
-  const readyAt = Date.now() + 5 * 60 * 1000;
-  orders = orders.map(o => {
-    if (o.id !== orderId) return o;
-    updatedOrder = {
-      ...o,
-      counterToken: getCounterToken(o),
-      status: "CASH_ON_PICKUP",
-      paymentMode: "CASH_ON_PICKUP",
-      pickupReadyAt: readyAt
-    };
-    return updatedOrder;
-  });
-  save();
-  if (updatedOrder) {
-    syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
-    triggerIncomingOrderAlert(updatedOrder, "PAYMENT_RECEIVED");
-  }
-  openReviewModal(orderId);
 }
 
 function normalizeWhatsAppPhone(raw) {
@@ -2704,23 +2269,12 @@ function normalizeWhatsAppPhone(raw) {
   return digits.length === 10 ? "91" + digits : digits;
 }
 
-function sendOptionalWhatsAppReceipt(orderId, inputId) {
-  const order = orders.find(o => o.id === orderId);
-  if (!order) return;
-  const inputEl = document.getElementById(inputId);
-  const rawPhone = inputEl ? inputEl.value.trim() : order.phone;
-  const waPhone = normalizeWhatsAppPhone(rawPhone);
-  if (!waPhone || waPhone.length < 10) return alert("Please enter a valid WhatsApp mobile number.");
-  saveCustomerProfile(order.name, order.phone, rawPhone);
-  window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(formatWhatsAppSummary(order))}`, "_blank");
-}
-
 function oneTapRepeat(orderId) {
   if (bookingManuallyDisabled) return alert("Visit Our Shop — Online regular booking is currently disabled.");
   const target = orders.find(o => o.id === orderId);
   if (!target) return;
   cart = {};
-  target.items.forEach(it => {
+  (target.items || []).forEach(it => {
     const catalogItem = items.find(m => m.id === it.id);
     if (catalogItem && normalizeStockStatus(catalogItem) !== "OUT_OF_STOCK") {
       cart[it.id] = it.qty;
@@ -2765,7 +2319,7 @@ function renderCats() {
   const cats = ["All", ...new Set(items.map(i => i.cat))];
   if (!cats.includes(activeCat)) activeCat = "All";
   document.getElementById("catBar").innerHTML = cats.map(c =>
-    `<button class="cat-btn ${activeCat === c ? "active" : ""}" onclick="selectCat('${escapeAttr(c)}')">${escapeHtml(c)}</button>`
+    `<button type="button" class="cat-btn ${activeCat === c ? "active" : ""}" onclick="selectCat('${escapeAttr(c)}')">${escapeHtml(c)}</button>`
   ).join("");
   renderSubcats();
 }
@@ -2782,7 +2336,7 @@ function renderSubcats() {
   const subs = ["All", ...new Set(pool.map(i => i.subcat))];
   if (!subs.includes(activeSubcat)) activeSubcat = "All";
   document.getElementById("subcatBar").innerHTML = subs.map(s =>
-    `<button class="subcat-btn ${activeSubcat === s ? "active" : ""}" onclick="selectSubcat('${escapeAttr(s)}')">${escapeHtml(s)}</button>`
+    `<button type="button" class="subcat-btn ${activeSubcat === s ? "active" : ""}" onclick="selectSubcat('${escapeAttr(s)}')">${escapeHtml(s)}</button>`
   ).join("");
 }
 
@@ -2834,7 +2388,7 @@ function renderMenu() {
       const idNum = Number(item.id);
       const isFav = isFavouriteItem(idNum);
       const ctrl = bookingManuallyDisabled
-        ? `<a class="btn-secondary-link" href="${escapeAttr(MAPS_LINK)}" target="_blank">Visit Shop</a>`
+        ? `<a class="btn-secondary-link" href="${escapeAttr(MAPS_LINK)}" target="_blank" rel="noopener noreferrer">Visit Shop</a>`
         : st === "OUT_OF_STOCK"
           ? `<span style="font-size:11px;font-weight:800;color:#b91c1c;">Out of Stock</span>`
           : qty === 0
@@ -2925,40 +2479,59 @@ function placeRegularOrder() {
   const newOrder = {
     id: "APO" + randNum,
     counterToken: "PK-" + String(randNum).slice(-3),
-    type: "REGULAR", createdDate: getLocalDateISO(),
-    name, phone, slot, items: list, gross: tot, discount: 0, total: tot, status: "PENDING"
+    type: "REGULAR",
+    createdDate: getLocalDateISO(),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    name,
+    phone,
+    slot,
+    items: list,
+    gross: tot,
+    discount: 0,
+    total: tot,
+    status: "PENDING"
   };
   orders.unshift(newOrder);
   cart = {};
   save();
   syncToGoogleSheet({ action: "saveOrder", order: newOrder });
-  triggerIncomingOrderAlert(newOrder, "NEW_ORDER");
-  if (confirm("Order sent to Satvik Dairy! Send WhatsApp summary too?")) {
+  if (hasAnyOperatorAccess()) {
+    triggerIncomingOrderAlert(newOrder, "NEW_ORDER");
+  }
+  if (confirm("Order sent to Satvik Dairy! Waiting for Owner/Staff acceptance. Send WhatsApp summary too?")) {
     openDirectWhatsAppSummary(newOrder.id);
   }
 }
 
+/* ONLY Owner or Approved Staff can accept/reject/mark-paid/modify orders */
 function setStatus(id, st, paymentMode = null) {
   if (!canAcceptOrManageOrders()) {
-    return alert("Order accept/manage karne ke liye Owner PIN ya Approved Staff login zaroori hai.");
+    return alert("Sirf Owner ya Approved Staff hi order accept / manage kar sakte hain.");
   }
   const target = orders.find(o => o.id === id);
-  if (st === "ACCEPTED" && (!target || target.type !== "BULK") && !isRegularOrderWindowOpen()) {
+  if (!target) return;
+  if (st === "ACCEPTED" && target.type !== "BULK" && !isRegularOrderWindowOpen()) {
     return alert("Regular orders can only be accepted between 7:30 AM and 10:00 PM.");
   }
+
   let updatedOrder = null;
   orders = orders.map(o => {
     if (o.id !== id) return o;
-    const nextReadyAt = st === "PAID" ? (o.pickupReadyAt || (Date.now() + 5 * 60 * 1000)) : o.pickupReadyAt;
+    const nextReadyAt = st === "ACCEPTED" || st === "PAID"
+      ? (o.pickupReadyAt || (Date.now() + 5 * 60 * 1000))
+      : o.pickupReadyAt;
     updatedOrder = {
       ...o,
       counterToken: getCounterToken(o),
       status: st,
       paymentMode: st === "PAID" ? (paymentMode || o.paymentMode || "UPI") : o.paymentMode,
-      pickupReadyAt: nextReadyAt
+      pickupReadyAt: nextReadyAt,
+      updatedAt: Date.now()
     };
     return updatedOrder;
   });
+
   save();
   if (updatedOrder) {
     syncToGoogleSheet({ action: "saveOrder", order: updatedOrder });
@@ -2977,255 +2550,195 @@ function getOrderCategories(order) {
     const found = items.find(m => Number(m.id) === Number(it.id) || m.name === it.name);
     if (found && found.cat) cats.add(found.cat);
   });
-  return Array.from(cats);
+  return [...cats];
 }
 
-function renderCustomerCategoryLookupBar() {
-  const bar = document.getElementById("customerCategoryLookupBar");
-  if (!bar) return;
-  const cats = ["ALL", ...new Set(items.map(i => i.cat))];
-  if (!cats.includes(customerCategoryFilter)) customerCategoryFilter = "ALL";
-  bar.innerHTML = cats.map(c =>
-    `<button type="button" class="cat-btn ${customerCategoryFilter === c ? "active" : ""}" onclick="setCustomerCategoryFilter('${escapeAttr(c)}')">${escapeHtml(c)}</button>`
-  ).join("");
-}
-
-function setCustomerCategoryFilter(cat) {
-  customerCategoryFilter = cat;
-  renderCustomerCategoryLookupBar();
+function setCustomerOrderFilter(f) {
+  customerOrderFilter = f;
   renderOrders();
 }
 
-function filterOrdersList(list, query, filterType, categoryFilter = "ALL", mobileDigits = "") {
-  const q = (query || "").toLowerCase().trim();
-  const mob = (mobileDigits || "").replace(/\D/g, "");
-
-  return list.filter(o => {
-    const matchesFilter =
-      filterType === "ALL" ||
-      (filterType === "PAID" && o.status === "PAID") ||
-      ((o.type || "REGULAR") === filterType);
-
-    const orderCats = getOrderCategories(o);
-    const matchesCat = categoryFilter === "ALL" || orderCats.includes(categoryFilter);
-
-    const orderPhoneDigits = String(o.phone || "").replace(/\D/g, "");
-    const matchesMobile = !mob || orderPhoneDigits.includes(mob);
-
-    const itemsText = o.items.map(i => `${i.name} ${i.pack}`).join(" ").toLowerCase();
-    const tokenText = getCounterToken(o).toLowerCase();
-    return matchesFilter && matchesCat && matchesMobile && (!q || o.id.toLowerCase().includes(q) || tokenText.includes(q) || (o.name || "").toLowerCase().includes(q) || (o.phone || "").toLowerCase().includes(q) || itemsText.includes(q));
-  });
+function setCustomerCategoryFilter(c) {
+  activeCustomerCategory = c;
+  renderOrders();
 }
 
-function renderFilterButtons(containerId, activeFilter, onSelectFnName) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  el.innerHTML = ["ALL", "REGULAR", "BULK", "PAID"].map(t =>
-    `<button type="button" class="filter-btn ${activeFilter === t ? "active" : ""}" onclick="${onSelectFnName}('${t}')">${t}</button>`
-  ).join("");
-}
-
-function setCustomerOrderFilter(f) { customerOrderFilter = f; renderOrders(); }
 function setOwnerOrderFilter(f) {
   ownerOrderFilter = f;
-  const typeSel = document.getElementById("ownerTypeSelect");
-  if (typeSel) typeSel.value = f;
   renderOrders();
 }
 
-function openReviewModal(orderId) {
-  lastReviewedOrderId = orderId;
-  document.getElementById("reviewOrderId").textContent = "#" + orderId;
-  resetQrImg(document.getElementById("reviewQrImg"), "reviewQrFallback", buildQrUrl(GOOGLE_REVIEW_URL, 150));
-  document.getElementById("reviewModalBackdrop").classList.add("show");
-}
-
-function closeReviewModal() { document.getElementById("reviewModalBackdrop").classList.remove("show"); }
-function resetOrders() {
-  if (!ownerUnlocked) return alert("Only Owner can reset orders.");
-  orders = [];
-  unackedOrderIds = [];
-  localStorage.setItem("satvik_apo_v22_unacked_orders", "[]");
-  save();
-}
-
-function renderOwnerStockList() {
-  const el = document.getElementById("ownerStockList");
-  if (!el) return;
-
-  const lowCnt = items.filter(m => normalizeStockStatus(m) === "LOW_STOCK").length;
-  const outCnt = items.filter(m => normalizeStockStatus(m) === "OUT_OF_STOCK").length;
-  const lowBadge = document.getElementById("ownerLowStockCount");
-  const outBadge = document.getElementById("ownerOutStockCount");
-  if (lowBadge) lowBadge.textContent = String(lowCnt);
-  if (outBadge) outBadge.textContent = String(outCnt);
-
-  const q = ((document.getElementById("ownerStockSearch") || {}).value || "").toLowerCase().trim();
-  const filtered = items.filter(m => {
-    const st = normalizeStockStatus(m);
-    const matchQuick = ownerStockQuickFilter === "ALL" || st === ownerStockQuickFilter;
-    const matchQ = !q || m.name.toLowerCase().includes(q) || m.pack.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q) || String(m.price).includes(q);
-    return matchQuick && matchQ;
-  });
-
-  el.innerHTML = filtered.length ? filtered.map(m => {
-    const st = normalizeStockStatus(m);
-    const idNum = Number(m.id);
-    return `
-      <div class="owner-stock-row">
-        <div style="display:flex;align-items:center;gap:9px;min-width:190px;flex:1;">
-          <div class="prod-pic" style="width:42px;height:42px;">${renderItemPic(m)}</div>
-          <div>
-            <strong style="font-size:13px;">${escapeHtml(m.name)}</strong> ${getStockBadgeHtml(m)}<br>
-            <small style="color:var(--muted);">${escapeHtml(m.pack)} • ${escapeHtml(m.cat)}</small>
-          </div>
-        </div>
-        <div class="owner-stock-controls">
-          <span style="font-size:11.5px;font-weight:800;color:var(--muted);">MRP ₹</span>
-          <input id="mrpInput_${idNum}" class="mrp-edit-input" type="number" min="1" step="0.5" value="${Number(m.price || 0)}" />
-          <button type="button" class="btn-small" onclick="updateItemPrice(${idNum})">Save MRP</button>
-          <select class="select-field" style="width:auto;margin-bottom:0;padding:6px 8px;font-size:12px;font-weight:800;" onchange="setItemStockStatus(${idNum}, this.value)">
-            <option value="IN_STOCK" ${st === "IN_STOCK" ? "selected" : ""}>In Stock</option>
-            <option value="LOW_STOCK" ${st === "LOW_STOCK" ? "selected" : ""}>Low Stock</option>
-            <option value="OUT_OF_STOCK" ${st === "OUT_OF_STOCK" ? "selected" : ""}>Out of Stock</option>
-          </select>
-          <button type="button" class="btn-small" onclick="triggerItemPicUpload(${idNum})">Upload Pic</button>
-          ${m.customPic ? `<button type="button" class="btn-small" onclick="resetItemPic(${idNum})">Default Pic</button>` : ""}
-          <button type="button" class="btn-danger" onclick="removeItem(${idNum})">Remove</button>
-        </div>
-      </div>
-    `;
-  }).join("") : `<p style="color:var(--muted);font-size:13px;">No matching products for this stock filter.</p>`;
+function getStatusBadgeClass(status) {
+  if (status === "PAID") return "s-paid";
+  if (status === "ACCEPTED") return "s-accepted";
+  if (status === "REJECTED") return "s-rejected";
+  return "s-pending";
 }
 
 function renderOrders() {
-  document.getElementById("ownerPendingBadge").textContent = orders.filter(o => o.status === "PENDING" || o.status === "PENDING_PAYMENT").length;
-  renderCustomerCategoryLookupBar();
-  renderFilterButtons("customerOrderFilters", customerOrderFilter, "setCustomerOrderFilter");
-  renderFilterButtons("ownerOrderFilters", ownerOrderFilter, "setOwnerOrderFilter");
+  updateOwnerTabVisibility();
 
-  const custQuery = (document.getElementById("customerOrderSearch") || {}).value || "";
-  const custMobile = (document.getElementById("customerMobileLookup") || {}).value || "";
-  const filteredCustOrders = filterOrdersList(orders, custQuery, customerOrderFilter, customerCategoryFilter, custMobile);
-  const defaultWaPhone = (customerProfile && customerProfile.waPhone) || "";
+  const catBar = document.getElementById("customerCategoryLookupBar");
+  const filterBar = document.getElementById("customerOrderFilters");
+  const custListEl = document.getElementById("customerOrderList");
 
-  document.getElementById("customerOrderList").innerHTML = filteredCustOrders.length ? filteredCustOrders.map(o => {
-    const safeId = escapeAttr(o.id);
-    const dispId = escapeHtml(o.id);
-    const token = escapeHtml(getCounterToken(o));
-    let receiptHtml = renderOrderStepper(o.status);
+  const allCats = ["All", ...new Set(items.map(i => i.cat))];
+  if (!allCats.includes(activeCustomerCategory)) activeCustomerCategory = "All";
+  if (catBar) {
+    catBar.innerHTML = allCats.map(c =>
+      `<button type="button" class="cat-btn ${activeCustomerCategory === c ? "active" : ""}" onclick="setCustomerCategoryFilter('${escapeAttr(c)}')">${escapeHtml(c)}</button>`
+    ).join("");
+  }
 
-    if (o.modifiedByOwner) {
-      receiptHtml += `<div style="font-size:11.5px;font-weight:800;color:var(--red-dark);margin:4px 0;">* Order quantities/items updated by Satvik Dairy</div>`;
+  const custFilters = [
+    ["ALL", "All"],
+    ["PENDING", "Pending Acceptance"],
+    ["ACCEPTED", "Accepted"],
+    ["PAID", "Paid"],
+    ["REJECTED", "Rejected"]
+  ];
+  if (filterBar) {
+    filterBar.innerHTML = custFilters.map(([k, lbl]) =>
+      `<button type="button" class="filter-btn ${customerOrderFilter === k ? "active" : ""}" onclick="setCustomerOrderFilter('${k}')">${lbl}</button>`
+    ).join("");
+  }
+
+  const lookupPhone = ((document.getElementById("customerMobileLookup") || {}).value || "").replace(/\D/g, "");
+  const custQ = ((document.getElementById("customerOrderSearch") || {}).value || "").toLowerCase().trim();
+
+  const custOrders = orders.filter(o => {
+    if (customerOrderFilter !== "ALL" && o.status !== customerOrderFilter) return false;
+    if (activeCustomerCategory !== "All") {
+      const oCats = getOrderCategories(o);
+      if (!oCats.includes(activeCustomerCategory)) return false;
     }
-
-    if (o.type === "BULK") {
-      receiptHtml += `
-        <div class="breakdown-box" style="background:#fff;margin:8px 0;">
-          <div style="font-size:12px;color:var(--muted);">Bulk Order • Date: <strong>${escapeHtml(o.scheduledDate)}</strong> • No Refund on Cancellation</div>
-          <div class="breakdown-line"><span>MRP Subtotal</span><strong>₹${Number(o.gross ?? o.total ?? 0)}</strong></div>
-          <div class="breakdown-line"><span>Non-Milk Slab Discount</span><strong style="color:var(--green);">−₹${Number(o.discount || 0)}</strong></div>
-          <div class="breakdown-line breakdown-total"><span>Payable Amount</span><span>₹${Number(o.total ?? 0)}</span></div>
-        </div>
-      `;
+    if (lookupPhone.length >= 4 && !String(o.phone || "").replace(/\D/g, "").includes(lookupPhone)) return false;
+    if (custQ) {
+      const hay = `${o.id} ${getCounterToken(o)} ${o.name} ${o.phone} ${(o.items || []).map(i => i.name).join(" ")}`.toLowerCase();
+      if (!hay.includes(custQ)) return false;
     }
+    return true;
+  });
 
-    if (o.status === "ACCEPTED") {
-      const upiUri = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent("Satvik Dairy")}&am=${Number(o.total || 0)}&cu=INR&tn=${encodeURIComponent(o.id)}`;
-      const qrSrc = buildQrUrl(upiUri, 150);
-      receiptHtml += `
-        <div class="pay-choice-box">
-          <div style="font-weight:800;color:#14532d;font-size:13px;">Order Accepted! Choose Payment Method (Payable: ₹${Number(o.total || 0)}):</div>
-          <div style="margin-top:8px;">
-            <strong>1. Pay Online via UPI App:</strong><br>
-            <a class="btn-primary" style="margin-top:6px;width:auto;padding:8px 13px;font-size:12px;" href="${escapeAttr(upiUri)}">Pay ₹${Number(o.total || 0)} via UPI App</a>
-            <button type="button" class="btn-secondary" style="margin-top:6px;padding:7px 11px;font-size:12px;" onclick="openShopQrModal('${safeId}')">Show Shop QR</button>
-          </div>
-          <div style="margin:10px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <img src="${escapeAttr(qrSrc)}" alt="UPI QR" onerror="handleQrLoadError(this, null)" style="width:110px;height:110px;border:1px solid #fecdd3;border-radius:8px;padding:4px;background:#fff;" />
-            <div style="font-size:12px;">
-              <div><strong>UPI ID:</strong> ${escapeHtml(SHOP_UPI_ID)}</div>
-              <button type="button" class="btn-green" style="margin-top:6px;" onclick="confirmPayment('${safeId}', 'UPI')">I Have Paid Online</button>
-            </div>
-          </div>
-          <div style="border-top:1px dashed #86efac;padding-top:8px;margin-top:6px;">
-            <strong>2. Prefer Cash at Counter?</strong><br>
-            <button type="button" class="btn-secondary" style="margin-top:6px;padding:7px 12px;font-size:12px;" onclick="selectCashOnPickup('${safeId}')">Pay Cash on Pickup (5-Min Counter Prep)</button>
-          </div>
-        </div>
-      `;
-    } else if (o.status === "PAID" || o.status === "CASH_ON_PICKUP") {
-      const isCashPickup = o.status === "CASH_ON_PICKUP" || o.paymentMode === "CASH_ON_PICKUP";
-      const endMs = Number(o.pickupReadyAt || (Date.now() + 5 * 60 * 1000));
-      const waInputId = `custWaInput_${safeId}`;
-      receiptHtml += `
-        <div class="pickup-receipt">
+  if (custListEl) {
+    custListEl.innerHTML = custOrders.length ? custOrders.slice(0, 20).map(o => {
+      const safeId = escapeAttr(o.id);
+      const token = getCounterToken(o);
+      const remSecs = o.pickupReadyAt ? Math.max(0, Math.ceil((o.pickupReadyAt - Date.now()) / 1000)) : 0;
+      const pickupNote = (o.status === "ACCEPTED" || o.status === "PAID")
+        ? `<div style="margin-top:6px;font-size:12px;color:var(--green);font-weight:700;">
+             ${o.status === "ACCEPTED" ? "Order accepted by shop! Pay at counter or via UPI once ready." : `Order ${escapeHtml(o.status)} (${escapeHtml(o.paymentMode || "")}).`}
+             ${remSecs > 0 ? ` • Pickup ready in ~${Math.ceil(remSecs / 60)} min` : ""}
+           </div>`
+        : `<div style="margin-top:6px;font-size:12px;color:var(--muted);">Waiting for Shop Owner / Staff to accept order.</div>`;
+
+      return `
+        <div class="order-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="color:#14532d;">${isCashPickup ? "Confirmed for Cash on Pickup!" : "Online Payment Received!"}</strong>
-            <span class="token-pill">TOKEN: ${token}</span>
+            <div><strong>#${escapeHtml(o.id)}</strong> <span class="token-pill">${escapeHtml(token)}</span> • ${escapeHtml(o.name)} (${escapeHtml(o.phone)})</div>
+            <span class="status-badge ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
           </div>
-          <div style="margin-top:4px;">${isCashPickup ? `Pay <strong>₹${Number(o.total || 0)}</strong> in cash at counter.` : `Paid <strong>₹${Number(o.total || 0)}</strong> via UPI.`}</div>
-          <div style="margin-top:4px;"><strong>Address:</strong> ${escapeHtml(SHOP_ADDRESS)}</div>
-          <div class="countdown-box">
-            <span style="font-size:12px;font-weight:800;color:#78350f;">5-Min Express Counter Prep:</span>
-            <span class="countdown-timer-pill" data-countdown-end="${endMs}">${formatRemainingCountdown(endMs)}</span>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+            ${o.type === "BULK" ? `BULK (Date: ${escapeHtml(o.scheduledDate || "")})` : `REGULAR • ${escapeHtml(o.slot || "")}`} • ${escapeHtml(getOrderDateISO(o))}
           </div>
-          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="${waInputId}" class="input-field" style="width:170px;margin-bottom:0;padding:6px 9px;font-size:12px;" type="tel" value="${escapeAttr(defaultWaPhone || o.phone)}" placeholder="WhatsApp number" />
-            <button type="button" class="btn-wa" onclick="sendOptionalWhatsAppReceipt('${safeId}', '${waInputId}')">Send Receipt on WhatsApp</button>
+          <div style="font-size:12.5px;margin-top:5px;">
+            ${(o.items || []).map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty || 0)}`).join(", ")}
+          </div>
+          <div style="font-weight:800;color:var(--red-dark);margin-top:5px;">
+            Total: ₹${Number(o.total ?? 0)} ${o.paymentMode ? `• Mode: ${escapeHtml(o.paymentMode)}` : ""}
+          </div>
+          ${pickupNote}
+          <div class="order-actions">
+            <button type="button" class="btn-small" onclick="openItemizedBillModal('${safeId}')">Bill / Print</button>
+            <button type="button" class="btn-wa" onclick="openDirectWhatsAppSummary('${safeId}')">WhatsApp</button>
+            ${(o.type || "REGULAR") !== "BULK" && o.status !== "REJECTED" ? `<button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="oneTapRepeat('${safeId}')">Repeat</button>` : ""}
           </div>
         </div>
       `;
-    }
+    }).join("") : `<p style="color:var(--muted);font-size:13px;">No orders found for current filter.</p>`;
+  }
 
+  /* OWNER / STAFF ORDERS RENDER */
+  const ownerListEl = document.getElementById("ownerOrderList");
+  if (!ownerListEl || !hasAnyOperatorAccess()) return;
+
+  const ownerFilters = [
+    ["ALL", "All"],
+    ["PENDING", "Pending"],
+    ["ACCEPTED", "Accepted"],
+    ["PAID", "Paid"],
+    ["BULK", "Bulk"],
+    ["REJECTED", "Rejected"]
+  ];
+  const ownFilterBar = document.getElementById("ownerOrderFilters");
+  if (ownFilterBar) {
+    ownFilterBar.innerHTML = ownerFilters.map(([k, lbl]) =>
+      `<button type="button" class="filter-btn ${ownerOrderFilter === k ? "active" : ""}" onclick="setOwnerOrderFilter('${k}')">${lbl}</button>`
+    ).join("");
+  }
+
+  const filteredOwn = getFilteredOwnerOrders();
+  const validSalesOrders = filteredOwn.filter(o => o.status !== "REJECTED");
+  const totalSales = validSalesOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+  const paidOrders = filteredOwn.filter(o => o.status === "PAID");
+  const paidTotal = paidOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+  const upiTotal = paidOrders.filter(o => (o.paymentMode || "UPI") !== "CASH").reduce((s, o) => s + Number(o.total || 0), 0);
+  const cashTotal = paidOrders.filter(o => o.paymentMode === "CASH").reduce((s, o) => s + Number(o.total || 0), 0);
+
+  const sumStrip = document.getElementById("ownerReportSummary");
+  if (sumStrip) {
+    sumStrip.innerHTML = `
+      <div class="stat-box"><small>Filtered Orders</small><strong>${filteredOwn.length}</strong></div>
+      <div class="stat-box"><small>Gross Order Value</small><strong>₹${totalSales}</strong></div>
+      <div class="stat-box"><small>Paid Collected</small><strong>₹${paidTotal}</strong></div>
+      <div class="stat-box"><small>Pending Orders</small><strong>${filteredOwn.filter(o => o.status === "PENDING").length}</strong></div>
+    `;
+  }
+
+  const hisabGrid = document.getElementById("ownerCashUpiHisab");
+  if (hisabGrid) {
+    hisabGrid.innerHTML = `
+      <div class="hisab-card"><strong>UPI / Online Collected</strong><div style="font-size:18px;font-weight:900;color:var(--green);margin-top:4px;">₹${upiTotal}</div></div>
+      <div class="hisab-card"><strong>Cash Collected</strong><div style="font-size:18px;font-weight:900;color:var(--red-dark);margin-top:4px;">₹${cashTotal}</div></div>
+    `;
+  }
+
+  const itemSummaryMap = {};
+  validSalesOrders.forEach(o => {
+    (o.items || []).forEach(it => {
+      const key = `${it.name} (${it.pack})`;
+      itemSummaryMap[key] = (itemSummaryMap[key] || 0) + Number(it.qty || 0);
+    });
+  });
+  const soldSummaryEl = document.getElementById("ownerItemSoldSummary");
+  if (soldSummaryEl) {
+    const entries = Object.entries(itemSummaryMap);
+    soldSummaryEl.innerHTML = `<div style="font-weight:800;color:var(--red-dark);margin-bottom:4px;">Item-Wise Qty Summary (Non-Rejected):</div>` + (
+      entries.length
+        ? entries.map(([k, v]) => `<div class="breakdown-line"><span>${escapeHtml(k)}</span><strong>${v}</strong></div>`).join("")
+        : `<small style="color:var(--muted);">No items in selected period.</small>`
+    );
+  }
+
+  const canManage = canAcceptOrManageOrders();
+  ownerListEl.innerHTML = filteredOwn.length ? filteredOwn.map(o => {
+    const safeId = escapeAttr(o.id);
+    const token = getCounterToken(o);
     return `
       <div class="order-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div><strong>#${dispId}</strong> <span class="token-pill" style="margin-left:4px;">${token}</span> • ${escapeHtml(o.name)} (${escapeHtml(o.phone)})</div>
-          <span class="status-badge ${o.status === "PAID" || o.status === "CASH_ON_PICKUP" ? "s-paid" : o.status === "REJECTED" ? "s-rejected" : "s-pending"}">${escapeHtml(o.status)}</span>
-        </div>
-        <div style="font-size:12.5px;margin-top:6px;">${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty)}`).join(", ")}</div>
-        <div style="font-weight:800;margin-top:4px;">Amount: ₹${Number(o.total || 0)} ${o.slot ? "• " + escapeHtml(o.slot) : ""}</div>
-        ${receiptHtml}
-        <div class="order-actions">
-          <button type="button" class="btn-small" onclick="openItemizedBillModal('${safeId}')">View / Print Bill</button>
-          ${o.type !== "BULK" && o.status !== "REJECTED" && !bookingManuallyDisabled ? `<button type="button" class="btn-small" onclick="oneTapRepeat('${safeId}')">Repeat Order</button>` : ""}
-        </div>
-      </div>
-    `;
-  }).join("") : `<p style="color:var(--muted);font-size:13px;">No orders match your filter/lookup.</p>`;
-
-  const filteredOwnerOrders = getOwnerFilteredOrders();
-  renderOwnerReportSummary(filteredOwnerOrders);
-
-  document.getElementById("ownerOrderList").innerHTML = filteredOwnerOrders.length ? filteredOwnerOrders.map(o => {
-    const safeId = escapeAttr(o.id);
-    const dispId = escapeHtml(o.id);
-    const token = escapeHtml(getCounterToken(o));
-    const isUnacked = unackedOrderIds.includes(o.id);
-    const canManage = canAcceptOrManageOrders();
-
-    return `
-      <div class="order-card ${isUnacked ? "new-order-highlight" : ""}">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div>
-            <strong>#${dispId}</strong> <span class="token-pill" style="margin-left:4px;">${token}</span>
-            <span class="status-badge s-pending" style="margin-left:4px;">${escapeHtml(o.type || "REGULAR")}</span>
-            ${isUnacked ? `<span class="status-badge s-rejected" style="margin-left:4px;">NEW ALERT</span>` : ""}
-            • ${escapeHtml(o.name)} (${escapeHtml(o.phone)})
-          </div>
-          <span class="status-badge ${o.status === "PAID" || o.status === "CASH_ON_PICKUP" ? "s-paid" : o.status === "REJECTED" ? "s-rejected" : "s-pending"}">${escapeHtml(o.status)}</span>
+          <div><strong>#${escapeHtml(o.id)}</strong> <span class="token-pill">${escapeHtml(token)}</span> • <strong>${escapeHtml(o.name)}</strong> (${escapeHtml(o.phone)})</div>
+          <span class="status-badge ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-          Order Date: <strong>${escapeHtml(getOrderDateISO(o))}</strong>
-          ${o.scheduledDate ? ` • Scheduled Date: <strong>${escapeHtml(o.scheduledDate)}</strong>` : ""}
-          ${o.slot ? ` • ${escapeHtml(o.slot)}` : ""}
+          ${o.type === "BULK" ? `BULK (Date: ${escapeHtml(o.scheduledDate || "")})` : `REGULAR • ${escapeHtml(o.slot || "")}`} • ${escapeHtml(getOrderDateISO(o))}
         </div>
-        <div style="font-size:12.5px;margin-top:4px;">${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty)}`).join(", ")}</div>
-        <div style="font-weight:800;margin-top:4px;">
+        <div style="font-size:12.5px;margin-top:5px;">
+          ${(o.items || []).map(i => `${escapeHtml(i.name)} (${escapeHtml(i.pack)}) x${Number(i.qty || 0)}`).join(", ")}
+        </div>
+        <div style="font-weight:800;color:var(--red-dark);margin-top:5px;">
           ${o.type === "BULK"
-            ? `MRP ₹${Number(o.gross ?? o.total ?? 0)} − Disc ₹${Number(o.discount || 0)} = <strong>₹${Number(o.total ?? 0)}</strong>`
+            ? `MRP: ₹${Number(o.gross ?? o.total ?? 0)} | Discount: −₹${Number(o.discount || 0)} | Payable: ₹${Number(o.total ?? 0)}`
             : `Total: ₹${Number(o.total ?? 0)}`}
           ${o.paymentMode ? ` • Mode: <strong>${escapeHtml(o.paymentMode)}</strong>` : ""}
         </div>
@@ -3301,8 +2814,9 @@ function renderAll() {
 updateOwnerTabVisibility();
 applySavedProfileToInputs(true);
 renderAll();
+startFirebaseListeners();
 pullFromGoogleSheet();
 setInterval(() => {
   renderTimingBanners();
-  pullFromGoogleSheet();
+  if (!rtdb) pullFromGoogleSheet();
 }, 30000);

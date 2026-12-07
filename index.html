@@ -37,6 +37,10 @@
   </script>
 
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- Firebase Realtime Database (Compat SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 </head>
 <body>
 
@@ -52,12 +56,12 @@
     </div>
   </div>
   <div class="nav-bar">
-    <button id="tabHome" class="nav-btn active" onclick="showPage('home')">Home</button>
-    <button id="tabMenu" class="nav-btn" onclick="showPage('menu')">Menu</button>
-    <button id="tabAbout" class="nav-btn" onclick="showPage('about')">About Us</button>
-    <button id="tabBulk" class="nav-btn" onclick="showPage('bulk')">Bulk Order</button>
-    <button id="tabCart" class="nav-btn" onclick="showPage('cart')">Orders &amp; Cart</button>
-    <button id="tabOwner" class="nav-btn" style="display:none;" onclick="showPage('owner')">Owner (<span id="ownerPendingBadge">0</span>)</button>
+    <button id="tabHome" type="button" class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button id="tabMenu" type="button" class="nav-btn" onclick="showPage('menu')">Menu</button>
+    <button id="tabAbout" type="button" class="nav-btn" onclick="showPage('about')">About Us</button>
+    <button id="tabBulk" type="button" class="nav-btn" onclick="showPage('bulk')">Bulk Order</button>
+    <button id="tabCart" type="button" class="nav-btn" onclick="showPage('cart')">Orders &amp; Cart</button>
+    <button id="tabOwner" type="button" class="nav-btn" style="display:none;" onclick="showPage('owner')">Owner (<span id="ownerPendingBadge">0</span>)</button>
   </div>
 </header>
 
@@ -71,10 +75,9 @@
 
   <!-- HOME PAGE -->
   <section id="pageHome">
-    <div id="homeVisitShopBanner" class="visit-shop-banner"></div>
+    <div id="homeVisitShopBanner" class="visit-shop-banner" style="display:none;"></div>
     <div id="homeStoreNotice" class="notice-bar"></div>
 
-    <!-- ANIMATED BRAND TRUST TAGLINE BANNER -->
     <div class="trust-tagline-banner" aria-label="Brand Promise">
       <div class="trust-tagline-badge">✓ AUTHORIZED AMUL FRANCHISE</div>
       <div class="trust-tagline-main">“Shudhta ka vaada Amul ke saath”</div>
@@ -105,7 +108,7 @@
           WZ-A1, Ground Floor, Om Vihar, Uttam Nagar West, New Delhi - 110059<br>
           <small style="color:var(--muted);">Phone / WhatsApp: +91 75036 01243</small>
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059" target="_blank">
+            <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059" target="_blank" rel="noopener noreferrer">
               Open Exact Location on Google Maps →
             </a>
             <button type="button" class="btn-secondary" onclick="showPage('about')">About Us &amp; Shop Photos →</button>
@@ -113,7 +116,6 @@
           </div>
         </div>
 
-        <!-- LOCAL SHARE CARD PREVIEW -->
         <div class="local-share-card">
           <div>
             <div style="font-size:11px;font-weight:800;color:var(--red-dark);letter-spacing:0.4px;">LOCAL STORE CARD • UTTAM NAGAR WEST (110059)</div>
@@ -124,8 +126,8 @@
         </div>
 
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="homeCtaBtn" class="btn-primary" onclick="showPage('menu')">Order Now — 5-Min Pickup Menu →</button>
-          <button class="btn-secondary" onclick="showPage('bulk')">Bulk Order &amp; Slab Offer →</button>
+          <button id="homeCtaBtn" type="button" class="btn-primary" onclick="showPage('menu')">Order Now — 5-Min Pickup Menu →</button>
+          <button type="button" class="btn-secondary" onclick="showPage('bulk')">Bulk Order &amp; Slab Offer →</button>
         </div>
       </div>
 
@@ -152,13 +154,12 @@
     </div>
   </section>
 
-  <!-- MENU PAGE (ADVANCED + QUICK REORDER & FAVOURITES) -->
+  <!-- MENU PAGE -->
   <section id="pageMenu" style="display:none;">
-    <div id="menuVisitShopBanner" class="visit-shop-banner"></div>
+    <div id="menuVisitShopBanner" class="visit-shop-banner" style="display:none;"></div>
     <div id="menuStoreNotice" class="notice-bar"></div>
-    <div id="menuLastOrderBanner" class="last-order-banner"></div>
+    <div id="menuLastOrderBanner" class="last-order-banner" style="display:none;"></div>
 
-    <!-- QUICK REORDER & FAVOURITE ITEMS BAR -->
     <div id="quickReorderFavCard" class="card quick-fav-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
         <div>
@@ -200,7 +201,7 @@
     </div>
   </section>
 
-  <!-- ABOUT US PAGE (ADVANCED + STRICT OWNER-ONLY EDITOR) -->
+  <!-- ABOUT US PAGE -->
   <section id="pageAbout" style="display:none;">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
@@ -212,10 +213,10 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059" target="_blank">
+          <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=WZ-A1%2C+Ground+Floor%2C+Om+Vihar%2C+Uttam+Nagar+West%2C+New+Delhi+-+110059" target="_blank" rel="noopener noreferrer">
             Google Maps →
           </a>
-          <a class="btn-wa" href="https://wa.me/917503601243" target="_blank">WhatsApp Shop</a>
+          <a class="btn-wa" href="https://wa.me/917503601243" target="_blank" rel="noopener noreferrer">WhatsApp Shop</a>
           <button type="button" class="btn-secondary" onclick="shareStoreCard()">Share Card</button>
         </div>
       </div>
@@ -229,10 +230,10 @@
       <div class="owner-grid-2" style="margin-top:12px;">
         <div class="timing-box" style="margin:0;">
           <strong>Store Timings &amp; Ordering</strong><br>
-          • <strong>Shop Open:</strong> 7:00 AM Daily<br>
-          • <strong>Shop Close:</strong> 10:30 PM Daily<br>
-          • <strong>Regular Online Orders:</strong> 7:30 AM – 10:00 PM<br>
-          • <strong>Bulk Orders:</strong> Open 24×7 (2+ days advance)
+          - <strong>Shop Open:</strong> 7:00 AM Daily<br>
+          - <strong>Shop Close:</strong> 10:30 PM Daily<br>
+          - <strong>Regular Online Orders:</strong> 7:30 AM – 10:00 PM<br>
+          - <strong>Bulk Orders:</strong> Open 24×7 (2+ days advance)
         </div>
         <div class="address-box" style="margin:0;">
           <strong>Store Location &amp; Contact</strong><br>
@@ -253,7 +254,6 @@
       <div id="aboutPhotoGallery" class="about-gallery"></div>
     </div>
 
-    <!-- STRICT OWNER-ONLY ABOUT US & PHOTO MANAGER -->
     <div id="aboutOwnerEditorCard" class="card owner-about-panel" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <div>
@@ -309,7 +309,7 @@
   <section id="pageBulk" style="display:none;">
     <div class="card">
       <h2 style="margin:0 0 8px;color:var(--red-dark);font-size:18px;">Bulk Order &amp; Slab Discount</h2>
-      <div id="bulkProfileBar" class="profile-bar"></div>
+      <div id="bulkProfileBar" class="profile-bar" style="display:none;"></div>
 
       <div id="bulkTermsPanel" class="terms-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -346,7 +346,7 @@
             <span id="slabProgressLabel">Non-Milk Slab Progress: ₹0 / ₹1001</span>
             <span id="slabProgressPct">0%</span>
           </div>
-          <div class="progress-track"><div id="slabProgressFill" class="progress-fill"></div></div>
+          <div class="progress-track"><div id="slabProgressFill" class="progress-fill" style="width:0%;"></div></div>
         </div>
 
         <input id="bulkSearchBox" class="input-field" type="search" placeholder="Search items for bulk basket..." oninput="renderBulkMenuCatalog()" />
@@ -368,14 +368,14 @@
 
   <!-- ORDERS & CART PAGE -->
   <section id="pageCart" style="display:none;">
-    <div id="cartVisitShopBanner" class="visit-shop-banner"></div>
+    <div id="cartVisitShopBanner" class="visit-shop-banner" style="display:none;"></div>
     <div id="cartStoreNotice" class="notice-bar"></div>
-    <div id="cartTimingBanner" class="timing-note"></div>
+    <div id="regularTimingBanner" class="timing-note t-ok"></div>
+    <div id="cartTimingBanner" class="timing-note t-ok" style="display:none;"></div>
     <div id="smartSlotBanner" class="smart-slot-banner"></div>
-    <div id="cartLastOrderBanner" class="last-order-banner"></div>
-    <div id="cartProfileBar" class="profile-bar"></div>
+    <div id="cartLastOrderBanner" class="last-order-banner" style="display:none;"></div>
+    <div id="cartProfileBar" class="profile-bar" style="display:none;"></div>
 
-    <!-- INSTANT QUICK ORDER BAR -->
     <div id="instantQuickOrderBar" class="instant-quick-bar" style="display:none;">
       <div>
         <strong style="color:var(--red-dark);font-size:13.5px;">⚡ Instant Quick Order Ready</strong>
@@ -393,7 +393,7 @@
 
       <input id="custName" class="input-field" type="text" placeholder="Your Name" />
       <input id="custPhone" class="input-field" type="tel" placeholder="10-Digit Mobile Number" />
-      <select id="pickupSlot" class="select-field">
+      <select id="pickupSlot" class="select-field" onchange="this.dataset.userPicked='1'">
         <option value="Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)">Express 5-Min Pickup (Shop Hours: 7:00 AM – 10:30 PM)</option>
         <option value="Morning Pickup (7:00 AM – 12:00 PM)">Morning Pickup (7:00 AM – 12:00 PM)</option>
         <option value="Afternoon Pickup (12:00 PM – 5:00 PM)">Afternoon Pickup (12:00 PM – 5:00 PM)</option>
@@ -405,7 +405,6 @@
       </div>
     </div>
 
-    <!-- DAILY MILK & DAHI SUBSCRIPTION -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
         <h3 style="margin:0;color:var(--red-dark);font-size:16px;">Daily Milk &amp; Dahi Subscription</h3>
@@ -454,7 +453,6 @@
       <div id="customerSubscriptionsList" style="margin-top:10px;"></div>
     </div>
 
-    <!-- CATEGORY & MOBILE ORDER LOOKUP -->
     <div class="card">
       <h2 style="margin:0 0 8px;color:var(--red-dark);font-size:18px;">My Orders, Category &amp; Mobile Lookup</h2>
 
@@ -546,7 +544,6 @@
         <div id="ownerOrderList"></div>
       </div>
 
-      <!-- OWNER DAILY MILK & DAHI SUBSCRIPTIONS -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <h3 style="margin:0;color:var(--red-dark);font-size:16px;">Daily Milk &amp; Dahi Subscriptions (<span id="ownerSubCountBadge">0</span>)</h3>
@@ -566,43 +563,41 @@
             <div style="margin-bottom:8px;">
               <span id="ownerBookingStatusLabel" class="status-badge s-paid">BOOKING ENABLED</span>
             </div>
-            <input id="ownerVisitShopMsgInput" class="input-field" type="text" placeholder="Message shown when booking is disabled..." />
+            <input id="ownerVisitShopMsgInput" class="input-field" type="text" placeholder="Visit our shop message..." />
             <div class="order-actions">
-              <button type="button" class="btn-secondary" onclick="saveVisitShopMessage()">Save Message</button>
-              <button id="toggleBookingBtn" type="button" class="btn-danger" onclick="toggleManualBookingDisabled()">Disable Booking</button>
+              <button type="button" class="btn-small" onclick="saveVisitShopMessage()">Save Message</button>
+              <button id="toggleBookingBtn" type="button" class="btn-danger" onclick="toggleManualBookingDisabled()">Disable Booking (Show "Visit Our Shop")</button>
             </div>
           </div>
         </div>
 
         <div class="card owner-grid-2">
           <div>
-            <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Order Alert Settings</h3>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span id="popupSettingStatus" class="status-badge s-paid">ENABLED</span>
+            <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Alert Settings</h3>
+            <div style="margin-bottom:8px;">
+              Pop-Up Alert: <span id="popupSettingStatus" class="status-badge s-paid">ENABLED</span>
               <button id="popupSettingToggleBtn" type="button" class="btn-small" onclick="togglePopupAlertSetting()">Turn OFF Pop-Up</button>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span id="soundSettingStatus" class="status-badge s-paid">ENABLED</span>
+            <div>
+              Ringtone Sound: <span id="soundSettingStatus" class="status-badge s-paid">ENABLED</span>
               <button id="soundSettingToggleBtn" type="button" class="btn-small" onclick="toggleSoundAlert()">Turn OFF Sound</button>
             </div>
           </div>
           <div>
-            <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Counter Website QR Poster</h3>
+            <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Counter QR Poster</h3>
             <input id="counterWebsiteUrlInput" class="input-field" type="url" placeholder="https://..." />
+            <div id="counterPosterUrlDisplay" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;"></div>
+            <img id="counterWebsiteQrImg" alt="Counter QR" onerror="handleQrLoadError(this, 'counterQrFallback')" style="width:110px;height:110px;display:block;margin-bottom:8px;" />
+            <div id="counterQrFallback" style="display:none;font-size:12px;">QR unavailable</div>
             <div class="order-actions">
-              <button type="button" class="btn-secondary" onclick="updateCounterPosterUrl()">Update QR Link</button>
-              <button type="button" class="btn-small" onclick="printCounterPoster()">Print Poster</button>
-            </div>
-            <div style="margin-top:8px;display:flex;align-items:center;gap:10px;">
-              <img id="counterWebsiteQrImg" alt="Counter QR" onerror="handleQrLoadError(this, 'counterQrFallback')" style="width:76px;height:76px;border:1px solid #fecdd3;border-radius:8px;padding:3px;background:#fff;" />
-              <div id="counterQrFallback" style="display:none;font-size:11px;">QR unavailable</div>
-              <div id="counterPosterUrlDisplay" style="font-size:11px;color:var(--muted);word-break:break-all;"></div>
+              <button type="button" class="btn-small" onclick="updateCounterPosterUrl()">Update Link</button>
+              <button type="button" class="btn-secondary" onclick="printCounterPoster()">Print Poster</button>
             </div>
           </div>
         </div>
 
-        <div id="ownerStaffManagementCard" class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <h3 style="margin:0;color:var(--red-dark);font-size:15px;">Staff Access Requests</h3>
             <span id="ownerStaffPendingBadge" class="status-badge s-pending">0 Pending</span>
           </div>
@@ -616,10 +611,10 @@
       </div>
 
       <div id="ownerCatalogSection" class="card">
-        <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:15px;">Add New Product</h3>
+        <h3 style="margin:0 0 8px;color:var(--red-dark);font-size:16px;">Add New Product to Catalog</h3>
         <div class="owner-grid-2">
-          <input id="newProdName" class="input-field" type="text" placeholder="Product Name (e.g. Amul Shrikhand)" />
-          <input id="newProdPack" class="input-field" type="text" placeholder="Pack Size (e.g. 200 gm Cup)" />
+          <input id="newProdName" class="input-field" type="text" placeholder="Product Name (e.g. Amul Kool Kesar)" />
+          <input id="newProdPack" class="input-field" type="text" placeholder="Pack / Size (e.g. 200 ml Bottle)" />
           <select id="newProdCat" class="select-field">
             <option value="Milk">Milk</option>
             <option value="Dahi">Dahi</option>
@@ -698,7 +693,7 @@
   </div>
 </div>
 
-<!-- INCOMING ORDER ALERT MODAL -->
+<!-- INCOMING ORDER ALERT MODAL (OWNER / OPERATOR ONLY) -->
 <div id="incomingOrderModalBackdrop" class="modal-backdrop">
   <div class="modal-card">
     <span id="incomingModalBadge" class="status-badge s-pending">NEW ORDER</span>
@@ -722,7 +717,7 @@
     </div>
     <div id="reviewQrFallback" style="display:none;font-size:12px;margin-bottom:8px;">Google Review QR unavailable</div>
     <div class="order-actions" style="justify-content:center;">
-      <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=Satvik+Dairy+Om+Vihar+Uttam+Nagar+New+Delhi" target="_blank">Rate on Google</a>
+      <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=Satvik+Dairy+Om+Vihar+Uttam+Nagar+New+Delhi" target="_blank" rel="noopener noreferrer">Rate on Google</a>
       <button type="button" class="btn-wa" onclick="openModalOrderWhatsApp()">WhatsApp Summary</button>
       <button type="button" class="btn-small" onclick="closeReviewModal()">Done</button>
     </div>
@@ -736,7 +731,7 @@
   </div>
   <div style="display:flex;gap:7px;align-items:center;">
     <button id="footerInstantBtn" type="button" class="btn-green" style="padding:8px 11px;display:none;" onclick="instantQuickOrder()">⚡ Quick Book</button>
-    <button id="footerActionBtn" class="btn-primary" style="padding:8px 15px;" onclick="showPage('cart')">Cart &amp; Book →</button>
+    <button id="footerActionBtn" type="button" class="btn-primary" style="width:auto;padding:8px 15px;" onclick="showPage('cart')">Cart &amp; Book →</button>
   </div>
 </div>
 
