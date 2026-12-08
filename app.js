@@ -274,7 +274,16 @@ let activeCustomerCategory = "All";
 let customerOrderFilter = "ALL";
 let ownerOrderFilter = "ALL";
 let ownerStockQuickFilter = "ALL";
-let ownerUnlocked = false;
+let ownerUnlocked = localStorage.getItem("satvik_apo_v22_owner_unlocked") === "1";
+
+function setOwnerUnlockedState(val) {
+  ownerUnlocked = Boolean(val);
+  if (ownerUnlocked) {
+    localStorage.setItem("satvik_apo_v22_owner_unlocked", "1");
+  } else {
+    localStorage.removeItem("satvik_apo_v22_owner_unlocked");
+  }
+}
 let lastReviewedOrderId = null;
 let modifyingOrderId = null;
 let modifyDraftItems = [];
@@ -454,7 +463,7 @@ function handleOwnerPinAutoInput() {
   const inp = document.getElementById("ownerPinInput");
   if (!inp) return;
   if (inp.value.trim() === OWNER_PIN_PLAIN) {
-    ownerUnlocked = true;
+    setOwnerUnlockedState(true);
     inp.value = "";
     renderOwner();
     alert("Owner Mode Unlocked!");
@@ -462,12 +471,55 @@ function handleOwnerPinAutoInput() {
 }
 
 function lockOperatorSession() {
-  ownerUnlocked = false;
+  setOwnerUnlockedState(false);
   loggedInStaff = null;
   localStorage.removeItem("satvik_apo_v22_staff_session");
   stopRingingLoop();
   renderOwner();
 }
+
+function alertPendingOrdersOnResume() {
+  if (!hasAnyOperatorAccess()) return;
+  const pendingOrders = orders.filter(o => o && o.status === "PENDING");
+  if (!pendingOrders.length) return;
+  const latestPending = pendingOrders[0];
+  const alreadyQueued = activeAlertQueue.some(x => x.orderId === latestPending.id && x.kind === "NEW_ORDER");
+  if (!alreadyQueued) {
+    activeAlertQueue.unshift({
+      orderId: latestPending.id,
+      kind: "NEW_ORDER",
+      title: `Pending ${latestPending.type === "BULK" ? "Bulk " : ""}Order • #${latestPending.id}`,
+      summary: `${latestPending.name} (${latestPending.phone}) • ₹${Number(latestPending.total || 0)} • PENDING`
+    });
+  }
+  renderIncomingOrderAlert();
+  startRingingLoop();
+  if (popupAlertEnabled && !currentPopupOrder) {
+    openIncomingModal(activeAlertQueue[0]);
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && hasAnyOperatorAccess()) {
+    updateOwnerTabVisibility();
+    renderAll();
+    alertPendingOrdersOnResume();
+  }
+});
+
+window.addEventListener("pageshow", () => {
+  if (hasAnyOperatorAccess()) {
+    updateOwnerTabVisibility();
+    renderAll();
+    alertPendingOrdersOnResume();
+  }
+});
+
+window.addEventListener("focus", () => {
+  if (hasAnyOperatorAccess() && audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+});
 
 function renderStaffLoginStatus() {
   const box = document.getElementById("staffLoginStatusBox");
